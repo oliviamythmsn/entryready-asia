@@ -18,6 +18,7 @@ import { loadData, todayIso } from '../src/data/load.ts';
 import { isOfficialGovUrl } from '../src/data/schema.ts';
 import { STATUS_INFO } from '../src/lib/status.ts';
 import { addDays, parseDay, toDay } from '../src/lib/dates.ts';
+import { windowLabel } from '../src/lib/arrival-window.ts';
 
 const ping = process.argv.includes('--ping');
 const short = process.argv.includes('--short');
@@ -130,6 +131,31 @@ for (const s of toConfirm) {
   console.log(`  • ${s.dest}: ${s.title}\n    ${s.url}${note}`);
 }
 
+/* ---------- Arrival-card filing windows ---------- */
+// Each window was converted from older wording and must be checked against the official site.
+console.log('');
+console.log(bold('ARRIVAL-CARD WINDOWS TO CONFIRM'));
+console.log(dim('For each card: open the official site, copy its exact wording into "officialWording", check the'));
+console.log(dim('numbers match it (opensHoursBefore, anchor, windowType, timezone), then mark the country verified.'));
+let windowsToConfirm = 0;
+for (const dest of destinations) {
+  const c = dest.arrivalCard;
+  if (!c.officialUrl) {
+    console.log(dim(`  • ${dest.name}: no arrival card in the data (timezone ${c.timezone})`));
+    continue;
+  }
+  const what = c.opensHoursBefore === null ? 'no fixed window' : `${windowLabel(c)} · ${c.windowType}`;
+  const todo = [
+    c.officialWording ? '' : 'copy the official wording',
+    dest.lastVerified ? '' : 'not verified',
+  ].filter(Boolean);
+  if (todo.length) windowsToConfirm++;
+  const line = `${dest.name} · ${c.name}: ${what} · anchor ${c.anchor} · ${c.timezone}`;
+  console.log(todo.length ? yellow(`  ⚠ ${line}`) + dim(`  [${todo.join(', ')}]`) : green(`  ✓ ${line}`));
+  if (c.officialWording) console.log(dim(`      Official wording: "${c.officialWording}"`));
+  console.log(dim(`      ${c.officialUrl}`));
+}
+
 /* ---------- Rule changes and traveller reports ---------- */
 const allReports = (JSON.parse(readFileSync('data/reports.json', 'utf8')).reports ?? []) as { id: string; text: string; place: string; approved: boolean }[];
 const isSample = (...texts: string[]) => texts.some((t) => /\bSAMPLE\b/.test(t));
@@ -152,6 +178,7 @@ console.log(`  Rule lists verified:        ${verifiedLists} / ${totalLists}`);
 console.log(`  Countries verified:         ${destinations.length - unverifiedCountries} / ${destinations.length}`);
 console.log(`  needsCheck entries:         ${totalNeedsCheck} (passport × destination pairs not yet placed)`);
 console.log(`  Source links to confirm:    ${toConfirm.length}`);
+console.log(`  Arrival-card windows to confirm: ${windowsToConfirm}`);
 if (ping) console.log(`  Links loading OK:           ${results.filter((r) => r.ok).length} / ${results.length}`);
 console.log(`  Temporary rules ending ≤60 days: ${endingSoon.length ? '' : 'none'}`);
 for (const e of endingSoon) console.log(`    ⏰ ${e}`);

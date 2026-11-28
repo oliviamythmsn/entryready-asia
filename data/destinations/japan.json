@@ -8,8 +8,12 @@
     "required": false,
     "name": "Visit Japan Web",
     "officialUrl": "https://vjw-lp.digital.go.jp/en/",
-    "fileWindowDays": null,
-    "windowText": "Optional. Register before your flight to get QR codes for immigration and customs. Paper forms are still handed out on the plane or at the airport."
+    "opensHoursBefore": null,
+    "anchor": "arrival",
+    "windowType": "exact_hours",
+    "officialWording": "",
+    "timezone": "Asia/Tokyo",
+    "notes": "Optional. Registering before your flight gives you QR codes for immigration and customs; paper forms are still handed out on the plane or at the airport."
   },
   "passportValidityMonths": 0,
   "onwardTicket": {

@@ -8,8 +8,12 @@
     "required": true,
     "name": "Online Arrival Card",
     "officialUrl": "https://niaspeedy.immigration.gov.tw/webacard/",
-    "fileWindowDays": null,
-    "windowText": "Fill in online before you arrive, or on paper at the airport."
+    "opensHoursBefore": null,
+    "anchor": "arrival",
+    "windowType": "exact_hours",
+    "officialWording": "",
+    "timezone": "Asia/Taipei",
+    "notes": "Fill in online before you arrive, or on paper at the airport."
   },
   "passportValidityMonths": 6,
   "onwardTicket": {

@@ -1,6 +1,7 @@
 ---
 /** Directory of arrival cards. Scrolls sideways on phones. */
 import type { Destination } from '../data/schema.ts';
+import ArrivalWindow from './ArrivalWindow.astro';
 
 interface Props {
   destinations: Destination[];
@@ -26,7 +27,9 @@ const { destinations } = Astro.props;
             <tr>
               <th scope="row">{d.name}</th>
               <td>{c.required ? c.name : c.officialUrl ? `${c.name} (optional)` : 'None'}</td>
-              <td>{c.windowText || '—'}</td>
+              <td>
+                <ArrivalWindow card={c} placeName={d.name} compact />
+              </td>
               <td>
                 {c.officialUrl ? (
                   <a class="official-link" href={c.officialUrl} rel="noopener" target="_blank">

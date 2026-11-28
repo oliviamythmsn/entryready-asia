@@ -1677,3 +1677,69 @@ textarea:focus-visible {
   padding: 1px 6px;
   align-self: flex-start;
 }
+
+/* ---------- Arrival card window (one style everywhere) ---------- */
+.window p {
+  margin: 0;
+}
+.window p + p {
+  margin-top: 4px;
+}
+.window-detail,
+.window-notes {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+.window-official {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  font-style: italic;
+}
+.window-official q {
+  font-style: normal;
+  color: var(--ink);
+}
+
+/* ---------- Trip planner: flight times + "Done" checkbox ---------- */
+.optional {
+  font-weight: 400;
+  color: var(--muted);
+}
+@media (min-width: 640px) {
+  .stop-editor .stop-grid--times {
+    grid-template-columns: 1.5fr 1.5fr 1fr;
+  }
+}
+.stop-grid-hint {
+  grid-column: 1 / -1;
+  margin-top: -4px;
+}
+.done-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px 0 10px;
+  margin-top: 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+  font-weight: 600;
+  cursor: pointer;
+}
+.done-check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.done-check:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.tag--done {
+  background: var(--go-bg);
+  color: var(--go-ink);
+}
+.check-item.is-done .check-title {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}

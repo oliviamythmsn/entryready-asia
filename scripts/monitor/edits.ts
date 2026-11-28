@@ -1,7 +1,7 @@
 /**
  * Applies Claude's suggested edits to the data files, safely.
  *
- * - Paths look like "visaPolicy.groups[id=visa-free-90].maxStayDays" or "arrivalCard.windowText".
+ * - Paths look like "visaPolicy.groups[id=visa-free-90].maxStayDays" or "arrivalCard.notes".
  * - Only fields in ALLOWED can be changed; "verified", "lastVerified" and "id" never can.
  * - THE VERIFIED-DATA RULE: every rule object an edit touches gets "verified": false and
  *   "lastVerified": null; a country-level edit sets the country's "lastVerified" to null.
@@ -23,7 +23,8 @@ export interface EditOutcome {
 
 const RULE_FIELDS = new Set(['status', 'maxStayDays', 'actionText', 'notes', 'expiresOn', 'passports', 'label', 'sourceUrl']);
 const COUNTRY_FIELDS = new Set([
-  'arrivalCard.name', 'arrivalCard.officialUrl', 'arrivalCard.fileWindowDays', 'arrivalCard.windowText', 'arrivalCard.required',
+  'arrivalCard.name', 'arrivalCard.officialUrl', 'arrivalCard.required', 'arrivalCard.opensHoursBefore', 'arrivalCard.anchor',
+  'arrivalCard.windowType', 'arrivalCard.officialWording', 'arrivalCard.notes',
   'passportValidityMonths', 'onwardTicket.rule', 'onwardTicket.notes', 'proofOfFunds', 'accommodationProof', 'customs', 'transit',
 ]);
 

@@ -8,8 +8,12 @@
     "required": true,
     "name": "eTravel",
     "officialUrl": "https://etravel.gov.ph/",
-    "fileWindowDays": 3,
-    "windowText": "Register online within 72 hours before arrival. Free on the official eTravel site."
+    "opensHoursBefore": 72,
+    "anchor": "arrival",
+    "windowType": "exact_hours",
+    "officialWording": "",
+    "timezone": "Asia/Manila",
+    "notes": "Free on the official eTravel site."
   },
   "passportValidityMonths": 6,
   "onwardTicket": {

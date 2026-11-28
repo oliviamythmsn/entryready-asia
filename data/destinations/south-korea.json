@@ -8,8 +8,12 @@
     "required": true,
     "name": "Korea e-Arrival Card",
     "officialUrl": "https://www.e-arrivalcard.go.kr/",
-    "fileWindowDays": 3,
-    "windowText": "Submit online within the 3 days before you arrive. Travellers with an approved K-ETA are usually exempt (to verify)."
+    "opensHoursBefore": 72,
+    "anchor": "arrival",
+    "windowType": "calendar_days",
+    "officialWording": "",
+    "timezone": "Asia/Seoul",
+    "notes": "Travellers with an approved K-ETA are usually exempt (to verify)."
   },
   "passportValidityMonths": 6,
   "onwardTicket": {

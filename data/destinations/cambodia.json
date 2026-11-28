@@ -8,8 +8,12 @@
     "required": true,
     "name": "Cambodia e-Arrival",
     "officialUrl": "https://arrival.gov.kh/",
-    "fileWindowDays": null,
-    "windowText": "Complete online before you arrive. The exact filing window is still to verify."
+    "opensHoursBefore": null,
+    "anchor": "arrival",
+    "windowType": "exact_hours",
+    "officialWording": "",
+    "timezone": "Asia/Phnom_Penh",
+    "notes": "The filing window is still to verify."
   },
   "passportValidityMonths": 6,
   "onwardTicket": {

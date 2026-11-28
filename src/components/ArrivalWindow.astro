@@ -1,0 +1,46 @@
+---
+/**
+ * An arrival card's filing window, in the ONE style used everywhere:
+ *   "Opens 72 hours (3 days) before you land"
+ *   calendar-days / exact-hours explanation
+ *   the official wording in small text (or "not copied yet")
+ * The sentence comes from src/lib/arrival-window.ts (windowLabel), shared with the planner.
+ */
+import type { ArrivalCard } from '../data/schema.ts';
+import { windowDetail, windowLabel } from '../lib/arrival-window.ts';
+
+interface Props {
+  card: ArrivalCard;
+  /** Destination name, for "midnight Singapore time". */
+  placeName: string;
+  /** Compact version for table cells (no explanation line). */
+  compact?: boolean;
+}
+const { card, placeName, compact = false } = Astro.props;
+const label = windowLabel(card);
+const detail = windowDetail(card, placeName);
+const fallback = !card.officialUrl
+  ? 'No arrival card needed'
+  : card.required
+    ? 'No fixed window: file it before you arrive'
+    : 'Optional, no fixed window';
+---
+
+<div class="window">
+  <p class="window-label"><strong>{label ?? fallback}</strong></p>
+  {!compact && detail && <p class="window-detail">{detail}</p>}
+  {
+    card.officialUrl && (
+      <p class="window-official">
+        {card.officialWording ? (
+          <>
+            Official wording: <q>{card.officialWording}</q>
+          </>
+        ) : (
+          <>Official wording not copied yet: check the official site.</>
+        )}
+      </p>
+    )
+  }
+  {!compact && card.notes && <p class="window-notes">{card.notes}</p>}
+</div>

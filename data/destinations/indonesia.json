@@ -8,8 +8,12 @@
     "required": true,
     "name": "All Indonesia arrival declaration",
     "officialUrl": "https://allindonesia.imigrasi.go.id/",
-    "fileWindowDays": 3,
-    "windowText": "Complete online within the 3 days before you arrive (to verify). It combines the immigration, customs and health declarations."
+    "opensHoursBefore": 72,
+    "anchor": "arrival",
+    "windowType": "calendar_days",
+    "officialWording": "",
+    "timezone": "Asia/Jakarta",
+    "notes": "Combines the immigration, customs and health declarations (window to verify). Times use Jakarta time; Bali is 1 hour ahead (Asia/Makassar)."
   },
   "passportValidityMonths": 6,
   "onwardTicket": {

@@ -4,6 +4,8 @@
  * - Empty state with an example trip
  * - Rebuilds the stop cards and the date-ordered list on every change
  * - Copy as text, download a calendar (.ics) file
+ * - Optional landing / departure times per stop → exact arrival-card opening time
+ * - "Done" checkbox per arrival card (saved; stops its calendar reminders)
  * - "Remind me" per stop (saved; email reminders come later)
  * - "Clear trip" with an in-page confirm step
  * Everything is saved in localStorage (see trip-store.ts).
@@ -11,6 +13,7 @@
 import { buildChecklist, checklistToText, isCompleteStop, MAX_STOPS, type ChecklistTask, type TripStop } from '../lib/checklist.ts';
 import { buildIcs } from '../lib/ics.ts';
 import { addDays, parseDay, toDay, todayDay } from '../lib/dates.ts';
+import { browserTimeZone } from '../lib/arrival-window.ts';
 import { clientPairPath, namesFrom, schengenFrom, type ClientData } from '../data/planner-data.ts';
 import { initDocuments, type DocumentsUI } from './documents-ui.ts';
 import { getSavedPassport, savePassport } from './passport-store.ts';
@@ -61,11 +64,14 @@ function renderEditors() {
     const label = stop.destinationId ? `stop ${n}, ${destName(stop.destinationId)}` : `stop ${n}`;
     li.querySelector('[data-stop-title]')!.textContent = `Stop ${n}`;
 
-    for (const field of ['destinationId', 'arrival', 'nights'] as const) {
+    // Hints are linked to their inputs (aria-describedby) with ids unique to this stop.
+    for (const hint of li.querySelectorAll<HTMLElement>('[data-hint-id]')) hint.id = `${stop.id}-hint-${hint.dataset.hintId}`;
+    for (const field of ['destinationId', 'arrival', 'nights', 'arrivalTime', 'departureDate', 'departureTime'] as const) {
       const input = li.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-field="${field}"]`)!;
       const id = `${stop.id}-${field}`;
       input.id = id;
       li.querySelector<HTMLLabelElement>(`[data-for="${field}"]`)!.htmlFor = id;
+      if (input.dataset.hint) input.setAttribute('aria-describedby', `${stop.id}-hint-${input.dataset.hint}`);
       input.value = String(stop[field] ?? '');
       input.addEventListener('input', () => {
         if (field === 'nights') {
@@ -159,7 +165,7 @@ function exampleTrip() {
   )
     .filter(([id]) => data.destinations[id])
     .map(([destinationId, nights]) => {
-      const stop = { id: newStopId(), destinationId, arrival: toDay(day), nights, remind: false };
+      const stop: TripStop = { id: newStopId(), destinationId, arrival: toDay(day), nights, remind: false };
       day = addDays(day, nights);
       return stop;
     });
@@ -186,6 +192,8 @@ function update() {
     destinations: data.destinations,
     passportExpiry: trip.passportExpiry || null,
     today: todayDay(),
+    doneTasks: new Set(trip.doneTasks),
+    homeTimeZone: browserTimeZone(),
   });
 
   const complete = trip.stops.filter((s) => isCompleteStop(s, data.destinations));
@@ -201,8 +209,22 @@ function update() {
       if (stop) stop.remind = on;
       saveTrip(trip);
     },
+    onDone: setDone,
   });
-  renderTimeline(timeline, trip.stops, tasks, data.destinations);
+  renderTimeline(timeline, trip.stops, tasks, data.destinations, { onDone: setDone });
+}
+
+/** Tick / untick an arrival card. Redraws, then puts focus back on the same checkbox. */
+function setDone(taskId: string, done: boolean, focusId: string) {
+  const set = new Set(trip.doneTasks);
+  if (done) set.add(taskId);
+  else set.delete(taskId);
+  // Forget ticks for stops that no longer exist.
+  const ids = new Set(trip.stops.map((s) => s.id));
+  trip.doneTasks = [...set].filter((id) => ids.has(id.split(':')[0]!));
+  update();
+  document.getElementById(focusId)?.focus();
+  actionStatus.textContent = done ? 'Marked as done. Its calendar reminders are left out.' : 'Marked as not done.';
 }
 
 /* ---------- Copy and calendar ---------- */
@@ -238,7 +260,8 @@ $<HTMLButtonElement>('[data-ics]').addEventListener('click', () => {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  actionStatus.textContent = `Calendar file downloaded (${tasks.length} events). Open it to add them to your calendar.`;
+  const events = (ics.match(/BEGIN:VEVENT/g) ?? []).length;
+  actionStatus.textContent = `Calendar file downloaded (${events} events). Open it to add them to your calendar.`;
 });
 
 /* ---------- Clear trip (in-page confirm, no browser alert) ---------- */

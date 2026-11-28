@@ -48,6 +48,16 @@ export const OFFICIAL_DOMAIN_SUFFIXES = [
   '.gov.in', // India
 ] as const;
 
+/** True if the text is a time zone this computer knows, e.g. "Asia/Singapore". */
+export function isTimeZone(tz: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en-GB', { timeZone: tz });
+    return tz.includes('/');
+  } catch {
+    return false;
+  }
+}
+
 /** True if a link points to a website on the official list above. */
 export function isOfficialGovUrl(url: string): boolean {
   try {
@@ -238,18 +248,42 @@ export const DestinationSchema = z
     name: z.string().min(2),
     mainCity: z.string().min(2),
 
-    arrivalCard: z.strictObject({
-      /** true = every traveller must file it. */
-      required: z.boolean(),
-      /** Name of the form, e.g. "Thailand Digital Arrival Card (TDAC)". Empty "" if there is none. */
-      name: z.string(),
-      /** Link to the OFFICIAL government form (must be a government domain), or null. */
-      officialUrl: httpsUrl.nullable(),
-      /** How many days before arrival you can start filing. null = no fixed window. */
-      fileWindowDays: z.number().int().min(0).max(365).nullable(),
-      /** Plain-language explanation of when to file. */
-      windowText: z.string(),
-    }),
+    arrivalCard: z
+      .strictObject({
+        /** true = every traveller must file it. */
+        required: z.boolean(),
+        /** Name of the form, e.g. "Thailand Digital Arrival Card (TDAC)". Empty "" if there is none. */
+        name: z.string(),
+        /** Link to the OFFICIAL government form (must be a government domain), or null. */
+        officialUrl: httpsUrl.nullable(),
+        /**
+         * How long before the anchor the filing window opens, in hours (72 = 3 days).
+         * null = no fixed window (e.g. optional cards, or "fill in before you arrive").
+         */
+        opensHoursBefore: z.number().int().min(1).max(24 * 60).nullable(),
+        /** What the window counts back from: when you land, or when your flight departs. */
+        anchor: z.enum(['arrival', 'departure']),
+        /**
+         * "exact_hours": opens exactly opensHoursBefore hours before the anchor time.
+         * "calendar_days": opens at 00:00 destination time on the first allowed day
+         * (anchor date minus opensHoursBefore / 24 days).
+         */
+        windowType: z.enum(['exact_hours', 'calendar_days']),
+        /**
+         * The window as written on the official site, copied word for word.
+         * "" = not copied yet (the site then says so; check-data lists it).
+         */
+        officialWording: z.string(),
+        /** The destination's time zone (IANA), e.g. "Asia/Singapore". Used for exact opening times. */
+        timezone: z.string().refine(isTimeZone, 'Must be an IANA time zone, e.g. "Asia/Singapore"'),
+        /** Our own short notes (cost, exemptions…). Not official wording. */
+        notes: z.string(),
+      })
+      .superRefine((card, ctx) => {
+        if (card.windowType === 'calendar_days' && card.opensHoursBefore !== null && card.opensHoursBefore % 24 !== 0) {
+          ctx.addIssue({ code: 'custom', path: ['opensHoursBefore'], message: 'A calendar_days window must be a whole number of days (24, 48, 72…)' });
+        }
+      }),
 
     /** Passport must be valid for this many months after arrival. 0 = for the whole stay. */
     passportValidityMonths: z.number().int().min(0).max(24),

@@ -128,6 +128,25 @@ const { passports, destinations } = data;
           <input type="number" inputmode="numeric" min="0" max="365" step="1" data-field="nights" />
         </div>
       </div>
+      <!-- Flight times: optional, used for the exact arrival-card opening time. -->
+      <div class="stop-grid stop-grid--times">
+        <div class="field">
+          <label data-for="arrivalTime">Landing time <span class="optional">(optional)</span></label>
+          <input type="time" data-field="arrivalTime" data-hint="arrivalTime" />
+          <p class="field-hint" data-hint-id="arrivalTime">Local time where you land.</p>
+        </div>
+        <div class="field">
+          <label data-for="departureDate">Flight departs <span class="optional">(optional)</span></label>
+          <input type="date" data-field="departureDate" data-hint="departure" />
+        </div>
+        <div class="field">
+          <label data-for="departureTime">Departure time <span class="optional">(optional)</span></label>
+          <input type="time" data-field="departureTime" data-hint="departure" />
+        </div>
+        <p class="field-hint stop-grid-hint" data-hint-id="departure">
+          Departure in local time where you fly from. Useful for overnight flights; leave empty if you're not sure.
+        </p>
+      </div>
     </li>
   </template>
 

@@ -22,6 +22,7 @@ import { effectiveRule, evaluateDocuments, type Names, type TravelDocument } fro
 import { addDays, daysBetween, formatShort, parseDay, toDay } from './dates.ts';
 import { STATUS_INFO } from './status.ts';
 import { checkValidity } from './validity.ts';
+import { computeWindow, formatLocal, windowLabel } from './arrival-window.ts';
 
 /** How many days before arrival each application should be done. */
 export const LEAD_DAYS = {
@@ -42,6 +43,11 @@ export interface TripStop {
   /** YYYY-MM-DD */
   arrival: string;
   nights: number;
+  /** Landing time, HH:MM in the destination's local time (optional; makes arrival-card times exact). */
+  arrivalTime?: string;
+  /** When the flight to this stop departs, in local time where you fly FROM (optional; for overnight flights). */
+  departureDate?: string;
+  departureTime?: string;
   /** "Remind me" for this stop. Saved now; used by email reminders later. */
   remind?: boolean;
 }
@@ -69,8 +75,19 @@ export interface ChecklistTask {
   stopId: string;
   /** false if the underlying rule has not been verified by a human yet. */
   verified: boolean;
-  /** true if the due date is already in the past. */
+  /** true if the due date (dueBy, else date) is already in the past. */
   overdue: boolean;
+  /** Last day the task can still be done, when later than `date` (an arrival card can be filed until you land). */
+  dueBy?: string;
+  /** Exact moment (ISO, UTC) for timed tasks such as an arrival-card window opening. */
+  at?: string;
+  /** Destination time zone of `at`. */
+  timezone?: string;
+  /** "Last chance" moment: 24 hours before departure (arrival cards). */
+  lastChanceAt?: string;
+  /** Tasks the traveller can tick off (arrival cards), and whether they have. */
+  doneable?: boolean;
+  done?: boolean;
 }
 
 export interface ChecklistInput {
@@ -86,6 +103,10 @@ export interface ChecklistInput {
   passportExpiry?: string | null;
   /** Today's date (passed in so the function is easy to test). */
   today: Date;
+  /** Ids of tasks the traveller ticked "Done". */
+  doneTasks?: ReadonlySet<string>;
+  /** Time zone the first flight departs from (default: the traveller's own). */
+  homeTimeZone?: string;
 }
 
 /** A stop that has a known country and a valid date. */
@@ -110,9 +131,19 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
     .sort((a, b) => a.arrivalDate.getTime() - b.arrivalDate.getTime() || order.get(a.id)! - order.get(b.id)!);
 
   const add = (stopId: string, key: string, task: Omit<ChecklistTask, 'overdue' | 'id' | 'stopId'>) => {
-    tasks.push({ ...task, id: `${stopId}:${key}`, stopId, overdue: daysBetween(today, parseDay(task.date)!) < 0 });
+    const id = `${stopId}:${key}`;
+    const done = Boolean(task.doneable && input.doneTasks?.has(id));
+    tasks.push({ ...task, id, stopId, done, overdue: !done && daysBetween(today, parseDay(task.dueBy ?? task.date)!) < 0 });
   };
   const by = (d: Date) => formatShort(d);
+  /** Flight times for a stop; the departure time zone is the previous stop's (or home for the first). */
+  const windowTimes = (stop: TripStop, index: number) => ({
+    arrivalDate: stop.arrival,
+    arrivalTime: stop.arrivalTime || null,
+    departureDate: stop.departureDate || null,
+    departureTime: stop.departureTime || null,
+    departureTz: index > 0 ? stops[index - 1]!.dest.arrivalCard.timezone : (input.homeTimeZone ?? null),
+  });
 
   stops.forEach((stop, index) => {
     const { dest, arrivalDate, nights } = stop;
@@ -146,14 +177,18 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
         verified: rr.verified,
       });
       if (dest.arrivalCard.officialUrl) {
+        const w = computeWindow(dest.arrivalCard, windowTimes(stop, index));
         add(stop.id, 'arrival-card', {
-          date: toDay(addDays(arrivalDate, -3)),
+          date: w ? w.opensLocal.date : toDay(addDays(arrivalDate, -3)),
+          dueBy: arrival,
+          ...(w ? { at: w.opensAt.toISOString(), timezone: dest.arrivalCard.timezone, lastChanceAt: w.lastChanceAt.toISOString() } : {}),
           kind: 'arrival_card',
           title: `Arrival card for residents: ${dest.arrivalCard.name}`,
           detail: rr.arrivalCard,
           url: dest.arrivalCard.officialUrl,
           destinationId: dest.id,
           verified: rr.verified,
+          doneable: true,
         });
       }
       add(stop.id, 'carry-permit', {
@@ -245,24 +280,28 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
       });
     }
 
-    // Arrival card.
+    // Arrival card: exact opening time in destination time (see arrival-window.ts).
     const card = dest.arrivalCard;
     if (card.officialUrl) {
-      const window = card.fileWindowDays;
-      // "Within N days before arrival (the arrival day counts)" → the window opens on arrival − (N − 1).
-      const opens = window ? addDays(arrivalDate, -Math.max(0, window - 1)) : addDays(arrivalDate, -3);
+      const w = computeWindow(card, windowTimes(stop, index));
+      const label = windowLabel(card);
+      const place = `${dest.mainCity} time`;
+      const approx = w?.approximate ? ` Approximate: ${w.assumption}. Add your flight times for the exact moment.` : '';
       add(stop.id, 'arrival-card', {
-        date: toDay(opens),
+        date: w ? w.opensLocal.date : toDay(addDays(arrivalDate, -3)),
+        dueBy: arrival,
         kind: 'arrival_card',
-        title: card.required
-          ? window
-            ? `File the ${card.name} from ${by(opens)}`
-            : `File the ${card.name} before you arrive`
-          : `Optional: register on ${card.name}`,
-        detail: `${card.windowText} Use only the official site; look-alike sites charge fees.`,
+        title: !card.required
+          ? `Optional: register on ${card.name}`
+          : w
+            ? `You can file the ${card.name} from ${formatLocal(w.opensAt, card.timezone)} ${place}`
+            : `File the ${card.name} before you arrive`,
+        detail: `${label ? `${label}.` : 'No fixed filing window.'}${approx} ${card.notes} Use only the official site; look-alike sites charge fees.`.replace(/\s+/g, ' ').trim(),
         url: card.officialUrl,
         destinationId: dest.id,
         verified: countryVerified,
+        ...(w ? { at: w.opensAt.toISOString(), timezone: card.timezone, lastChanceAt: w.lastChanceAt.toISOString() } : {}),
+        doneable: true,
       });
     }
 
@@ -352,7 +391,7 @@ export function checklistToText(
   const stopName = new Map(stops.map((s) => [s.id, destinations[s.destinationId]?.mainCity ?? '']));
   for (const t of tasks) {
     const flags = [t.overdue ? 'OVERDUE' : '', t.verified ? '' : 'NOT YET VERIFIED'].filter(Boolean);
-    lines.push(`☐ ${formatShort(parseDay(t.date)!)} · ${stopName.get(t.stopId)}: ${t.title}${flags.length ? ` [${flags.join(', ')}]` : ''}`);
+    lines.push(`${t.done ? '☑' : '☐'} ${formatShort(parseDay(t.date)!)} · ${stopName.get(t.stopId)}: ${t.title}${t.done ? ' [DONE]' : ''}${flags.length ? ` [${flags.join(', ')}]` : ''}`);
     lines.push(`   ${t.detail}`);
     if (t.url) lines.push(`   Official link: ${t.url}`);
     lines.push('');

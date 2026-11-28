@@ -13,6 +13,8 @@ export interface SavedTrip {
   stops: TripStop[];
   passportExpiry: string;
   reminders: ReminderSettings;
+  /** Checklist task ids ticked "Done" (arrival cards). */
+  doneTasks: string[];
 }
 
 export const emptyTrip = (): SavedTrip => ({
@@ -20,10 +22,14 @@ export const emptyTrip = (): SavedTrip => ({
   stops: [],
   passportExpiry: '',
   reminders: { ...DEFAULT_REMINDERS },
+  doneTasks: [],
 });
 
 /** Short random id for a stop. */
 export const newStopId = () => `s${Math.random().toString(36).slice(2, 8)}`;
+
+/** "HH:MM" or "" (anything else is dropped). */
+const clock = (v: unknown) => (/^([01]\d|2[0-3]):[0-5]\d$/.test(String(v ?? '')) ? String(v) : '');
 
 export function loadTrip(): SavedTrip {
   let raw: unknown;
@@ -45,10 +51,14 @@ export function loadTrip(): SavedTrip {
         destinationId: String(s.destinationId ?? ''),
         arrival: String(s.arrival ?? ''),
         nights: Number.isFinite(Number(s.nights)) ? Math.max(0, Math.round(Number(s.nights))) : 0,
+        arrivalTime: clock(s.arrivalTime),
+        departureDate: /^\d{4}-\d{2}-\d{2}$/.test(String(s.departureDate ?? '')) ? String(s.departureDate) : '',
+        departureTime: clock(s.departureTime),
         remind: Boolean(s.remind),
       })),
     passportExpiry: String(t.passportExpiry ?? t.expiry ?? ''),
     reminders: { ...DEFAULT_REMINDERS, ...(t.reminders ?? {}) },
+    doneTasks: Array.isArray(t.doneTasks) ? t.doneTasks.filter((x): x is string => typeof x === 'string').slice(0, 100) : [],
   };
 }
 

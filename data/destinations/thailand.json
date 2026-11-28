@@ -8,8 +8,12 @@
     "required": true,
     "name": "Thailand Digital Arrival Card (TDAC)",
     "officialUrl": "https://tdac.immigration.go.th/",
-    "fileWindowDays": 3,
-    "windowText": "Submit online within the 3 days before you arrive (the arrival day counts). Free of charge on the official site."
+    "opensHoursBefore": 72,
+    "anchor": "arrival",
+    "windowType": "calendar_days",
+    "officialWording": "",
+    "timezone": "Asia/Bangkok",
+    "notes": "Free of charge on the official site."
   },
   "passportValidityMonths": 6,
   "onwardTicket": {

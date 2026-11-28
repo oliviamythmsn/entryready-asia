@@ -12,7 +12,7 @@
     "typecheck": "astro check",
     "schema": "tsx scripts/make-json-schema.ts",
     "deploy": "npm run build && wrangler deploy",
-    "test": "tsx scripts/test-policies.ts && tsx scripts/test-documents.ts",
+    "test": "tsx scripts/test-policies.ts && tsx scripts/test-documents.ts && tsx scripts/test-arrival-window.ts",
     "monitor": "tsx scripts/monitor.ts",
     "test:monitor": "tsx scripts/test-monitor.ts"
   },

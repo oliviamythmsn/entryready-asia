@@ -49,7 +49,7 @@ The owner is a beginner. Explain commands before running them, use plain languag
 - `npm run schema`: regenerate `data/*.schema.json` (editor autocomplete) after changing `schema.ts`
 - `npx astro check`: TypeScript check
 - `npm test`: every passport resolves to exactly one rule at every destination (summary table), then the
-  document tests (`scripts/test-documents.ts`)
+  document tests (`scripts/test-documents.ts`), then the arrival-card window tests (`scripts/test-arrival-window.ts`)
 - `npm run check-data -- --short`: per-destination report without the long needsCheck lists
 - `npm run deploy`: build + `wrangler deploy` (manual deploy; needs Cloudflare login/token)
 - `npm run monitor` (report only) / `-- --save` / `-- --only <text>` / `-- --no-ai`; `npm run test:monitor`
@@ -64,6 +64,12 @@ The owner is a beginner. Explain commands before running them, use plain languag
 - `data/destinations/<id>.json`: one file per country (file name = `id` = URL `/japan/`). Country fields:
   `arrivalCard, passportValidityMonths, onwardTicket, proofOfFunds, accommodationProof, customs, transit,
   sources[{title, url, toConfirm?}], lastVerified`, plus:
+  - `arrivalCard {required, name, officialUrl, opensHoursBefore (number | null = no fixed window),
+    anchor ("arrival" | "departure"), windowType ("exact_hours" | "calendar_days"), officialWording (exact text
+    copied from the official site; "" = not copied yet), timezone (IANA zone, e.g. "Asia/Singapore"), notes}`.
+    exact_hours = opens exactly N hours before the anchor moment; calendar_days = opens 00:00 destination time on
+    (anchor date − N/24 days). Shown everywhere via `ArrivalWindow.astro` ("Opens 72 hours (3 days) before you land"
+    + official wording in small text). `check-data` lists every window to confirm.
   - `visaPolicy.special[]`: one-off arrangements (own citizens, HK/Macao/China/Taiwan permits, trial schemes)
   - `visaPolicy.groups[]`: the published lists `{id, label, passports: [ids or tags], status, maxStayDays,
     actionText, notes, sourceUrl, verified, lastVerified, expiresOn?}`
@@ -98,7 +104,11 @@ The owner is a beginner. Explain commands before running them, use plain languag
     only when non-empty; issuer/type lists pre-filtered per passport)
   - `checklist.ts`: trip → dated tasks (apply 14/28 days before, e-VoA 3 days, arrival-card window,
     passport validity, onward ticket, over-stay). Each task has a stable id (calendar UID, reminders).
-  - `ics.ts` (calendar file), `reminders.ts` (data structure for future email reminders; nothing is sent)
+  - `arrival-window.ts`: time-zone maths with built-in Intl (no library): `computeWindow()` (exact opening moment,
+    last chance = 24 h before departure; missing times assume 23:59 so the opening is never shown too early),
+    `windowLabel()`, `formatLocal()` ("Sun 7 Dec, 10:15pm"). Departure time zone = previous stop's, or the browser's.
+  - `ics.ts` (calendar file; arrival cards = timed UTC events at the opening + "last chance", left out once "Done"),
+    `reminders.ts` (data structure for future email reminders, `sendAt` for timed ones; nothing is sent)
 - `src/components/` (reuse these; don't copy markup):
   - `Chip` (status chip), `Tile` (hero destination tile, a real link), `Card`, `SectionHeading`,
     `VerifiedBadge`, `StampLogo`, `ToggleButton` (aria-pressed, saved locally)
@@ -115,7 +125,8 @@ The owner is a beginner. Explain commands before running them, use plain languag
   `rule-changes/index`, `rule-changes/rss.xml.ts`, `report`,
   `404`, `sitemap.xml.ts`, `robots.txt.ts`. The build takes a few seconds; keep pages generated from the lookup.
 - `src/scripts/`: browser code (`home.ts`, `planner.ts`, `toggles.ts`, `passport-store.ts`,
-  `trip-store.ts` (saved trip, version 2 format), `trip-render.ts` (stop cards + date-ordered list,
+  `trip-store.ts` (saved trip, version 2 format: stops with optional `arrivalTime`, `departureDate`,
+  `departureTime`; `doneTasks` = arrival-card task ids ticked "Done"), `trip-render.ts` (stop cards + date-ordered list,
   shared by the planner and the home preview));
   localStorage keys `entryready:passport`, `entryready:trip`, `entryready:destination`,
   `entryready:documents` (visas/residence: browser only, never sent anywhere; stated on /about/#privacy),

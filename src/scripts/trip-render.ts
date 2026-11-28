@@ -14,15 +14,18 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
   return node;
 }
 
+type OnDone = (taskId: string, done: boolean, focusId: string) => void;
+
 /** One checklist row: date (accent colour) on the left, title + detail + flags on the right. */
-function taskItem(t: ChecklistTask, place?: string): HTMLLIElement {
-  const item = el('li', `check-item check-item--${t.kind}`);
+function taskItem(t: ChecklistTask, place?: string, onDone?: OnDone, idPrefix = 'card'): HTMLLIElement {
+  const item = el('li', `check-item check-item--${t.kind}${t.done ? ' is-done' : ''}`);
   const date = el('span', 'check-date', formatShort(parseDay(t.date)!));
   const body = el('div');
   if (place) body.append(el('p', 'check-place', place));
   body.append(el('p', 'check-title', (t.kind === 'warning' ? '⚠ ' : '') + t.title));
   body.append(el('p', 'check-detail', t.detail));
   const flags = el('p', 'check-flags');
+  if (t.done) flags.append(el('span', 'tag tag--done', '✓ Done'));
   if (t.overdue) flags.append(el('span', 'tag tag--overdue', 'Overdue'));
   if (t.kind === 'warning') flags.append(el('span', 'tag tag--warning', 'Warning'));
   if (!t.verified) flags.append(el('span', 'badge badge--unverified', '⚠ Not yet verified'));
@@ -35,6 +38,19 @@ function taskItem(t: ChecklistTask, place?: string): HTMLLIElement {
     flags.append(a);
   }
   if (flags.childElementCount) body.append(flags);
+  // "Done" checkbox (arrival cards, planner only). The label is the tap target (44px).
+  if (onDone && t.doneable) {
+    const id = `done-${idPrefix}-${t.id.replace(/[^a-z0-9-]/gi, '-')}`;
+    const label = el('label', 'done-check');
+    const box = el('input');
+    box.type = 'checkbox';
+    box.id = id;
+    box.checked = Boolean(t.done);
+    box.addEventListener('change', () => onDone(t.id, box.checked, id));
+    label.htmlFor = id;
+    label.append(box, el('span', '', 'Done'), el('span', 'sr-only', `: ${t.title}`));
+    body.append(label);
+  }
   item.append(date, body);
   return item;
 }
@@ -44,6 +60,8 @@ export interface StopCardOptions {
   onRemind?: (stopId: string, on: boolean) => void;
   /** Link to the passport + country page for a destination. */
   pageHref?: (destinationId: string) => string;
+  /** If given, arrival-card rows get a "Done" checkbox that calls this. */
+  onDone?: OnDone;
 }
 
 /** Stop cards in the traveller's own order. Incomplete stops are skipped. */
@@ -71,7 +89,7 @@ export function renderStopCards(
     const body = el('div', 'stop-card-body');
     const items = el('ul', 'check-list');
     const mine = tasks.filter((t) => t.stopId === stop.id);
-    for (const t of mine) items.append(taskItem(t));
+    for (const t of mine) items.append(taskItem(t, undefined, options.onDone, 'card'));
     if (!mine.length) items.append(el('li', 'check-item', 'Nothing to do before you arrive.'));
     body.append(items);
 
@@ -108,8 +126,9 @@ export function renderTimeline(
   stops: TripStop[],
   tasks: ChecklistTask[],
   destinations: Record<string, PlannerDestination>,
+  options: { onDone?: OnDone } = {},
 ) {
   list.innerHTML = '';
   const place = new Map(stops.map((s) => [s.id, destinations[s.destinationId]?.mainCity ?? '']));
-  for (const t of tasks) list.append(taskItem(t, place.get(t.stopId)));
+  for (const t of tasks) list.append(taskItem(t, place.get(t.stopId), options.onDone, 'list'));
 }

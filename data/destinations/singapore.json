@@ -8,8 +8,12 @@
     "required": true,
     "name": "SG Arrival Card (SGAC)",
     "officialUrl": "https://eservices.ica.gov.sg/sgarrivalcard/",
-    "fileWindowDays": 3,
-    "windowText": "Submit online within the 3 days before you arrive (the arrival day counts). Free on the ICA website or the MyICA app."
+    "opensHoursBefore": 72,
+    "anchor": "arrival",
+    "windowType": "calendar_days",
+    "officialWording": "",
+    "timezone": "Asia/Singapore",
+    "notes": "Free on the ICA website or the MyICA app. Check whether the arrival day counts as one of the 3 days."
   },
   "passportValidityMonths": 6,
   "onwardTicket": {

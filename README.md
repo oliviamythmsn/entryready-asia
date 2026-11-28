@@ -22,6 +22,7 @@ days: …"), and a `default` for everyone else. Passports we are unsure about ar
 3. For each `needsCheck` passport: find which list it belongs on, add it there, and remove it from `needsCheck`.
 4. Confirm each source link marked `"toConfirm": true`, then delete that line.
 5. For the country information (arrival card, validity, customs…), set the top-level `"lastVerified"`.
+6. For each arrival card, copy the exact wording from the official site into `"officialWording"` and check `opensHoursBefore`, `anchor`, `windowType` and `timezone` match it (`npm run check-data` lists them all).
 6. Run `npm test` and `npm run build`. A typo, or a passport in two lists, stops the build with a clear message.
 
 ## Other visas or residence

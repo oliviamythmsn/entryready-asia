@@ -9,6 +9,7 @@ import VisaCard from './VisaCard.astro';
 import VerifiedBadge from './VerifiedBadge.astro';
 import ValidityChecker from './ValidityChecker.astro';
 import ToggleButton from './ToggleButton.astro';
+import ArrivalWindow from './ArrivalWindow.astro';
 import type { Destination, Passport } from '../data/schema.ts';
 import type { ResolvedRule } from '../lib/policy.ts';
 import { pairPath, destinationPath } from '../data/load.ts';
@@ -71,11 +72,8 @@ const onwardLabel = {
 
   <!-- 2. Arrival card -->
   <Card level={cardLevel} title={card.officialUrl ? card.name : 'No arrival card'} label="Arrival card">
-    <p>
-      {card.required && <strong>Required for every traveller. </strong>}
-      {!card.officialUrl && <strong>Not needed. </strong>}
-      {card.windowText}
-    </p>
+    {card.officialUrl && <p><strong>{card.required ? 'Required for every traveller.' : 'Optional.'}</strong></p>}
+    <ArrivalWindow card={card} placeName={dest.name} />
     {
       card.officialUrl && (
         <>

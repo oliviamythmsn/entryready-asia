@@ -53,13 +53,13 @@ try {
     [
       { file, path: 'visaPolicy.groups[id=visa-free-90].maxStayDays', op: 'set', value: '60', reason: 'test' },
       { file, path: 'visaPolicy.groups[id=visa-free-90].verified', op: 'set', value: 'true', reason: 'test' },
-      { file, path: 'arrivalCard.windowText', op: 'set', value: '"Test text."', reason: 'test' },
+      { file, path: 'arrivalCard.notes', op: 'set', value: '"Test text."', reason: 'test' },
     ],
     [file],
   );
   const j = JSON.parse(readFileSync(file, 'utf8'));
   const g = j.visaPolicy.groups.find((x: { id: string }) => x.id === 'visa-free-90');
-  check('applies a valid edit', ok.applied.length === 2 && g.maxStayDays === 60 && j.arrivalCard.windowText === 'Test text.');
+  check('applies a valid edit', ok.applied.length === 2 && g.maxStayDays === 60 && j.arrivalCard.notes === 'Test text.');
   check('edited rule is "verified": false and lastVerified null', g.verified === false && g.lastVerified === null && j.lastVerified === null);
   check('refuses to edit "verified"', ok.rejected.some((r) => r.edit.path.endsWith('.verified')));
   writeFileSync(file, original);
