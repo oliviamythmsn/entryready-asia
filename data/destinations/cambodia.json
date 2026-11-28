@@ -4,16 +4,25 @@
   "name": "Cambodia",
   "mainCity": "Phnom Penh",
   "countryCode": "kh",
+  "entryPoints": [
+    {
+      "id": "kti",
+      "name": "Techo International Airport (Phnom Penh)",
+      "iata": "KTI",
+      "city": "Phnom Penh",
+      "timezone": "Asia/Phnom_Penh"
+    }
+  ],
+  "defaultEntryPoint": "kti",
   "arrivalCard": {
     "required": true,
     "name": "Cambodia e-Arrival",
     "officialUrl": "https://arrival.gov.kh/",
-    "opensHoursBefore": null,
-    "anchor": "arrival",
-    "windowType": "exact_hours",
+    "window": null,
     "officialWording": "",
-    "timezone": "Asia/Phnom_Penh",
-    "notes": "The filing window is still to verify."
+    "notes": "The filing window is still to verify.",
+    "verified": false,
+    "lastVerified": null
   },
   "passportValidityMonths": 6,
   "onwardTicket": {

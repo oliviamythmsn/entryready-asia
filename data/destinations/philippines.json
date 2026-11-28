@@ -4,16 +4,29 @@
   "name": "Philippines",
   "mainCity": "Manila",
   "countryCode": "ph",
+  "entryPoints": [
+    {
+      "id": "mnl",
+      "name": "Ninoy Aquino International Airport (Manila)",
+      "iata": "MNL",
+      "city": "Manila",
+      "timezone": "Asia/Manila"
+    }
+  ],
+  "defaultEntryPoint": "mnl",
   "arrivalCard": {
     "required": true,
     "name": "eTravel",
     "officialUrl": "https://etravel.gov.ph/",
-    "opensHoursBefore": 72,
-    "anchor": "arrival",
-    "windowType": "exact_hours",
+    "window": {
+      "type": "exact_hours",
+      "hours": 72,
+      "anchor": "arrival"
+    },
     "officialWording": "",
-    "timezone": "Asia/Manila",
-    "notes": "Free on the official eTravel site."
+    "notes": "Free on the official eTravel site.",
+    "verified": false,
+    "lastVerified": null
   },
   "passportValidityMonths": 6,
   "onwardTicket": {

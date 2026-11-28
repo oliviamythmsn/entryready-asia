@@ -4,16 +4,31 @@
   "name": "Singapore",
   "mainCity": "Singapore",
   "countryCode": "sg",
+  "entryPoints": [
+    {
+      "id": "sin",
+      "name": "Changi Airport",
+      "iata": "SIN",
+      "city": "Singapore",
+      "timezone": "Asia/Singapore"
+    }
+  ],
+  "defaultEntryPoint": "sin",
   "arrivalCard": {
     "required": true,
     "name": "SG Arrival Card (SGAC)",
     "officialUrl": "https://eservices.ica.gov.sg/sgarrivalcard/",
-    "opensHoursBefore": 72,
-    "anchor": "arrival",
-    "windowType": "calendar_days",
+    "window": {
+      "type": "calendar_days",
+      "days": 3,
+      "includesArrivalDay": null,
+      "anchor": "arrival",
+      "systemTimezone": null
+    },
     "officialWording": "",
-    "timezone": "Asia/Singapore",
-    "notes": "Free on the ICA website or the MyICA app. Check whether the arrival day counts as one of the 3 days."
+    "notes": "Free on the ICA website or the MyICA app. Check whether the arrival day counts as one of the 3 days.",
+    "verified": false,
+    "lastVerified": null
   },
   "passportValidityMonths": 6,
   "onwardTicket": {

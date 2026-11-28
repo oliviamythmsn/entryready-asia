@@ -4,16 +4,25 @@
   "name": "Vietnam",
   "mainCity": "Hanoi",
   "countryCode": "vn",
+  "entryPoints": [
+    {
+      "id": "sgn",
+      "name": "Tan Son Nhat International Airport (Ho Chi Minh City)",
+      "iata": "SGN",
+      "city": "Ho Chi Minh City",
+      "timezone": "Asia/Ho_Chi_Minh"
+    }
+  ],
+  "defaultEntryPoint": "sgn",
   "arrivalCard": {
     "required": false,
     "name": "",
     "officialUrl": null,
-    "opensHoursBefore": null,
-    "anchor": "arrival",
-    "windowType": "exact_hours",
+    "window": null,
     "officialWording": "",
-    "timezone": "Asia/Ho_Chi_Minh",
-    "notes": "No digital arrival card is currently required, as far as we know (to verify)."
+    "notes": "No digital arrival card is currently required, as far as we know (to verify).",
+    "verified": false,
+    "lastVerified": null
   },
   "passportValidityMonths": 6,
   "onwardTicket": {

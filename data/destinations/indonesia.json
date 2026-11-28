@@ -4,16 +4,80 @@
   "name": "Indonesia",
   "mainCity": "Jakarta",
   "countryCode": "id",
+  "entryPoints": [
+    {
+      "id": "dps",
+      "name": "Ngurah Rai International Airport (Bali)",
+      "iata": "DPS",
+      "city": "Bali",
+      "timezone": "Asia/Makassar"
+    },
+    {
+      "id": "cgk",
+      "name": "Soekarno–Hatta International Airport (Jakarta)",
+      "iata": "CGK",
+      "city": "Jakarta",
+      "timezone": "Asia/Jakarta"
+    },
+    {
+      "id": "sub",
+      "name": "Juanda International Airport (Surabaya)",
+      "iata": "SUB",
+      "city": "Surabaya",
+      "timezone": "Asia/Jakarta"
+    },
+    {
+      "id": "kno",
+      "name": "Kualanamu International Airport (Medan)",
+      "iata": "KNO",
+      "city": "Medan",
+      "timezone": "Asia/Jakarta"
+    },
+    {
+      "id": "upg",
+      "name": "Sultan Hasanuddin International Airport (Makassar)",
+      "iata": "UPG",
+      "city": "Makassar",
+      "timezone": "Asia/Makassar"
+    },
+    {
+      "id": "lop",
+      "name": "Lombok International Airport",
+      "iata": "LOP",
+      "city": "Lombok",
+      "timezone": "Asia/Makassar"
+    },
+    {
+      "id": "bth",
+      "name": "Hang Nadim International Airport (Batam)",
+      "iata": "BTH",
+      "city": "Batam",
+      "timezone": "Asia/Jakarta"
+    },
+    {
+      "id": "djj",
+      "name": "Sentani International Airport (Jayapura)",
+      "iata": "DJJ",
+      "city": "Jayapura",
+      "timezone": "Asia/Jayapura"
+    }
+  ],
+  "defaultEntryPoint": "dps",
   "arrivalCard": {
     "required": true,
     "name": "All Indonesia arrival declaration",
     "officialUrl": "https://allindonesia.imigrasi.go.id/",
-    "opensHoursBefore": 72,
-    "anchor": "arrival",
-    "windowType": "calendar_days",
+    "window": {
+      "type": "calendar_days",
+      "days": 3,
+      "includesArrivalDay": null,
+      "anchor": "arrival",
+      "systemTimezone": null
+    },
     "officialWording": "",
-    "timezone": "Asia/Jakarta",
-    "notes": "Combines the immigration, customs and health declarations (window to verify). Times use Jakarta time; Bali is 1 hour ahead (Asia/Makassar)."
+    "notes": "Combines the immigration, customs and health declarations (window to verify).",
+    "verified": false,
+    "lastVerified": null
   },
   "passportValidityMonths": 6,
   "onwardTicket": {

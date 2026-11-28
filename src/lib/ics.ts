@@ -12,7 +12,7 @@
  */
 import type { ChecklistTask } from './checklist.ts';
 import { addDays, parseDay, toDay } from './dates.ts';
-import { formatLocal } from './arrival-window.ts';
+import { formatLocal, zoneLabel } from './arrival-window.ts';
 
 const escapeText = (s: string) =>
   s.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
@@ -86,7 +86,7 @@ export function buildIcs(tasks: ChecklistTask[], placeOf: (task: ChecklistTask) 
       event({ uid: t.id, summary, description, url: t.url, at: new Date(t.at) });
       if (t.lastChanceAt) {
         const last = new Date(t.lastChanceAt);
-        const local = t.timezone ? ` (${formatLocal(last, t.timezone)} ${placeOf(t)} time)` : '';
+        const local = t.timezone ? ` (${formatLocal(last, t.timezone)}, ${zoneLabel(last, t.timezone, t.zonePlace)})` : '';
         event({
           uid: `${t.id}:last-chance`,
           summary: `${placeOf(t)}: last chance to file your arrival card`,

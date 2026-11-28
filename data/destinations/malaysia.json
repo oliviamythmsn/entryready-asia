@@ -4,16 +4,31 @@
   "name": "Malaysia",
   "mainCity": "Kuala Lumpur",
   "countryCode": "my",
+  "entryPoints": [
+    {
+      "id": "kul",
+      "name": "Kuala Lumpur International Airport",
+      "iata": "KUL",
+      "city": "Kuala Lumpur",
+      "timezone": "Asia/Kuala_Lumpur"
+    }
+  ],
+  "defaultEntryPoint": "kul",
   "arrivalCard": {
     "required": true,
     "name": "Malaysia Digital Arrival Card (MDAC)",
     "officialUrl": "https://imigresen-online.imi.gov.my/mdac/main",
-    "opensHoursBefore": 72,
-    "anchor": "arrival",
-    "windowType": "calendar_days",
+    "window": {
+      "type": "calendar_days",
+      "days": 3,
+      "includesArrivalDay": null,
+      "anchor": "arrival",
+      "systemTimezone": null
+    },
     "officialWording": "",
-    "timezone": "Asia/Kuala_Lumpur",
-    "notes": "Free of charge. Some travellers (for example Singapore citizens) may be exempt (to verify)."
+    "notes": "Free of charge. Some travellers (for example Singapore citizens) may be exempt (to verify).",
+    "verified": false,
+    "lastVerified": null
   },
   "passportValidityMonths": 6,
   "onwardTicket": {

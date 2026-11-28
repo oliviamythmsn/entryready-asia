@@ -72,7 +72,7 @@ const onwardLabel = {
   <!-- 2. Arrival card -->
   <Card level={cardLevel} title={card.officialUrl ? card.name : 'No arrival card'} label="Arrival card">
     {card.officialUrl && <p><strong>{card.required ? 'Required for every traveller.' : 'Optional.'}</strong></p>}
-    <ArrivalWindow card={card} placeName={dest.name} />
+    <ArrivalWindow dest={dest} />
     {
       card.officialUrl && (
         <>

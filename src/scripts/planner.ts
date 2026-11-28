@@ -66,7 +66,30 @@ function renderEditors() {
 
     // Hints are linked to their inputs (aria-describedby) with ids unique to this stop.
     for (const hint of li.querySelectorAll<HTMLElement>('[data-hint-id]')) hint.id = `${stop.id}-hint-${hint.dataset.hintId}`;
-    for (const field of ['destinationId', 'arrival', 'nights', 'arrivalTime', 'departureDate', 'departureTime'] as const) {
+    // Arrival airport: options for this stop's country; hidden when it has only one.
+    const airportField = li.querySelector<HTMLElement>('[data-airport-field]')!;
+    const airportSelect = li.querySelector<HTMLSelectElement>('[data-field="entryPointId"]')!;
+    const fillAirports = () => {
+      const dest = data.destinations[stop.destinationId];
+      const eps = dest?.entryPoints ?? [];
+      airportField.hidden = eps.length < 2;
+      if (!dest || eps.length < 2) {
+        stop.entryPointId = undefined;
+        airportSelect.replaceChildren();
+        return;
+      }
+      if (!eps.some((e) => e.id === stop.entryPointId)) stop.entryPointId = dest.defaultEntryPoint;
+      airportSelect.replaceChildren(
+        ...eps.map((e) => {
+          const o = document.createElement('option');
+          o.value = e.id;
+          o.textContent = `${e.city} (${e.iata})`;
+          o.selected = e.id === stop.entryPointId;
+          return o;
+        }),
+      );
+    };
+    for (const field of ['destinationId', 'arrival', 'nights', 'arrivalTime', 'departureDate', 'departureTime', 'entryPointId'] as const) {
       const input = li.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-field="${field}"]`)!;
       const id = `${stop.id}-${field}`;
       input.id = id;
@@ -80,10 +103,12 @@ function renderEditors() {
         } else {
           stop[field] = input.value;
         }
+        if (field === 'destinationId') fillAirports();
         update();
       });
     }
 
+    fillAirports();
     const up = li.querySelector<HTMLButtonElement>('[data-move="-1"]')!;
     const down = li.querySelector<HTMLButtonElement>('[data-move="1"]')!;
     const remove = li.querySelector<HTMLButtonElement>('[data-remove]')!;

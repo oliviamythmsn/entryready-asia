@@ -18,7 +18,6 @@ import { loadData, todayIso } from '../src/data/load.ts';
 import { isOfficialGovUrl } from '../src/data/schema.ts';
 import { APPLY_ONLINE, STATUS_INFO } from '../src/lib/status.ts';
 import { addDays, parseDay, toDay } from '../src/lib/dates.ts';
-import { windowLabel } from '../src/lib/arrival-window.ts';
 import { linkDomain, linkProblems } from '../src/lib/links.ts';
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from '../src/config.ts';
 
@@ -137,41 +136,46 @@ for (const s of toConfirm) {
 // Each window was converted from older wording and must be checked against the official site.
 console.log('');
 console.log(bold('ARRIVAL-CARD WINDOWS TO CONFIRM'));
-console.log(dim('For each card: open the official site, copy its exact wording into "officialWording", check the'));
-console.log(dim('numbers match it (opensHoursBefore, anchor, windowType, timezone), then mark the country verified.'));
+console.log(dim('For each card: open the official site, copy its exact wording into "officialWording", check the window'));
+console.log(dim('(days or hours, anchor), answer includesArrivalDay / systemTimezone, then set the card\'s "verified".'));
 let windowsToConfirm = 0;
+const unknownArrivalDay: string[] = [];
+const unknownSystemZone: string[] = [];
 for (const dest of destinations) {
   const c = dest.arrivalCard;
+  const w = c.window;
+  const zones = [...new Set(dest.entryPoints.map((e) => e.timezone))];
   if (!c.officialUrl) {
-    console.log(dim(`  • ${dest.name}: no arrival card in the data (timezone ${c.timezone})`));
+    console.log(dim(`  • ${dest.name}: no arrival card in the data`));
     continue;
   }
-  const what = c.opensHoursBefore === null ? 'no fixed window' : `${windowLabel(c)} · ${c.windowType}`;
-  const todo = [
-    c.officialWording ? '' : 'copy the official wording',
-    dest.lastVerified ? '' : 'not verified',
-  ].filter(Boolean);
+  const what = !w
+    ? 'no fixed window'
+    : w.type === 'calendar_days'
+      ? `${w.days} calendar day(s) before ${w.anchor} · includesArrivalDay ${w.includesArrivalDay} · systemTimezone ${w.systemTimezone}`
+      : `${w.hours} exact hours before ${w.anchor}`;
+  const todo = [c.officialWording ? '' : 'copy the official wording', c.verified ? '' : 'card not verified'].filter(Boolean);
+  if (w?.type === 'calendar_days' && w.includesArrivalDay === null) {
+    todo.push('does the arrival day count?');
+    unknownArrivalDay.push(`${dest.name} · ${c.name}\n      ${c.officialUrl}\n      Wording: ${c.officialWording ? `"${c.officialWording}"` : '(not copied yet)'}`);
+  }
+  if (w?.type === 'calendar_days' && w.systemTimezone === null && zones.length > 1) {
+    todo.push('which time zone does the system count days in?');
+    unknownSystemZone.push(`${dest.name} · ${c.name} (zones: ${zones.join(', ')})\n      ${c.officialUrl}`);
+  }
   if (todo.length) windowsToConfirm++;
-  const line = `${dest.name} · ${c.name}: ${what} · anchor ${c.anchor} · ${c.timezone}`;
+  const line = `${dest.name} · ${c.name}: ${what}`;
   console.log(todo.length ? yellow(`  ⚠ ${line}`) + dim(`  [${todo.join(', ')}]`) : green(`  ✓ ${line}`));
   if (c.officialWording) console.log(dim(`      Official wording: "${c.officialWording}"`));
-  console.log(dim(`      ${c.officialUrl}`));
+  console.log(dim(`      ${c.officialUrl} · entry points: ${dest.entryPoints.map((e) => `${e.iata} ${e.timezone}`).join(', ')}`));
 }
-
-/* ---------- Rule changes and traveller reports ---------- */
-const allReports = (JSON.parse(readFileSync('data/reports.json', 'utf8')).reports ?? []) as { id: string; text: string; place: string; approved: boolean }[];
-const isSample = (...texts: string[]) => texts.some((t) => /\bSAMPLE\b/.test(t));
 console.log('');
-console.log(bold(`RULE CHANGES (data/changes.json): ${data.ruleChanges.length}`));
-for (const c of data.ruleChanges) {
-  const flags = [c.verified ? green('verified') : yellow('not verified'), isSample(c.title, c.detail) ? red('SAMPLE: replace or delete') : ''].filter(Boolean);
-  console.log(`  • ${c.date} ${c.country}: ${c.title}  [${flags.join(', ')}]`);
-}
-console.log(bold(`TRAVELLER REPORTS (data/reports.json): ${allReports.length} (${allReports.filter((r) => r.approved).length} approved and shown)`));
-for (const r of allReports) {
-  const flags = [r.approved ? green('approved, shown') : yellow('waiting, NOT shown'), isSample(r.text, r.place) ? red('SAMPLE: replace or delete') : ''].filter(Boolean);
-  console.log(`  • ${r.id}  [${flags.join(', ')}]`);
-}
+console.log(bold(`ARRIVAL DAY NOT CONFIRMED (includesArrivalDay: null) — ${unknownArrivalDay.length}`));
+console.log(dim('Until confirmed, the site uses the later opening date and shows "Opening date to be confirmed".'));
+for (const u of unknownArrivalDay) console.log(`  • ${u}`);
+console.log(bold(`SYSTEM TIME ZONE NOT CONFIRMED, COUNTRY HAS SEVERAL ZONES (systemTimezone: null) — ${unknownSystemZone.length}`));
+console.log(dim('Until confirmed, the site uses the latest opening across the zones and shows "Exact opening time to be confirmed".'));
+for (const u of unknownSystemZone) console.log(`  • ${u}`);
 
 /* ---------- Application pages ("Apply on <site>" buttons) ---------- */
 console.log('');

@@ -22,7 +22,7 @@ import { effectiveRule, evaluateDocuments, type Names, type TravelDocument } fro
 import { addDays, daysBetween, formatShort, parseDay, toDay } from './dates.ts';
 import { STATUS_INFO } from './status.ts';
 import { checkValidity } from './validity.ts';
-import { computeWindow, formatLocal, windowLabel } from './arrival-window.ts';
+import { computeWindow, formatOpening, placeFor, windowLabel, type WindowResult } from './arrival-window.ts';
 
 /** How many days before arrival each application should be done. */
 export const LEAD_DAYS = {
@@ -48,13 +48,15 @@ export interface TripStop {
   /** When the flight to this stop departs, in local time where you fly FROM (optional; for overnight flights). */
   departureDate?: string;
   departureTime?: string;
+  /** Arrival airport (entry point id) for countries with several; default = the destination's default. */
+  entryPointId?: string;
   /** "Remind me" for this stop. Saved now; used by email reminders later. */
   remind?: boolean;
 }
 
 /** The slice of destination data the planner needs (sent to the browser). */
 export type PlannerDestination = PolicyDestination &
-  Pick<Destination, 'id' | 'name' | 'mainCity' | 'arrivalCard' | 'passportValidityMonths' | 'onwardTicket'> & {
+  Pick<Destination, 'id' | 'name' | 'mainCity' | 'arrivalCard' | 'entryPoints' | 'defaultEntryPoint' | 'passportValidityMonths' | 'onwardTicket'> & {
     /** true once a human has verified the country-level info (arrival card, validity, tickets). */
     countryVerified: boolean;
   };
@@ -81,8 +83,9 @@ export interface ChecklistTask {
   dueBy?: string;
   /** Exact moment (ISO, UTC) for timed tasks such as an arrival-card window opening. */
   at?: string;
-  /** Destination time zone of `at`. */
+  /** Time zone `at` is shown in (the arrival airport's), and that place's name ("Bali"). */
   timezone?: string;
+  zonePlace?: string;
   /** "Last chance" moment: 24 hours before departure (arrival cards). */
   lastChanceAt?: string;
   /** Tasks the traveller can tick off (arrival cards), and whether they have. */
@@ -136,14 +139,28 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
     tasks.push({ ...task, id, stopId, done, overdue: !done && daysBetween(today, parseDay(task.dueBy ?? task.date)!) < 0 });
   };
   const by = (d: Date) => formatShort(d);
-  /** Flight times for a stop; the departure time zone is the previous stop's (or home for the first). */
-  const windowTimes = (stop: TripStop, index: number) => ({
-    arrivalDate: stop.arrival,
-    arrivalTime: stop.arrivalTime || null,
-    departureDate: stop.departureDate || null,
-    departureTime: stop.departureTime || null,
-    departureTz: index > 0 ? stops[index - 1]!.dest.arrivalCard.timezone : (input.homeTimeZone ?? null),
-  });
+  /**
+   * The arrival-card window for a stop. The flight departs from the previous stop's airport
+   * (or the traveller's home time zone for the first stop).
+   */
+  const windowFor = (stop: (typeof stops)[number], index: number) => {
+    const place = placeFor(stop.dest, stop.entryPointId);
+    const prev = index > 0 ? placeFor(stops[index - 1]!.dest, stops[index - 1]!.entryPointId).entry : null;
+    const result = computeWindow(stop.dest.arrivalCard.window, place, {
+      arrivalDate: stop.arrival,
+      arrivalTime: stop.arrivalTime || null,
+      departureDate: stop.departureDate || null,
+      departureTime: stop.departureTime || null,
+      departureTz: prev ? prev.timezone : (input.homeTimeZone ?? null),
+    });
+    return { place, result, text: result ? formatOpening(result, place, prev?.city) : null };
+  };
+  /** Task fields for a timed arrival-card task. */
+  const timed = (w: WindowResult | null, zonePlace: string) =>
+    w ? { at: w.opensAt.toISOString(), timezone: w.displayTz, zonePlace, lastChanceAt: w.lastChanceAt.toISOString() } : {};
+  /** Small print after the window sentence: assumptions and what is still to be confirmed. */
+  const caveats = (w: WindowResult | null) =>
+    w ? `${w.approximate ? ` Approximate: ${w.assumption}. Add your flight times for the exact moment.` : ''}${w.toConfirm.length ? ` ${w.toConfirm.join('. ')}.` : ''}` : '';
 
   stops.forEach((stop, index) => {
     const { dest, arrivalDate, nights } = stop;
@@ -177,14 +194,15 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
         verified: rr.verified,
       });
       if (dest.arrivalCard.officialUrl) {
-        const w = computeWindow(dest.arrivalCard, windowTimes(stop, index));
+        const win = windowFor(stop, index);
+        const w = win.result;
         add(stop.id, 'arrival-card', {
           date: w ? w.opensLocal.date : toDay(addDays(arrivalDate, -3)),
           dueBy: arrival,
-          ...(w ? { at: w.opensAt.toISOString(), timezone: dest.arrivalCard.timezone, lastChanceAt: w.lastChanceAt.toISOString() } : {}),
+          ...timed(w, win.place.entry.city),
           kind: 'arrival_card',
           title: `Arrival card for residents: ${dest.arrivalCard.name}`,
-          detail: rr.arrivalCard,
+          detail: `${rr.arrivalCard}${win.text ? ` You can file from ${win.text}.` : ''}${caveats(w)}`,
           url: dest.arrivalCard.officialUrl,
           destinationId: dest.id,
           verified: rr.verified,
@@ -283,10 +301,9 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
     // Arrival card: exact opening time in destination time (see arrival-window.ts).
     const card = dest.arrivalCard;
     if (card.officialUrl) {
-      const w = computeWindow(card, windowTimes(stop, index));
-      const label = windowLabel(card);
-      const place = `${dest.mainCity} time`;
-      const approx = w?.approximate ? ` Approximate: ${w.assumption}. Add your flight times for the exact moment.` : '';
+      const win = windowFor(stop, index);
+      const w = win.result;
+      const label = windowLabel(card.window);
       add(stop.id, 'arrival-card', {
         date: w ? w.opensLocal.date : toDay(addDays(arrivalDate, -3)),
         dueBy: arrival,
@@ -294,13 +311,13 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
         title: !card.required
           ? `Optional: register on ${card.name}`
           : w
-            ? `You can file the ${card.name} from ${formatLocal(w.opensAt, card.timezone)} ${place}`
+            ? `You can file the ${card.name} from ${win.text}`
             : `File the ${card.name} before you arrive`,
-        detail: `${label ? `${label}.` : 'No fixed filing window.'}${approx} ${card.notes} Use only the official site; look-alike sites charge fees.`.replace(/\s+/g, ' ').trim(),
+        detail: `${label ? `${label}.` : 'No fixed filing window.'}${caveats(w)} ${card.notes} Use only the official site; look-alike sites charge fees.`.replace(/\s+/g, ' ').trim(),
         url: card.officialUrl,
         destinationId: dest.id,
-        verified: countryVerified,
-        ...(w ? { at: w.opensAt.toISOString(), timezone: card.timezone, lastChanceAt: w.lastChanceAt.toISOString() } : {}),
+        verified: countryVerified && card.verified,
+        ...timed(w, win.place.entry.city),
         doneable: true,
       });
     }

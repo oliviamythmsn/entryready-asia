@@ -4,16 +4,31 @@
   "name": "Thailand",
   "mainCity": "Bangkok",
   "countryCode": "th",
+  "entryPoints": [
+    {
+      "id": "bkk",
+      "name": "Suvarnabhumi Airport (Bangkok)",
+      "iata": "BKK",
+      "city": "Bangkok",
+      "timezone": "Asia/Bangkok"
+    }
+  ],
+  "defaultEntryPoint": "bkk",
   "arrivalCard": {
     "required": true,
     "name": "Thailand Digital Arrival Card (TDAC)",
     "officialUrl": "https://tdac.immigration.go.th/",
-    "opensHoursBefore": 72,
-    "anchor": "arrival",
-    "windowType": "calendar_days",
+    "window": {
+      "type": "calendar_days",
+      "days": 3,
+      "includesArrivalDay": null,
+      "anchor": "arrival",
+      "systemTimezone": null
+    },
     "officialWording": "",
-    "timezone": "Asia/Bangkok",
-    "notes": "Free of charge on the official site."
+    "notes": "Free of charge on the official site.",
+    "verified": false,
+    "lastVerified": null
   },
   "passportValidityMonths": 6,
   "onwardTicket": {

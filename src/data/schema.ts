@@ -257,6 +257,27 @@ export const DestinationSchema = z
     name: z.string().min(2),
     mainCity: z.string().min(2),
 
+    /**
+     * Airports where travellers arrive (at least one). Each has its own time zone, so countries
+     * spanning several zones (Indonesia: WIB / WITA / WIT) get the right local times.
+     */
+    entryPoints: z
+      .array(
+        z.strictObject({
+          id: slugId,
+          /** Airport name, e.g. "Ngurah Rai International (Bali)". */
+          name: z.string().min(3),
+          /** Three-letter airport code, e.g. "DPS". */
+          iata: z.string().regex(/^[A-Z]{3}$/, 'Three capital letters, e.g. "DPS"'),
+          /** Short place name used in "Bali time", e.g. "Bali". */
+          city: z.string().min(2),
+          timezone: z.string().refine(isTimeZone, 'Must be an IANA time zone, e.g. "Asia/Makassar"'),
+        }),
+      )
+      .min(1),
+    /** The entry point chosen by default (the most popular one, e.g. Bali for Indonesia). */
+    defaultEntryPoint: slugId,
+
     arrivalCard: z
       .strictObject({
         /** true = every traveller must file it. */
@@ -266,33 +287,48 @@ export const DestinationSchema = z
         /** Link to the OFFICIAL government form (must be a government domain), or null. */
         officialUrl: httpsUrl.nullable(),
         /**
-         * How long before the anchor the filing window opens, in hours (72 = 3 days).
-         * null = no fixed window (e.g. optional cards, or "fill in before you arrive").
+         * When filing opens. null = no fixed window. Two kinds, NEVER converted into each other:
+         *  - calendar_days: "within 3 days before arrival". Opens at 00:00 on a calendar day.
+         *      includesArrivalDay: true  → opens on arrival date − (days − 1)
+         *                          false → opens on arrival date − days
+         *                          null  → not confirmed: the site uses the LATER date (same as true)
+         *      systemTimezone: the zone the official system counts days in: an IANA zone, "entry_point"
+         *                      (local time at the arrival airport), or null = not confirmed (the site then
+         *                      uses the latest opening across the country's zones).
+         *  - exact_hours: "within 72 hours before arrival". Opens exactly that many hours before.
+         *  anchor: count from when you land ("arrival") or when your flight leaves ("departure").
          */
-        opensHoursBefore: z.number().int().min(1).max(24 * 60).nullable(),
-        /** What the window counts back from: when you land, or when your flight departs. */
-        anchor: z.enum(['arrival', 'departure']),
-        /**
-         * "exact_hours": opens exactly opensHoursBefore hours before the anchor time.
-         * "calendar_days": opens at 00:00 destination time on the first allowed day
-         * (anchor date minus opensHoursBefore / 24 days).
-         */
-        windowType: z.enum(['exact_hours', 'calendar_days']),
+        window: z
+          .discriminatedUnion('type', [
+            z.strictObject({
+              type: z.literal('calendar_days'),
+              days: z.number().int().min(1).max(60),
+              includesArrivalDay: z.boolean().nullable(),
+              anchor: z.enum(['arrival', 'departure']),
+              systemTimezone: z
+                .string()
+                .refine((v) => v === 'entry_point' || isTimeZone(v), 'An IANA time zone, "entry_point", or null')
+                .nullable(),
+            }),
+            z.strictObject({
+              type: z.literal('exact_hours'),
+              hours: z.number().int().min(1).max(1440),
+              anchor: z.enum(['arrival', 'departure']),
+            }),
+          ])
+          .nullable(),
         /**
          * The window as written on the official site, copied word for word.
          * "" = not copied yet (the site then says so; check-data lists it).
          */
         officialWording: z.string(),
-        /** The destination's time zone (IANA), e.g. "Asia/Singapore". Used for exact opening times. */
-        timezone: z.string().refine(isTimeZone, 'Must be an IANA time zone, e.g. "Asia/Singapore"'),
         /** Our own short notes (cost, exemptions…). Not official wording. */
         notes: z.string(),
+        /** true ONLY after a human checked the card and its window. Claude never sets this. */
+        verified: z.boolean(),
+        lastVerified: isoDate.nullable(),
       })
-      .superRefine((card, ctx) => {
-        if (card.windowType === 'calendar_days' && card.opensHoursBefore !== null && card.opensHoursBefore % 24 !== 0) {
-          ctx.addIssue({ code: 'custom', path: ['opensHoursBefore'], message: 'A calendar_days window must be a whole number of days (24, 48, 72…)' });
-        }
-      }),
+      .superRefine(verifiedNeedsDate),
 
     /** Passport must be valid for this many months after arrival. 0 = for the whole stay. */
     passportValidityMonths: z.number().int().min(0).max(24),
@@ -334,6 +370,13 @@ export const DestinationSchema = z
   })
   .superRefine((dest, ctx) => {
     const card = dest.arrivalCard;
+    const entryIds = dest.entryPoints.map((e) => e.id);
+    if (new Set(entryIds).size !== entryIds.length) {
+      ctx.addIssue({ code: 'custom', path: ['entryPoints'], message: 'Two entry points have the same id' });
+    }
+    if (!entryIds.includes(dest.defaultEntryPoint)) {
+      ctx.addIssue({ code: 'custom', path: ['defaultEntryPoint'], message: `"${dest.defaultEntryPoint}" is not one of the entryPoints ids` });
+    }
     // A required card must have a name and an official link.
     if (card.required && (!card.name || !card.officialUrl)) {
       ctx.addIssue({

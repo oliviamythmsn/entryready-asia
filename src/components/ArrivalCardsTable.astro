@@ -29,7 +29,7 @@ const { destinations } = Astro.props;
               <th scope="row">{d.name}</th>
               <td>{c.required ? c.name : c.officialUrl ? `${c.name} (optional)` : 'None'}</td>
               <td>
-                <ArrivalWindow card={c} placeName={d.name} compact />
+                <ArrivalWindow dest={d} compact />
               </td>
               <td>
                 {c.officialUrl ? (

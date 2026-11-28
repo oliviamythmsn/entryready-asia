@@ -4,16 +4,25 @@
   "name": "Taiwan",
   "mainCity": "Taipei",
   "countryCode": "tw",
+  "entryPoints": [
+    {
+      "id": "tpe",
+      "name": "Taoyuan International Airport (Taipei)",
+      "iata": "TPE",
+      "city": "Taipei",
+      "timezone": "Asia/Taipei"
+    }
+  ],
+  "defaultEntryPoint": "tpe",
   "arrivalCard": {
     "required": true,
     "name": "Online Arrival Card",
     "officialUrl": "https://niaspeedy.immigration.gov.tw/webacard/",
-    "opensHoursBefore": null,
-    "anchor": "arrival",
-    "windowType": "exact_hours",
+    "window": null,
     "officialWording": "",
-    "timezone": "Asia/Taipei",
-    "notes": "Fill in online before you arrive, or on paper at the airport."
+    "notes": "Fill in online before you arrive, or on paper at the airport.",
+    "verified": false,
+    "lastVerified": null
   },
   "passportValidityMonths": 6,
   "onwardTicket": {

@@ -128,6 +128,11 @@ const { passports, destinations } = data;
           <input type="number" inputmode="numeric" min="0" max="365" step="1" data-field="nights" />
         </div>
       </div>
+      <!-- Arrival airport: only shown for countries with several (time zones differ, e.g. Indonesia). -->
+      <div class="field stop-airport" data-airport-field hidden>
+        <label data-for="entryPointId">Which airport are you arriving at?</label>
+        <select data-field="entryPointId"></select>
+      </div>
       <!-- Flight times: optional, used for the exact arrival-card opening time. -->
       <div class="stop-grid stop-grid--times">
         <div class="field">

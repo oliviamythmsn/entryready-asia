@@ -42,6 +42,8 @@ export function buildClientData({ passports, destinations }: SiteData): ClientDa
           countryCode: d.countryCode,
           returningResident: d.returningResident,
           arrivalCard: d.arrivalCard,
+          entryPoints: d.entryPoints,
+          defaultEntryPoint: d.defaultEntryPoint,
           passportValidityMonths: d.passportValidityMonths,
           onwardTicket: d.onwardTicket,
           visaPolicy: d.visaPolicy,

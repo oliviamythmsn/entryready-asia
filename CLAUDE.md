@@ -64,12 +64,19 @@ The owner is a beginner. Explain commands before running them, use plain languag
 - `data/destinations/<id>.json`: one file per country (file name = `id` = URL `/japan/`). Country fields:
   `arrivalCard, passportValidityMonths, onwardTicket, proofOfFunds, accommodationProof, customs, transit,
   sources[{title, url, toConfirm?}], lastVerified`, plus:
-  - `arrivalCard {required, name, officialUrl, opensHoursBefore (number | null = no fixed window),
-    anchor ("arrival" | "departure"), windowType ("exact_hours" | "calendar_days"), officialWording (exact text
-    copied from the official site; "" = not copied yet), timezone (IANA zone, e.g. "Asia/Singapore"), notes}`.
-    exact_hours = opens exactly N hours before the anchor moment; calendar_days = opens 00:00 destination time on
-    (anchor date − N/24 days). Shown everywhere via `ArrivalWindow.astro` ("Opens 72 hours (3 days) before you land"
-    + official wording in small text). `check-data` lists every window to confirm.
+  - `entryPoints[{id, name, iata, city, timezone}]` + `defaultEntryPoint` (most popular, e.g. Bali "dps" for
+    Indonesia). Countries with several time zones list each airport; the planner and country pages ask
+    "Which airport are you arriving at?" when there is more than one.
+  - `arrivalCard {required, name, officialUrl, window, officialWording (exact official text; "" = not copied yet),
+    notes, verified, lastVerified}`. `window` is null (no fixed window) or ONE of — never convert days ↔ hours:
+    - `{type: "calendar_days", days, includesArrivalDay: true|false|null, anchor, systemTimezone}`: opens 00:00 on
+      arrival date − (days − 1) if true, − days if false; null = not confirmed → the later date + "Opening date to be
+      confirmed". systemTimezone = IANA zone, "entry_point", or null (not confirmed → latest opening across the
+      country's zones + "Exact opening time to be confirmed").
+    - `{type: "exact_hours", hours, anchor}`: the instant − hours, shown in the arrival airport's time.
+    anchor "departure" counts from the departure city's date/time. Times always name the zone in plain words
+    ("Bali time (WITA, UTC+8)"), plus the departure city's time when its clock differs. `check-data` lists cards with
+    includesArrivalDay null and multi-zone cards with systemTimezone null.
   - `visaPolicy.special[]`: one-off arrangements (own citizens, HK/Macao/China/Taiwan permits, trial schemes)
   - `visaPolicy.groups[]`: the published lists `{id, label, passports: [ids or tags], status, maxStayDays,
     actionText, notes, sourceUrl, applyUrl?, verified, lastVerified, expiresOn?}`
@@ -107,9 +114,12 @@ The owner is a beginner. Explain commands before running them, use plain languag
     only when non-empty; issuer/type lists pre-filtered per passport)
   - `checklist.ts`: trip → dated tasks (apply 14/28 days before, e-VoA 3 days, arrival-card window,
     passport validity, onward ticket, over-stay). Each task has a stable id (calendar UID, reminders).
-  - `arrival-window.ts`: time-zone maths with built-in Intl (no library): `computeWindow()` (exact opening moment,
-    last chance = 24 h before departure; missing times assume 23:59 so the opening is never shown too early),
-    `windowLabel()`, `formatLocal()` ("Sun 7 Dec, 10:15pm"). Departure time zone = previous stop's, or the browser's.
+  - `arrival-window.ts`: time-zone maths with built-in Intl (no library): `computeWindow(window, placeFor(dest,
+    entryPointId), times)` (opening moment, last chance = 24 h before departure; a missing time is tried at 00:00 and
+    23:59 and the later opening is used, marked approximate only if they differ), `formatOpening()`
+    ("1:00am Tue 8 Dec, Bali time (WITA, UTC+8)"), `windowLabel()` ("Opens 3 days before you land").
+    Departure zone = previous stop's airport, or the browser's. Country-page calculator: `src/scripts/arrival-window-ui.ts`
+    (airport choice saved in localStorage `entryready:airports`).
   - `ics.ts` (calendar file; arrival cards = timed UTC events at the opening + "last chance", left out once "Done"),
     `reminders.ts` (data structure for future email reminders, `sendAt` for timed ones; nothing is sent)
 - `src/components/` (reuse these; don't copy markup):
@@ -138,7 +148,7 @@ The owner is a beginner. Explain commands before running them, use plain languag
   `404`, `sitemap.xml.ts`, `robots.txt.ts`. The build takes a few seconds; keep pages generated from the lookup.
 - `src/scripts/`: browser code (`home.ts`, `planner.ts`, `toggles.ts`, `passport-store.ts`,
   `trip-store.ts` (saved trip, version 2 format: stops with optional `arrivalTime`, `departureDate`,
-  `departureTime`; `doneTasks` = arrival-card task ids ticked "Done"), `trip-render.ts` (stop cards + date-ordered list,
+  `departureTime`, `entryPointId`; `doneTasks` = arrival-card task ids ticked "Done"), `trip-render.ts` (stop cards + date-ordered list,
   shared by the planner and the home preview));
   localStorage keys `entryready:passport`, `entryready:trip`, `entryready:destination`,
   `entryready:documents` (visas/residence: browser only, never sent anywhere; stated on /about/#privacy),

@@ -4,16 +4,31 @@
   "name": "South Korea",
   "mainCity": "Seoul",
   "countryCode": "kr",
+  "entryPoints": [
+    {
+      "id": "icn",
+      "name": "Incheon International Airport (Seoul)",
+      "iata": "ICN",
+      "city": "Seoul",
+      "timezone": "Asia/Seoul"
+    }
+  ],
+  "defaultEntryPoint": "icn",
   "arrivalCard": {
     "required": true,
     "name": "Korea e-Arrival Card",
     "officialUrl": "https://www.e-arrivalcard.go.kr/",
-    "opensHoursBefore": 72,
-    "anchor": "arrival",
-    "windowType": "calendar_days",
+    "window": {
+      "type": "calendar_days",
+      "days": 3,
+      "includesArrivalDay": null,
+      "anchor": "arrival",
+      "systemTimezone": null
+    },
     "officialWording": "",
-    "timezone": "Asia/Seoul",
-    "notes": "Travellers with an approved K-ETA are usually exempt (to verify)."
+    "notes": "Travellers with an approved K-ETA are usually exempt (to verify).",
+    "verified": false,
+    "lastVerified": null
   },
   "passportValidityMonths": 6,
   "onwardTicket": {

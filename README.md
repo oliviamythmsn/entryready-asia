@@ -22,7 +22,7 @@ days: …"), and a `default` for everyone else. Passports we are unsure about ar
 3. For each `needsCheck` passport: find which list it belongs on, add it there, and remove it from `needsCheck`.
 4. Confirm each source link marked `"toConfirm": true`, then delete that line.
 5. For the country information (arrival card, validity, customs…), set the top-level `"lastVerified"`.
-6. For each arrival card, copy the exact wording from the official site into `"officialWording"` and check `opensHoursBefore`, `anchor`, `windowType` and `timezone` match it (`npm run check-data` lists them all).
+6. For each arrival card, copy the exact wording from the official site into `"officialWording"` and check the `"window"`: days or hours exactly as the site says, whether the arrival day counts (`includesArrivalDay`), and for countries with several time zones which zone the system counts in (`systemTimezone`). `npm run check-data` lists every open question.
 7. For each eVisa / online permit / e-VoA rule, check its `"applyUrl"` is the real application page, or add one where `npm run check-data` says it is missing (government sites only).
 8. Run `npm test` and `npm run build`. A typo, or a passport in two lists, stops the build with a clear message.
 

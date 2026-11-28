@@ -23,8 +23,7 @@ export interface EditOutcome {
 
 const RULE_FIELDS = new Set(['status', 'maxStayDays', 'actionText', 'notes', 'expiresOn', 'passports', 'label', 'sourceUrl', 'applyUrl']);
 const COUNTRY_FIELDS = new Set([
-  'arrivalCard.name', 'arrivalCard.officialUrl', 'arrivalCard.required', 'arrivalCard.opensHoursBefore', 'arrivalCard.anchor',
-  'arrivalCard.windowType', 'arrivalCard.officialWording', 'arrivalCard.notes',
+  'arrivalCard.name', 'arrivalCard.officialUrl', 'arrivalCard.required', 'arrivalCard.window', 'arrivalCard.officialWording', 'arrivalCard.notes',
   'passportValidityMonths', 'onwardTicket.rule', 'onwardTicket.notes', 'proofOfFunds', 'accommodationProof', 'customs', 'transit',
 ]);
 
@@ -122,6 +121,12 @@ export function applyEdits(edits: Edit[], allowedFiles: string[], root = process
       target.rule.lastVerified = null;
     } else {
       doc.lastVerified = null;
+      // The arrival card has its own verified flag too.
+      const card = doc.arrivalCard as { verified?: boolean; lastVerified?: string | null } | undefined;
+      if (edit.path.startsWith('arrivalCard.') && card) {
+        card.verified = false;
+        card.lastVerified = null;
+      }
     }
     outcome.applied.push(edit);
   }

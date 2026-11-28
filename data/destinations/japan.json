@@ -4,16 +4,25 @@
   "name": "Japan",
   "mainCity": "Tokyo",
   "countryCode": "jp",
+  "entryPoints": [
+    {
+      "id": "hnd",
+      "name": "Haneda Airport (Tokyo)",
+      "iata": "HND",
+      "city": "Tokyo",
+      "timezone": "Asia/Tokyo"
+    }
+  ],
+  "defaultEntryPoint": "hnd",
   "arrivalCard": {
     "required": false,
     "name": "Visit Japan Web",
     "officialUrl": "https://vjw-lp.digital.go.jp/en/",
-    "opensHoursBefore": null,
-    "anchor": "arrival",
-    "windowType": "exact_hours",
+    "window": null,
     "officialWording": "",
-    "timezone": "Asia/Tokyo",
-    "notes": "Optional. Registering before your flight gives you QR codes for immigration and customs; paper forms are still handed out on the plane or at the airport."
+    "notes": "Optional. Registering before your flight gives you QR codes for immigration and customs; paper forms are still handed out on the plane or at the airport.",
+    "verified": false,
+    "lastVerified": null
   },
   "passportValidityMonths": 0,
   "onwardTicket": {
