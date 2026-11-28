@@ -1,0 +1,136 @@
+---
+/**
+ * REPORT FROM THE BORDER: a simple form that opens a pre-filled email to REPORT_EMAIL.
+ * The site is static (no server), so nothing is stored or sent by the site itself.
+ * Without JavaScript the form still works: browsers open the email app with the form text.
+ * Reports appear on the site only after the owner checks them and sets "approved": true
+ * in data/reports.json.
+ */
+import Base from '../layouts/Base.astro';
+import { loadData } from '../data/load.ts';
+import { REPORT_EMAIL } from '../config.ts';
+
+const { destinations } = loadData();
+const today = new Date().toISOString().slice(0, 10);
+---
+
+<Base
+  title="Send a report from the border"
+  description="Tell us what happened when you entered an Asian country: what you were asked for, how long it took, anything unexpected. Reports are checked before they appear."
+>
+  <div class="wrap page narrow">
+    <h1>Send a report from the border</h1>
+    <p class="page-intro">
+      Were you asked for something unexpected when you arrived? Tell us what happened so other travellers
+      know what to expect.
+    </p>
+
+    <div class="notice notice--warn notice-block" role="note">
+      <span class="notice-icon" aria-hidden="true">i</span>
+      <div>
+        <p><strong>Reports are checked before they appear.</strong> We may shorten them, and we never publish your name or email address.</p>
+        <p>Please don't include passport numbers, full names or other personal details.</p>
+      </div>
+    </div>
+
+    <form class="panel report-form" data-report-form action={`mailto:${REPORT_EMAIL}`} method="post" enctype="text/plain" novalidate>
+      <div class="error-summary" data-error-summary tabindex="-1" hidden>
+        <h2>Please fix the following</h2>
+        <ul></ul>
+      </div>
+
+      <div class="field">
+        <label for="r-country">Country you entered</label>
+        <select id="r-country" name="country" required>
+          <option value="">Choose a country</option>
+          {destinations.map((d) => <option value={d.name}>{d.name}</option>)}
+          <option value="Somewhere else">Somewhere else (say where below)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="r-place">Place</label>
+        <input id="r-place" name="place" type="text" required autocomplete="off" placeholder="e.g. Bangkok Suvarnabhumi Airport, or a land border" />
+      </div>
+      <div class="field">
+        <label for="r-date">Date of your arrival</label>
+        <input id="r-date" name="date" type="date" required max={today} />
+      </div>
+      <div class="field">
+        <label for="r-text">What happened?</label>
+        <textarea id="r-text" name="what_happened" rows="7" required aria-describedby="r-text-hint"></textarea>
+        <p class="field-hint" id="r-text-hint">
+          For example: what you were asked to show, which passport you used, how long it took.
+        </p>
+      </div>
+
+      <button type="submit" class="btn">Write the email</button>
+      <p class="field-hint" style="margin-top:10px">
+        This opens your email app with the report filled in. Nothing is sent until you press Send there.
+      </p>
+      <p class="small muted" aria-live="polite" data-report-status></p>
+    </form>
+
+    <p class="section">
+      No email app? Write to <strong>{REPORT_EMAIL}</strong> with the country, place, date and what happened.
+    </p>
+  </div>
+</Base>
+
+<script>
+  /**
+   * Builds the email from the form. Checks required fields first and shows an
+   * error summary (focus moves to it) so the problems are clear for everyone,
+   * including screen reader users.
+   */
+  const form = document.querySelector<HTMLFormElement>('[data-report-form]')!;
+  const summary = form.querySelector<HTMLElement>('[data-error-summary]')!;
+  const status = form.querySelector<HTMLElement>('[data-report-status]')!;
+  const email = form.getAttribute('action')!.replace('mailto:', '');
+  const fields = [
+    { id: 'r-country', label: 'Choose the country you entered' },
+    { id: 'r-place', label: 'Enter the place (airport or border crossing)' },
+    { id: 'r-date', label: 'Enter the date of your arrival' },
+    { id: 'r-text', label: 'Tell us what happened' },
+  ];
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const errors = fields.filter((f) => !(document.getElementById(f.id) as HTMLInputElement).value.trim());
+    for (const f of fields) {
+      const input = document.getElementById(f.id)!;
+      const bad = errors.includes(f);
+      input.setAttribute('aria-invalid', String(bad));
+    }
+    const list = summary.querySelector('ul')!;
+    list.innerHTML = '';
+    if (errors.length) {
+      for (const f of errors) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = `#${f.id}`;
+        a.textContent = f.label;
+        li.append(a);
+        list.append(li);
+      }
+      summary.hidden = false;
+      summary.focus();
+      return;
+    }
+    summary.hidden = true;
+
+    const value = (id: string) => (document.getElementById(id) as HTMLInputElement).value.trim();
+    const subject = `Border report: ${value('r-country')}, ${value('r-place')}`;
+    const body = [
+      `Country: ${value('r-country')}`,
+      `Place: ${value('r-place')}`,
+      `Date of arrival: ${value('r-date')}`,
+      '',
+      'What happened:',
+      value('r-text'),
+      '',
+      '(Sent from the EntryReady Asia report form. Reports are checked before they appear.)',
+    ].join('\n');
+    location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    status.textContent = `Your email app should open now. If it doesn't, write to ${email}.`;
+  });
+</script>

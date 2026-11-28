@@ -1,0 +1,53 @@
+---
+/**
+ * Approved traveller reports (from data/reports.json; unapproved ones never reach
+ * this component, see src/data/load.ts). Always labelled as personal experience.
+ */
+import type { BorderReport, Destination } from '../data/schema.ts';
+import { destinationPath } from '../data/load.ts';
+import { formatDay, parseDay } from '../lib/dates.ts';
+
+interface Props {
+  reports: BorderReport[];
+  destinations: Destination[];
+  limit?: number;
+  /** Hide the country name (on a page that is already about one country). */
+  hideCountry?: boolean;
+}
+const { reports, destinations, limit = Infinity, hideCountry = false } = Astro.props;
+const destOf = (id: string) => destinations.find((d) => d.id === id);
+---
+
+{
+  reports.length === 0 ? (
+    <div class="empty-state">
+      <p>No traveller reports yet.</p>
+      <p>
+        Were you asked for something unexpected at a border? <a href="/report/">Send a report</a>. Reports are
+        checked before they appear.
+      </p>
+    </div>
+  ) : (
+    <>
+      <ul class="update-list">
+        {reports.slice(0, limit).map((r) => {
+          const dest = destOf(r.country);
+          return (
+            <li class="update-card">
+              <p class="update-meta">
+                <span class="tag tag--report">Traveller report</span>
+                <time datetime={r.date}>{formatDay(parseDay(r.date)!)}</time>
+                {!hideCountry && dest && <a href={destinationPath(dest)}>{dest.name}</a>}
+              </p>
+              <p class="update-place">{r.place}</p>
+              <p>{r.text}</p>
+            </li>
+          );
+        })}
+      </ul>
+      <p class="small muted" style="margin-top:10px">
+        Traveller reports are personal experiences, not official rules. <a href="/report/">Send your own report</a>.
+      </p>
+    </>
+  )
+}

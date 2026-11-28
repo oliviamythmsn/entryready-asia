@@ -9,6 +9,7 @@
 import Base from '../../layouts/Base.astro';
 import DetailCards from '../../components/DetailCards.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
+import CountryUpdates from '../../components/CountryUpdates.astro';
 import {
   loadData,
   getRule,
@@ -84,6 +85,8 @@ const description =
 
     <DetailCards dest={dest} passport={passport} rule={rule} concessions={concessions} />
 
+    <CountryUpdates dest={dest} />
+
     <section class="section" aria-labelledby="more-heading">
       <SectionHeading id="more-heading" title="More for this trip" />
       <ul class="pill-list">
@@ -108,3 +111,8 @@ const description =
     </section>
   </div>
 </Base>
+
+<!-- Highlights rule changes for countries the visitor follows -->
+<script>
+  import '../../scripts/changes.ts';
+</script>

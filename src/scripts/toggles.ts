@@ -6,6 +6,17 @@
  */
 const KEY = 'entryready:toggles';
 
+/*
+ * TODO (email alerts for followed countries): today "follow:<country>" toggles are only
+ * stored on this device and used to highlight changes (src/scripts/changes.ts).
+ * To send email alerts later:
+ *   1. add an email sign-up (double opt-in) that stores { email, countries[] } server-side
+ *      (e.g. a Cloudflare Worker + D1/KV, or Resend audiences),
+ *   2. when a new entry is added to data/changes.json, a GitHub Action / Worker sends it
+ *      to subscribers of that country (the RSS feed /rule-changes/rss.xml already lists them),
+ *   3. keep the "verified" badge in the email: unverified changes must say so.
+ */
+
 function load(): Record<string, boolean> {
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, boolean>;
@@ -37,6 +48,18 @@ export function initToggles(root: ParentNode = document) {
       document.querySelectorAll<HTMLButtonElement>(`button[data-toggle="${CSS.escape(key)}"]`).forEach((b) => {
         b.setAttribute('aria-pressed', String(s[key]));
       });
+      // Let other scripts react (e.g. highlight a newly followed country's changes).
+      document.dispatchEvent(new CustomEvent('entryready:toggle', { detail: { key, on: s[key] } }));
     });
   });
+}
+
+/** Country ids the visitor follows (toggles saved as "follow:<country>"). */
+export function followedCountries(): Set<string> {
+  const state = load();
+  return new Set(
+    Object.entries(state)
+      .filter(([key, on]) => on && key.startsWith('follow:'))
+      .map(([key]) => key.slice('follow:'.length)),
+  );
 }

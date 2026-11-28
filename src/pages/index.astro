@@ -16,7 +16,8 @@ import PassportPicker from '../components/PassportPicker.astro';
 import DetailCards from '../components/DetailCards.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ArrivalCardsTable from '../components/ArrivalCardsTable.astro';
-import UpdatesList from '../components/UpdatesList.astro';
+import ChangeList from '../components/ChangeList.astro';
+import ReportList from '../components/ReportList.astro';
 import { loadData, getRule, pairPath } from '../data/load.ts';
 import { buildClientData, toScriptJson } from '../data/planner-data.ts';
 import { EXTRA_DOCS } from '../lib/extra-docs.ts';
@@ -124,26 +125,22 @@ const extraDocs = [{ id: '', label: 'Nothing else' }, ...EXTRA_DOCS];
     </div>
   </section>
 
-  <!-- 5. RULE CHANGES + BORDER REPORTS -->
+  <!-- 5. RULE CHANGES + BORDER REPORTS (data/changes.json, data/reports.json) -->
   <section class="band band--grey" id="changes" aria-label="Rule changes and reports">
     <div class="wrap two-col">
-      <div>
-        <SectionHeading title="Rule changes this month" />
-        <UpdatesList
-          items={ruleChanges}
-          destinations={destinations}
-          empty="No rule changes recorded yet."
-          emptyMore="When an official source announces a change, it will be listed here with a link to that source."
-        />
+      <div data-reveal-followed>
+        <SectionHeading title="Latest rule changes">
+          <a class="text-link" href="/rule-changes/">All rule changes →</a>
+        </SectionHeading>
+        <!-- The 3 latest are shown; up to 12 more are included hidden, and the browser
+             reveals and highlights those for countries the visitor follows. -->
+        <ChangeList changes={ruleChanges.slice(0, 15)} destinations={destinations} visible={3} />
       </div>
       <div>
-        <SectionHeading title="Reports from the border" />
-        <UpdatesList
-          items={borderReports}
-          destinations={destinations}
-          empty="No traveller reports yet."
-          emptyMore={`Were you asked for something unexpected at a border? Tell us at ${REPORT_EMAIL}. Reports are personal experiences, not official rules.`}
-        />
+        <SectionHeading title="Reports from the border">
+          <a class="text-link" href="/report/">Send a report →</a>
+        </SectionHeading>
+        <ReportList reports={borderReports} destinations={destinations} limit={3} />
       </div>
     </div>
   </section>
@@ -177,4 +174,5 @@ const extraDocs = [{ id: '', label: 'Nothing else' }, ...EXTRA_DOCS];
 
 <script>
   import '../scripts/home.ts';
+  import '../scripts/changes.ts';
 </script>

@@ -276,32 +276,54 @@ export const DestinationSchema = z
   });
 
 /* ------------------------------------------------------------------ */
-/* updates.json: rule changes and traveller reports                     */
+/* changes.json: official rule changes                                 */
 /* ------------------------------------------------------------------ */
 
-/** An official rule change. Must link to the official source announcing it. */
+/** One official rule change. Shown on /rule-changes/, the home page, the country pages and the RSS feed. */
 export const RuleChangeSchema = z.strictObject({
+  /** Unique, never reused (also the RSS item id), e.g. "2026-11-thailand-tdac". */
+  id: slugId,
+  /** Date the change was announced or took effect (YYYY-MM-DD). */
   date: isoDate,
-  /** Destination id, e.g. "thailand". */
-  destinationId: slugId,
-  /** One or two plain sentences: what changed and from when. */
-  text: z.string().min(10),
+  /** Destination id, e.g. "thailand" (must match a file in data/destinations/). */
+  country: slugId,
+  /** Short headline. */
+  title: z.string().min(5),
+  /** One to three plain sentences: what changed, for whom, from when. */
+  detail: z.string().min(10),
+  /** The official page announcing the change. */
   sourceUrl: httpsUrl,
+  /** true ONLY after a human has checked it against the source. Claude must never set this. */
+  verified: z.boolean(),
 });
 
-/** A traveller's report from the border: personal experience, NOT an official rule. */
-export const BorderReportSchema = z.strictObject({
-  date: isoDate,
-  destinationId: slugId,
-  /** Where it happened, e.g. "Bangkok Suvarnabhumi (BKK)". */
-  place: z.string().min(2),
-  text: z.string().min(10),
-});
-
-export const UpdatesFileSchema = z.strictObject({
+export const ChangesFileSchema = z.strictObject({
   $schema: z.string().optional(),
-  ruleChanges: z.array(RuleChangeSchema),
-  borderReports: z.array(BorderReportSchema),
+  changes: z.array(RuleChangeSchema),
+});
+
+/* ------------------------------------------------------------------ */
+/* reports.json: traveller reports from the border                     */
+/* ------------------------------------------------------------------ */
+
+/** A traveller's experience at a border: personal experience, NOT an official rule. */
+export const BorderReportSchema = z.strictObject({
+  id: slugId,
+  /** Date of the crossing (YYYY-MM-DD). */
+  date: isoDate,
+  /** Destination id, e.g. "japan". */
+  country: slugId,
+  /** Where it happened, e.g. "Bangkok Suvarnabhumi Airport (BKK)". */
+  place: z.string().min(2),
+  /** What happened, in the traveller's words (edited for length and privacy). */
+  text: z.string().min(10),
+  /** Only approved reports are shown on the site. */
+  approved: z.boolean(),
+});
+
+export const ReportsFileSchema = z.strictObject({
+  $schema: z.string().optional(),
+  reports: z.array(BorderReportSchema),
 });
 
 /* ------------------------------------------------------------------ */

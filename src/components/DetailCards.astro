@@ -125,7 +125,11 @@ const onwardLabel = {
   <!-- 6. Transit -->
   <Card level={cardLevel} title="Changing planes here?" label="Transit">
     <p>{dest.transit}</p>
-    <ToggleButton storeKey={`follow:${dest.id}`} label={`Follow ${dest.name} for rule changes`} />
+    <ToggleButton
+      storeKey={`follow:${dest.id}`}
+      label={`Follow ${dest.name} for rule changes`}
+      note="Saved on this device. Changes for countries you follow are highlighted on the home page and the rule changes page. Email alerts coming soon."
+    />
   </Card>
 </div>
 

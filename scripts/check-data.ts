@@ -13,6 +13,7 @@
  *
  * Exit code is 1 if the data is invalid, so this can run in GitHub Actions later.
  */
+import { readFileSync } from 'node:fs';
 import { loadData, todayIso } from '../src/data/load.ts';
 import { isOfficialGovUrl } from '../src/data/schema.ts';
 import { STATUS_INFO } from '../src/lib/status.ts';
@@ -111,6 +112,21 @@ for (const s of toConfirm) {
     note += r.ok ? green(` [${r.note}]`) : red(` [${r.note}]`);
   }
   console.log(`  • ${s.dest}: ${s.title}\n    ${s.url}${note}`);
+}
+
+/* ---------- Rule changes and traveller reports ---------- */
+const allReports = (JSON.parse(readFileSync('data/reports.json', 'utf8')).reports ?? []) as { id: string; text: string; place: string; approved: boolean }[];
+const isSample = (...texts: string[]) => texts.some((t) => /\bSAMPLE\b/.test(t));
+console.log('');
+console.log(bold(`RULE CHANGES (data/changes.json): ${data.ruleChanges.length}`));
+for (const c of data.ruleChanges) {
+  const flags = [c.verified ? green('verified') : yellow('not verified'), isSample(c.title, c.detail) ? red('SAMPLE: replace or delete') : ''].filter(Boolean);
+  console.log(`  • ${c.date} ${c.country}: ${c.title}  [${flags.join(', ')}]`);
+}
+console.log(bold(`TRAVELLER REPORTS (data/reports.json): ${allReports.length} (${allReports.filter((r) => r.approved).length} approved and shown)`));
+for (const r of allReports) {
+  const flags = [r.approved ? green('approved, shown') : yellow('waiting, NOT shown'), isSample(r.text, r.place) ? red('SAMPLE: replace or delete') : ''].filter(Boolean);
+  console.log(`  • ${r.id}  [${flags.join(', ')}]`);
 }
 
 /* ---------- Summary ---------- */

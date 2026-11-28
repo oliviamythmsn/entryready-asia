@@ -8,13 +8,15 @@ interface Props {
   /** Unique key for saving the choice, e.g. "follow:japan". */
   storeKey: string;
   label: string;
+  /** Honest note under the button about what the toggle does today. */
+  note?: string;
 }
-const { storeKey, label } = Astro.props;
+const { storeKey, label, note = "Coming soon: alerts aren't live yet. Your choice is saved on this device." } = Astro.props;
 ---
 
 <div>
   <button type="button" class="btn btn--outline btn--small toggle" aria-pressed="false" data-toggle={storeKey}>
     {label}
   </button>
-  <p class="field-hint">Coming soon: alerts aren't live yet. Your choice is saved on this device.</p>
+  <p class="field-hint">{note}</p>
 </div>

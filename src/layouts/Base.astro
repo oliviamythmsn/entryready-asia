@@ -28,7 +28,7 @@ const nav = [
   { href: '/', label: 'Visa check' },
   { href: '/arrival-cards/', label: 'Arrival cards' },
   { href: '/trip-planner/', label: 'Trip planner' },
-  { href: '/#changes', label: 'Rule changes' },
+  { href: '/rule-changes/', label: 'Rule changes' },
 ];
 const isCurrent = (href: string) =>
   href === '/' ? path === '/' || /-passport\//.test(path) : !href.includes('#') && path.startsWith(href);
@@ -44,6 +44,7 @@ const isCurrent = (href: string) =>
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="alternate" type="application/rss+xml" title="Rule changes (RSS)" href="/rule-changes/rss.xml" />
     <meta name="theme-color" content="#2d6a4f" />
 
     <!-- Open Graph / social previews (WhatsApp, Facebook, LinkedIn, X…) -->
@@ -119,6 +120,8 @@ const isCurrent = (href: string) =>
           <li><a href="/about/">About &amp; how we verify</a></li>
           <li><a href="/about/#privacy">Privacy</a></li>
           <li><a href={`mailto:${REPORT_EMAIL}?subject=${encodeURIComponent('Wrong rule report')}`}>Report a wrong rule</a></li>
+          <li><a href="/report/">Send a border report</a></li>
+          <li><a href="/rule-changes/rss.xml">RSS</a></li>
         </ul>
         <p class="footer-small">Reports: {REPORT_EMAIL}</p>
       </div>

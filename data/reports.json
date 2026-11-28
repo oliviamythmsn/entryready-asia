@@ -1,0 +1,29 @@
+{
+  "$schema": "./reports.schema.json",
+  "reports": [
+    {
+      "id": "sample-report-1",
+      "date": "2026-11-18",
+      "country": "thailand",
+      "place": "SAMPLE place (airport or land border)",
+      "text": "SAMPLE, not a real traveller report. This entry only shows how an approved report will look. Replace it with a real, checked report.",
+      "approved": true
+    },
+    {
+      "id": "sample-report-2",
+      "date": "2026-11-02",
+      "country": "singapore",
+      "place": "SAMPLE place (airport or land border)",
+      "text": "SAMPLE, not a real traveller report. Delete this entry once you add real ones.",
+      "approved": true
+    },
+    {
+      "id": "sample-report-3",
+      "date": "2026-10-25",
+      "country": "japan",
+      "place": "SAMPLE place (airport or land border)",
+      "text": "SAMPLE, not a real traveller report. This one is NOT approved, so it never appears on the site. Use \"approved\": false while you check a report.",
+      "approved": false
+    }
+  ]
+}

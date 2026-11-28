@@ -11,7 +11,8 @@ import type { z } from 'zod';
 import {
   DestinationSchema,
   PassportsFileSchema,
-  UpdatesFileSchema,
+  ChangesFileSchema,
+  ReportsFileSchema,
   type BorderReport,
   type Destination,
   type Passport,
@@ -27,9 +28,9 @@ const DATA_DIR = join(process.cwd(), 'data');
 export interface SiteData {
   passports: Passport[];
   destinations: Destination[];
-  /** Newest first. */
+  /** Every rule change, newest first. */
   ruleChanges: RuleChange[];
-  /** Newest first. */
+  /** APPROVED traveller reports only, newest first. */
   borderReports: BorderReport[];
 }
 
@@ -62,7 +63,7 @@ export function todayIso(): string {
 let cache: { stamp: string; data: SiteData } | null = null;
 
 function dataStamp(): string {
-  const files = ['passports.json', 'updates.json', ...readdirSync(join(DATA_DIR, 'destinations')).map((f) => `destinations/${f}`)];
+  const files = ['passports.json', 'changes.json', 'reports.json', ...readdirSync(join(DATA_DIR, 'destinations')).map((f) => `destinations/${f}`)];
   return files
     .map((f) => {
       try {
@@ -140,26 +141,37 @@ function loadDataUncached(): SiteData {
     problems.push('data/destinations/ has no country files');
   }
 
-  // 3. updates.json (rule changes and traveller reports)
+  // 3. changes.json and reports.json
+  const known = new Set(destinations.map((d) => d.id));
+  const newestFirst = <T extends { date: string }>(x: T, y: T) => y.date.localeCompare(x.date);
+  const checkItems = (file: string, items: { id: string; date: string; country: string }[]) => {
+    const ids = new Set<string>();
+    for (const item of items) {
+      if (ids.has(item.id)) problems.push(`${file}: id "${item.id}" is used twice`);
+      ids.add(item.id);
+      if (!known.has(item.country)) problems.push(`${file} → ${item.id}: "${item.country}" is not a destination file in data/destinations/`);
+      if (item.date > today) problems.push(`${file} → ${item.id}: date ${item.date} is in the future`);
+    }
+  };
   let ruleChanges: RuleChange[] = [];
+  const changesRaw = readJson('changes.json', problems);
+  if (changesRaw !== undefined) {
+    const result = ChangesFileSchema.safeParse(changesRaw);
+    if (!result.success) problems.push(...describeIssues('changes.json', result.error));
+    else {
+      checkItems('changes.json', result.data.changes);
+      ruleChanges = [...result.data.changes].sort(newestFirst);
+    }
+  }
   let borderReports: BorderReport[] = [];
-  const updatesRaw = readJson('updates.json', problems);
-  if (updatesRaw !== undefined) {
-    const result = UpdatesFileSchema.safeParse(updatesRaw);
-    if (!result.success) {
-      problems.push(...describeIssues('updates.json', result.error));
-    } else {
-      const known = new Set(destinations.map((d) => d.id));
-      const all = [...result.data.ruleChanges, ...result.data.borderReports];
-      for (const item of all) {
-        if (!known.has(item.destinationId)) {
-          problems.push(`updates.json: "${item.destinationId}" is not a destination file in data/destinations/`);
-        }
-        if (item.date > today) problems.push(`updates.json: date ${item.date} is in the future`);
-      }
-      const newestFirst = <T extends { date: string }>(a: T, b: T) => b.date.localeCompare(a.date);
-      ruleChanges = [...result.data.ruleChanges].sort(newestFirst);
-      borderReports = [...result.data.borderReports].sort(newestFirst);
+  const reportsRaw = readJson('reports.json', problems);
+  if (reportsRaw !== undefined) {
+    const result = ReportsFileSchema.safeParse(reportsRaw);
+    if (!result.success) problems.push(...describeIssues('reports.json', result.error));
+    else {
+      checkItems('reports.json', result.data.reports);
+      // Only approved reports ever reach the site.
+      borderReports = result.data.reports.filter((r) => r.approved).sort(newestFirst);
     }
   }
 

@@ -1,0 +1,32 @@
+---
+/** On country pages: the latest rule change for this country and its approved traveller reports. */
+import SectionHeading from './SectionHeading.astro';
+import ChangeList from './ChangeList.astro';
+import ReportList from './ReportList.astro';
+import { loadData } from '../data/load.ts';
+import type { Destination } from '../data/schema.ts';
+
+interface Props {
+  dest: Destination;
+}
+const { dest } = Astro.props;
+const { ruleChanges, borderReports, destinations } = loadData();
+const changes = ruleChanges.filter((c) => c.country === dest.id);
+const reports = borderReports.filter((r) => r.country === dest.id);
+---
+
+<section class="section country-updates" aria-label={`${dest.name}: rule changes and traveller reports`}>
+  <div>
+    <SectionHeading id={`changes-${dest.id}`} title={`Latest rule change for ${dest.name}`} />
+    <ChangeList
+      changes={changes.slice(0, 1)}
+      destinations={destinations}
+      empty={`No rule changes recorded for ${dest.name} yet.`}
+    />
+    <p><a class="text-link" href={`/rule-changes/?country=${dest.id}`}>All rule changes for {dest.name} →</a></p>
+  </div>
+  <div>
+    <SectionHeading id={`reports-${dest.id}`} title={`Traveller reports: ${dest.name}`} />
+    <ReportList reports={reports} destinations={destinations} limit={5} hideCountry />
+  </div>
+</section>

@@ -7,6 +7,7 @@
 import Chip from './Chip.astro';
 import SectionHeading from './SectionHeading.astro';
 import ListSearch from './ListSearch.astro';
+import CountryUpdates from './CountryUpdates.astro';
 import type { Destination, Passport } from '../data/schema.ts';
 import { getRule, pairPath } from '../data/load.ts';
 import { stayText } from '../lib/status.ts';
@@ -67,6 +68,8 @@ const searchText = (p: Passport) => [p.name, ...p.commonAliases].join(' ');
 
   <ListSearch label="Find your passport" placeholder="e.g. United Kingdom, Korea, Hong Kong" />
 
+  <CountryUpdates dest={dest} />
+
   {
     list.map((s) => (
       <section class="section overview-section" data-search-section aria-labelledby={`sec-${s.key.replace(/[^a-z0-9]/g, '-')}`}>
@@ -89,3 +92,7 @@ const searchText = (p: Passport) => [p.name, ...p.commonAliases].join(' ');
     ))
   }
 </div>
+
+<script>
+  import '../scripts/changes.ts';
+</script>

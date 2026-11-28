@@ -1,0 +1,58 @@
+---
+/**
+ * A list of official rule changes (from data/changes.json).
+ * Each item carries data-country so the browser can highlight countries the
+ * visitor follows and filter by country (src/scripts/changes.ts).
+ */
+import VerifiedBadge from './VerifiedBadge.astro';
+import type { Destination, RuleChange } from '../data/schema.ts';
+import { destinationPath } from '../data/load.ts';
+import { formatDay, parseDay } from '../lib/dates.ts';
+
+interface Props {
+  changes: RuleChange[];
+  destinations: Destination[];
+  /** Show only the first N; the rest are rendered hidden (the home page reveals followed ones). */
+  visible?: number;
+  /** Heading level for each change title. */
+  level?: 'h2' | 'h3' | 'h4';
+  empty?: string;
+}
+const { changes, destinations, visible = Infinity, level = 'h3', empty = 'No rule changes recorded yet.' } = Astro.props;
+const destOf = (id: string) => destinations.find((d) => d.id === id);
+const Title = level;
+---
+
+{
+  changes.length === 0 ? (
+    <div class="empty-state">
+      <p>{empty}</p>
+      <p>When an official source announces a change, it will be listed here with a link to that source.</p>
+    </div>
+  ) : (
+    <ul class="update-list" data-change-list>
+      {changes.map((c, i) => {
+        const dest = destOf(c.country);
+        return (
+          <li class="update-card" id={c.id} data-change data-country={c.country} hidden={i >= visible}>
+            <p class="update-meta">
+              <time datetime={c.date}>{formatDay(parseDay(c.date)!)}</time>
+              {dest && <a href={destinationPath(dest)}>{dest.name}</a>}
+              <span class="tag tag--follow" data-following hidden>
+                Following
+              </span>
+            </p>
+            <Title class="update-title">{c.title}</Title>
+            <p>{c.detail}</p>
+            <p class="update-foot">
+              <VerifiedBadge verified={c.verified} lastVerified={c.verified ? c.date : null} compact />
+              <a href={c.sourceUrl} rel="noopener" target="_blank">
+                Official source<span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </p>
+          </li>
+        );
+      })}
+    </ul>
+  )
+}

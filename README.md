@@ -24,6 +24,16 @@ days: …"), and a `default` for everyone else. Passports we are unsure about ar
 5. For the country information (arrival card, validity, customs…), set the top-level `"lastVerified"`.
 6. Run `npm test` and `npm run build`. A typo, or a passport in two lists, stops the build with a clear message.
 
+## Rule changes and traveller reports
+Both are plain data files; no code changes needed.
+- **`data/changes.json`**: add an entry `{ "id", "date", "country", "title", "detail", "sourceUrl", "verified": false }`.
+  `country` is the file name of a destination (e.g. `"japan"`). It appears on /rule-changes/, the RSS feed,
+  the home page and that country's pages. Set `"verified": true` only after checking the source.
+- **`data/reports.json`**: reports arrive by email from the /report/ form. Add one as
+  `{ "id", "date", "country", "place", "text", "approved": false }`, edit out personal details, and set
+  `"approved": true` when it's ready to show. Unapproved reports never appear on the site.
+- The entries there now are **SAMPLES**: replace or delete them (`npm run check-data` lists them).
+
 ## Change settings
 `src/config.ts`: site name, public address, "report a wrong rule" email.
 

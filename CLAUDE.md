@@ -94,10 +94,12 @@ The owner is a beginner. Explain commands before running them, use plain languag
     used on the home page and every country page
   - `VisaCard` (data-f fields refilled in the browser by `src/scripts/rule-view.ts`; keep in step)
   - `PassportPicker` (native select, upgraded by `src/scripts/combobox.ts` to an ARIA combobox)
-  - `DestinationOverview`, `PassportOverview`, `ListSearch`, `ValidityChecker`, `ArrivalCardsTable`, `UpdatesList`
+  - `DestinationOverview`, `PassportOverview`, `ListSearch`, `ValidityChecker`, `ArrivalCardsTable`
+  - `ChangeList`, `ReportList`, `CountryUpdates` (latest change + reports on country pages)
 - `src/layouts/Base.astro`: head/SEO/Open Graph, header, footer disclaimer
 - `src/pages/`: `index`, `[slug]/index` (both `/japan/` and `/<passport>-passport/` overviews),
   `[slug]/[destination]` (~2,000 generated pairs), `passports`, `arrival-cards`, `trip-planner`, `about`,
+  `rule-changes/index`, `rule-changes/rss.xml.ts`, `report`,
   `404`, `sitemap.xml.ts`, `robots.txt.ts`. The build takes a few seconds; keep pages generated from the lookup.
 - `src/scripts/`: browser code (`home.ts`, `planner.ts`, `toggles.ts`, `passport-store.ts`,
   `trip-store.ts` (saved trip, version 2 format), `trip-render.ts` (stop cards + date-ordered list,
@@ -105,8 +107,15 @@ The owner is a beginner. Explain commands before running them, use plain languag
   localStorage keys `entryready:passport`, `entryready:trip`, `entryready:destination`,
   `entryready:extra`, `entryready:toggles`. No browser alert()/confirm(): use in-page confirms.
 - `src/data/planner-data.ts`: compact passports + policies sent to the browser (home, planner)
-- `data/updates.json`: `ruleChanges` (date, destinationId, text, sourceUrl) and `borderReports`
-  (date, destinationId, place, text). Only real entries: never invent examples.
+- `data/changes.json`: `changes[{id, date, country, title, detail, sourceUrl, verified}]` → `/rule-changes/`
+  (filter `?country=`), RSS `/rule-changes/rss.xml`, 3 latest on home, latest per country on country pages.
+  `verified` follows the verified-data rule (only the owner sets true).
+- `data/reports.json`: `reports[{id, date, country, place, text, approved}]`. ONLY `approved: true` reports are
+  loaded (filtered in `load.ts`); always labelled "Traveller report". Submitted via `/report/` (mailto form).
+- Never invent real-looking changes or reports. The current entries are marked SAMPLE in their text;
+  `check-data` flags any entry containing "SAMPLE".
+- Following countries: `follow:<country>` toggles in localStorage, highlighted by `src/scripts/changes.ts`.
+  TODO for email alerts is in `src/scripts/toggles.ts`.
 - `scripts/check-data.ts`, `scripts/make-json-schema.ts`: Node scripts run with tsx
 - `public/`: favicon, `og.png` (social image), `_headers` (security headers), `_redirects` (old URLs)
 - `wrangler.jsonc`: Cloudflare Worker settings (static assets from `dist/`, 404 page, trailing slashes)

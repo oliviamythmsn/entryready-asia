@@ -1,0 +1,32 @@
+{
+  "$schema": "./changes.schema.json",
+  "changes": [
+    {
+      "id": "sample-1",
+      "date": "2026-11-20",
+      "country": "thailand",
+      "title": "SAMPLE entry: replace with a real rule change",
+      "detail": "SAMPLE, not a real rule change. This entry only shows how a rule change will look. Replace it with a real change and a link to the official page that announced it.",
+      "sourceUrl": "https://www.mfa.go.th/en/page/visa-information",
+      "verified": false
+    },
+    {
+      "id": "sample-2",
+      "date": "2026-11-05",
+      "country": "japan",
+      "title": "SAMPLE entry: replace with a real rule change",
+      "detail": "SAMPLE, not a real rule change. Delete this entry once you add real ones.",
+      "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/index.html",
+      "verified": false
+    },
+    {
+      "id": "sample-3",
+      "date": "2026-10-12",
+      "country": "vietnam",
+      "title": "SAMPLE entry: replace with a real rule change",
+      "detail": "SAMPLE, not a real rule change. Delete this entry once you add real ones.",
+      "sourceUrl": "https://evisa.gov.vn/",
+      "verified": false
+    }
+  ]
+}
