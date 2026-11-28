@@ -11,7 +11,8 @@ import PassportPicker from '../components/PassportPicker.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import { loadData } from '../data/load.ts';
 import { buildClientData, toScriptJson } from '../data/planner-data.ts';
-import OtherDocuments from '../components/OtherDocuments.astro';
+import DocsLauncher from '../components/DocsLauncher.astro';
+import DocsDialog from '../components/DocsDialog.astro';
 import { MAX_STOPS } from '../lib/checklist.ts';
 
 const data = loadData();
@@ -37,7 +38,10 @@ const { passports, destinations } = data;
 
     <form id="planner" class="panel" novalidate aria-label="Traveller details">
       <div class="trip-settings">
-        <PassportPicker id="planner-passport" label="Your passport" passports={passports} selected="hk" />
+        <div>
+          <PassportPicker id="planner-passport" label="Your passport" passports={passports} selected="hk" />
+          <DocsLauncher />
+        </div>
         <div class="field">
           <label for="planner-expiry">Passport expiry date</label>
           <input id="planner-expiry" type="date" />
@@ -47,7 +51,6 @@ const { passports, destinations } = data;
     </form>
 
     <!-- Other visas or residence: checked against each stop's arrival date -->
-    <div class="section"><OtherDocuments level="h2" /></div>
 
     <section class="section" aria-labelledby="stops-heading">
       <SectionHeading id="stops-heading" title="Your stops">
@@ -154,6 +157,8 @@ const { passports, destinations } = data;
       </div>
     </li>
   </template>
+
+  <DocsDialog />
 
   <!-- Data for the planner script (read with JSON.parse, never executed). -->
   <script is:inline type="application/json" id="planner-data" set:html={toScriptJson(buildClientData(data))} />

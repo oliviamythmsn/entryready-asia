@@ -10,6 +10,7 @@ import Card from './Card.astro';
 import Chip from './Chip.astro';
 import VerifiedBadge from './VerifiedBadge.astro';
 import ExternalLink from './ExternalLink.astro';
+import DocIcons from './DocIcons.astro';
 import type { ResolvedRule } from '../lib/policy.ts';
 import { stayText } from '../lib/status.ts';
 import { formatDay, parseDay } from '../lib/dates.ts';
@@ -18,12 +19,12 @@ interface Props {
   rule: ResolvedRule;
   passportName: string;
   level: 'h2' | 'h3';
-  /** The "unless you hold …" sentence for pages built without documents (see hintText in src/lib/documents.ts). */
-  hint?: string;
-  /** Where "Add it?" goes on pages without the documents section. */
-  addDocsHref?: string;
+  /** Destination id (unique ids for the callout and toggles). */
+  destId: string;
+  /** "You may not need a visa" text worked out at build time for the passport alone (calloutText); "" = none. */
+  callout?: string;
 }
-const { rule, passportName, level, hint = '', addDocsHref } = Astro.props;
+const { rule, passportName, level, destId, callout = '' } = Astro.props;
 const day = (iso: string) => formatDay(parseDay(iso)!);
 ---
 
@@ -33,8 +34,16 @@ const day = (iso: string) => formatDay(parseDay(iso)!);
     <span class="visa-stay" data-f="stay">{stayText(rule.maxStayDays, rule.status)}</span>
   </div>
 
-  <!-- A document made the difference (filled in the browser) -->
-  <div class="notice notice--ok doc-result" data-f="doc-result" hidden></div>
+  <!-- Why this result: the document that made the difference (filled in the browser) -->
+  <div class="doc-why" data-f="why" hidden>
+    <p><strong>Why this result:</strong> <span data-f="why-text"></span></p>
+    <ul class="doc-conditions" data-f="why-conditions"></ul>
+    <button type="button" class="link-btn" aria-expanded="false" aria-controls={`whatif-${destId}`} data-whatif-toggle>
+      What if I didn't have it?
+    </button>
+    <p class="doc-whatif" id={`whatif-${destId}`} data-f="whatif" hidden></p>
+    <p class="doc-carry"><WarningIcon /> Carry the physical visa or card — airlines and border officers will check it.</p>
+  </div>
 
   <div class="notice notice--warn" role="note" data-f="needs-check" hidden={!rule.needsCheck}>
     <WarningIcon class="notice-icon" />
@@ -62,22 +71,25 @@ const day = (iso: string) => formatDay(parseDay(iso)!);
 
   <p data-f="badge"><VerifiedBadge verified={rule.verified} lastVerified={rule.lastVerified} /></p>
 
-  <!-- Entered documents that don't count, and why (filled in the browser) -->
-  <div class="notice notice--warn" data-f="doc-problems" hidden></div>
+  <!-- Saved documents that don't apply here, one line each (filled in the browser) -->
+  <ul class="doc-notes" data-f="doc-notes" hidden></ul>
 
-  <!-- "Visa required — unless you hold a valid …. Add it?" -->
-  <div class="doc-hint" data-f="doc-hint" hidden={!hint}>
-    <p><strong data-f="doc-hint-text">{hint}</strong></p>
-    {
-      addDocsHref ? (
-        <a class="btn btn--outline btn--small" href={addDocsHref}>
-          Add it?
-        </a>
-      ) : (
-        <button type="button" class="btn btn--outline btn--small" data-open-docs>
-          Add it?
-        </button>
-      )
-    }
-  </div>
+  <!-- "You may not need a visa" (shown by the browser when it applies and hasn't been answered) -->
+  <section class="doc-callout" data-f="callout" aria-labelledby={`callout-title-${destId}`} hidden>
+    <DocIcons name="sparkle" label="Tip" size={32} />
+    <div>
+      <p class="doc-callout-title" id={`callout-title-${destId}`}>You may not need a visa</p>
+      <p data-f="callout-text">{callout}</p>
+      <p class="doc-callout-q">Do you have one of these?</p>
+      <div class="doc-callout-buttons">
+        <button type="button" class="btn btn--small" data-docs-yes>Yes, add it</button>
+        <button type="button" class="btn btn--outline btn--small" data-docs-no>No</button>
+      </div>
+      <a class="text-link" href="/other-visas-and-residence/">How this works</a>
+    </div>
+  </section>
+  <p class="doc-answered field-hint" data-f="callout-answered" hidden>
+    You said you don't have a visa or residence card that could help here.
+    <button type="button" class="link-btn" data-docs-change>Change answer</button>
+  </p>
 </Card>

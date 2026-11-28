@@ -14,26 +14,29 @@ import ToggleButton from './ToggleButton.astro';
 import ArrivalWindow from './ArrivalWindow.astro';
 import type { Destination, Passport } from '../data/schema.ts';
 import type { ResolvedRule } from '../lib/policy.ts';
-import { pairPath, destinationPath } from '../data/load.ts';
+import { pairPath, destinationPath, loadData, todayIso } from '../data/load.ts';
+import { calloutText, getResult } from '../lib/documents.ts';
+import { namesFrom, schengenFrom } from '../data/planner-data.ts';
 import { REPORT_EMAIL } from '../config.ts';
 
 interface Props {
   dest: Destination;
-  passport: Pick<Passport, 'name' | 'slug'> & { holderLabel?: string };
+  passport: Passport;
   rule: ResolvedRule;
-  /** The "unless you hold …" sentence (see VisaCard). */
-  hint?: string;
-  /** Link for "Add it?" on pages without the documents section. */
-  addDocsHref?: string;
   /** Show the "<Country> for <Passport> passport holders" heading (home page). */
   showHeading?: boolean;
   /** Show a link to the full passport + country page (home page). */
   showFullPageLink?: boolean;
 }
-const { dest, passport, rule, hint = '', addDocsHref, showHeading = false, showFullPageLink = false } = Astro.props;
+const { dest, passport, rule, showHeading = false, showFullPageLink = false } = Astro.props;
 // Card headings sit under the h2 on the home page, directly under the page h1 elsewhere.
 const cardLevel = showHeading ? 'h3' : 'h2';
 const holders = passport.holderLabel ?? `${passport.name} passport holders`;
+// "You may not need a visa": worked out for the passport alone (the browser adds saved documents).
+const site = loadData();
+const names = namesFrom(site.passports);
+const callout =
+  calloutText(getResult(passport, dest, [], null, { today: todayIso(), names, schengen: schengenFrom(site.passports) }), holders, names) ?? '';
 
 const card = dest.arrivalCard;
 const domain = card.officialUrl ? new URL(card.officialUrl).hostname : null;
@@ -67,7 +70,7 @@ const onwardLabel = {
 
 <div class="detail-grid">
   <!-- 1. Visa (depends on passport) -->
-  <VisaCard rule={rule} passportName={passport.name} level={cardLevel} hint={hint} addDocsHref={addDocsHref} />
+  <VisaCard rule={rule} passportName={passport.name} level={cardLevel} destId={dest.id} callout={callout} />
 
   <!-- 2. Arrival card -->
   <Card level={cardLevel} title={card.officialUrl ? card.name : 'No arrival card'} label="Arrival card">

@@ -69,7 +69,7 @@
   "lastVerified": null,
   "returningResident": {
     "types": [
-      "temporary_residence",
+      "residence",
       "permanent_residence"
     ],
     "actionText": "As a resident of Japan you don't need a visa to come back. Show your passport and residence card at immigration.",

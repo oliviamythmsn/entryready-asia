@@ -57,7 +57,7 @@
   "lastVerified": null,
   "returningResident": {
     "types": [
-      "temporary_residence",
+      "residence",
       "permanent_residence"
     ],
     "actionText": "If you hold a valid Cambodian long-stay visa or residence document, you return on it instead of a tourist visa.",

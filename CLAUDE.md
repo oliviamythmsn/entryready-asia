@@ -84,11 +84,13 @@ The owner is a beginner. Explain commands before running them, use plain languag
     government domain (build fails otherwise). Drives the "Apply on <domain>" button and the checklist's apply
     task; no applyUrl = no button. `check-data` lists eVisa/permit/VoA rules still missing one.
   - `visaPolicy.default`: everyone else
-  - `visaPolicy.concessions[]`: `{id, appliesTo: [ids or tags], acceptedDocuments: [{issuer: country id |
-    "schengen" | "any", types: [visa | temporary_residence | permanent_residence | apec_card], minValidityDays}],
-    status, maxStayDays, actionText, notes, sourceUrl, verified, lastVerified, expiresOn?}`. Applied only when
-    the traveller enters a matching document valid on arrival + minValidityDays; the result names the document.
-    A visa from any Schengen country satisfies issuer "schengen". Never add a concession you are unsure of.
+  - `visaPolicy.concessions[]` (special rules for holders of another country's visa or residence card; the UI never
+    says "concession"): `{id, appliesTo: [ids or tags], needsCheck: [ids], acceptedDocuments: [{issuer: country id |
+    "schengen", types: [visa | residence | permanent_residence], minValidityDays?, notes?}], effect: {status,
+    maxStayDays, actionText}, conditions: [short plain sentences], notes, sourceUrl, applyUrl?, verified,
+    lastVerified, expiresOn?}`. Applied only when the traveller adds a matching document valid on arrival
+    (+ minValidityDays). A document from any Schengen country satisfies "schengen". Passports in the rule's own
+    `needsCheck` are NEVER applied (appliesTo may be empty for a draft). Never put a passport in appliesTo unless sure.
   - `countryCode` (the destination's own passport id) and `returningResident {types, actionText, reEntryPermit,
     arrivalCard, notes, sourceUrl, verified, lastVerified}`: shown instead of tourist rules when the traveller
     enters a residence permit issued by the destination itself.
@@ -108,10 +110,12 @@ The owner is a beginner. Explain commands before running them, use plain languag
 - `src/data/load.ts`: reads and validates all JSON; cross-file checks; `pairPath()` builds URLs
 - `src/lib/`: pure logic, no DOM (runs at build time AND in the browser)
   - `policy.ts` (the lookup), `search.ts`, `dates.ts`, `status.ts`, `validity.ts`
-  - `documents.ts`: "Other visas or residence": `evaluateDocuments()` (returning resident → concession →
-    passport rule; problems = why a document doesn't count; potential = documents that would help),
-    `effectiveRule()`, `hintText()` ("… unless you hold a valid …"), `relevantIssuers()` (section shown
-    only when non-empty; issuer/type lists pre-filtered per passport)
+  - `documents.ts`: "Other visas and residence": `getResult(passport, dest, documents, arrivalDate, ctx)` →
+    `{baseResult, finalResult (null = returning resident), changedBy {document, label, kind, conditions},
+    notApplied [{code: wrong_issuer | wrong_type | expired | too_short | not_needed, reason}], potential}`
+    (`evaluateDocuments()` = same, object argument). Also `calloutText()` ("You may not need a visa", only for
+    visa_required/evisa/visa_on_arrival/online_permit), `specialRuleIssuers()` (benefit line: N destinations, top
+    issuers), `relevantIssuers()` (issuer tiles), `documentChanges()` (before → after), `describeDocument()` ("US visa").
   - `checklist.ts`: trip → dated tasks (apply 14/28 days before, e-VoA 3 days, arrival-card window,
     passport validity, onward ticket, over-stay). Each task has a stable id (calendar UID, reminders).
   - `arrival-window.ts`: time-zone maths with built-in Intl (no library): `computeWindow(window, placeFor(dest,
@@ -138,13 +142,18 @@ The owner is a beginner. Explain commands before running them, use plain languag
   - `PassportPicker`: ONE alphabetical list of all passports (no "Popular" group). Plain A–Z <select> without
     JavaScript, upgraded by `src/scripts/combobox.ts` to an ARIA combobox (filter by name + aliases, Enter = top
     match, arrows, Escape, chevron opens the full list, 44px rows)
-  - `OtherDocuments` (up to 3 documents; run by `src/scripts/documents-ui.ts`; open with `[data-open-docs]`)
+  - Other visas and residence: `DocsLauncher` (line under the passport picker: benefit + "Your other visas and
+    residence (N)"), `DocsDialog` (guided steps: issuer → type → expiry → what changes; list/edit/remove; native
+    <dialog>, bottom sheet on phones), `DocIcons` (flat inline SVGs), `OtherVisasExplainer` (home #other-visas and
+    /other-visas-and-residence/; worked example built with getResult at build time). All run by
+    `src/scripts/docs-controller.ts` (buttons: data-docs-check / -manage / -yes / -no / -change, data-whatif-toggle).
+    Country pages: `src/scripts/pair.ts` fetches `/entry-data.json` (src/pages/entry-data.json.ts) only when needed.
   - `DestinationOverview`, `PassportOverview`, `ListSearch`, `ValidityChecker`, `ArrivalCardsTable`
   - `ChangeList`, `ReportList`, `CountryUpdates` (latest change + reports on country pages)
 - `src/layouts/Base.astro`: head/SEO/Open Graph, header, footer disclaimer
 - `src/pages/`: `index`, `[slug]/index` (both `/japan/` and `/<passport>-passport/` overviews),
   `[slug]/[destination]` (~2,000 generated pairs), `passports`, `arrival-cards`, `trip-planner`, `about`,
-  `rule-changes/index`, `rule-changes/rss.xml.ts`, `report`,
+  `rule-changes/index`, `rule-changes/rss.xml.ts`, `report`, `other-visas-and-residence`, `entry-data.json.ts`,
   `404`, `sitemap.xml.ts`, `robots.txt.ts`. The build takes a few seconds; keep pages generated from the lookup.
 - `src/scripts/`: browser code (`home.ts`, `planner.ts`, `toggles.ts`, `passport-store.ts`,
   `trip-store.ts` (saved trip, version 2 format: stops with optional `arrivalTime`, `departureDate`,
@@ -152,7 +161,8 @@ The owner is a beginner. Explain commands before running them, use plain languag
   shared by the planner and the home preview));
   localStorage keys `entryready:passport`, `entryready:trip`, `entryready:destination`,
   `entryready:documents` (visas/residence: browser only, never sent anywhere; stated on /about/#privacy),
-  `entryready:toggles`. Home accepts `?passport=<id>&documents=open`. No browser alert()/confirm(): use in-page confirms.
+  `entryready:docs-answers` ("No" answers per destination), `entryready:airports` (country-page airport choice),
+  `entryready:toggles`. Home accepts `?passport=<id>&documents=open` (opens the guided steps). No browser alert()/confirm(): use in-page confirms.
 - `src/data/planner-data.ts`: compact passports + policies sent to the browser (home, planner)
 - `data/changes.json`: `changes[{id, date, country, title, detail, sourceUrl, verified}]` → `/rule-changes/`
   (filter `?country=`), RSS `/rule-changes/rss.xml`, 3 latest on home, latest per country on country pages.

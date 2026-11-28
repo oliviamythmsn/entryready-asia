@@ -1,0 +1,152 @@
+---
+/**
+ * "Already have a visa or residence card?" explainer: three steps, one worked example,
+ * optional FAQ, privacy line and the "Check my documents" button (opens the guided steps,
+ * via data-docs-check → src/scripts/docs-controller.ts).
+ *
+ * The worked example is built from the REAL data with getResult(), so it can never disagree
+ * with the site: Indian passport + a valid US visa, at the first destination where that
+ * turns a "Visa required" into something better (else the first change of any kind).
+ * If the data has no such case, the example is hidden.
+ */
+import DocIcons from './DocIcons.astro';
+import { loadData, todayIso, pairPath, holderLabel } from '../data/load.ts';
+import { namesFrom, schengenFrom } from '../data/planner-data.ts';
+import { getResult, resultText, describeDocument, type TravelDocument } from '../lib/documents.ts';
+
+interface Props {
+  id?: string;
+  /** Standalone page: the heading is the page h1 and the FAQ is shown. */
+  standalone?: boolean;
+}
+const { id, standalone = false } = Astro.props;
+const H = standalone ? 'h1' : 'h2';
+const Sub = standalone ? 'h2' : 'h3';
+
+const { passports, destinations } = loadData();
+const names = namesFrom(passports);
+const ctx = { today: todayIso(), names, schengen: schengenFrom(passports) };
+const india = passports.find((p) => p.id === 'in');
+const usVisa: TravelDocument = { id: 'example', issuer: 'us', type: 'visa', validUntil: `${Number(ctx.today.slice(0, 4)) + 2}-12-31` };
+const results = india
+  ? destinations.map((d) => ({ dest: d, ev: getResult(india, d, [usVisa], null, ctx) })).filter((r) => r.ev.changedBy && r.ev.finalResult)
+  : [];
+// Prefer "Visa required" turning into the most useful result (longest stay), e.g. Taiwan over a 4-day transit rule.
+const pick =
+  results
+    .filter((r) => r.ev.baseResult.status === 'visa_required')
+    .sort((x, y) => (y.ev.finalResult!.maxStayDays ?? 0) - (x.ev.finalResult!.maxStayDays ?? 0))[0] ?? results[0];
+const example = pick && india
+  ? {
+      passport: holderLabel(india).replace(/ holders$/, ''),
+      doc: describeDocument(usVisa, names),
+      dest: pick.dest.name,
+      before: resultText(pick.ev.baseResult),
+      after: resultText(pick.ev.finalResult!),
+      href: pairPath(india, pick.dest),
+    }
+  : null;
+---
+
+<section class="band band--grey other-visas" id={id} aria-labelledby={`${id ?? 'ov'}-heading`}>
+  <div class="wrap">
+    <H id={`${id ?? 'ov'}-heading`} class="other-visas-title">Already have a visa or residence card? It could save you a visa application</H>
+    <p class="other-visas-intro">
+      Some countries in Asia let you in visa-free, or with an easier online permit, if you hold a valid visa or
+      residence card from another country, such as the US, the UK, Japan or a Schengen country in Europe.
+    </p>
+
+    <ol class="ov-steps">
+      <li>
+        <DocIcons name="tell" decorative />
+        <Sub>Tell us what you hold</Sub>
+        <p>Which country issued it, what type it is and when it expires. A few taps.</p>
+      </li>
+      <li>
+        <DocIcons name="check" decorative />
+        <Sub>We check each country's special rules</Sub>
+        <p>For your passport, at each of the {destinations.length} countries, with the official source.</p>
+      </li>
+      <li>
+        <DocIcons name="see" decorative />
+        <Sub>See which results change</Sub>
+        <p>Before and after, with the conditions you need to meet.</p>
+      </li>
+    </ol>
+
+    {
+      example && (
+        <div class="ov-example" aria-label="Example">
+          <p class="ov-example-label">Example</p>
+          <p class="ov-example-line">
+            <strong>{example.passport} + valid {example.doc}</strong> → {example.dest}: {example.before} → {example.after}
+          </p>
+          <div class="ov-example-cards">
+            <div class="ov-card">
+              <p class="ov-card-label">Example · Passport only</p>
+              <p class="ov-card-result">{example.before}</p>
+              <p class="muted">{example.passport}, {example.dest}</p>
+            </div>
+            <div class="ov-arrow" aria-hidden="true">→</div>
+            <div class="ov-card ov-card--after">
+              <p class="ov-card-label">Example · With a valid {example.doc}</p>
+              <p class="ov-card-result">{example.after}</p>
+              <p class="muted">
+                Conditions apply. <a href={example.href}>See {example.dest} for {example.passport} holders</a>
+              </p>
+            </div>
+          </div>
+          <p class="field-hint">Built from the same data as the rest of the site. Not yet verified: check the official source.</p>
+        </div>
+      )
+    }
+
+    {
+      standalone && (
+        <div class="ov-faq">
+          <h2>Questions</h2>
+          <details>
+            <summary>Does an expired visa count?</summary>
+            <p>
+              Usually not: most of these rules need the visa or residence card to be valid when you arrive, and some need
+              it to stay valid for a while after that. A few accept visas that have expired. Each country page lists the
+              exact conditions.
+            </p>
+          </details>
+          <details>
+            <summary>What about a visa I haven't used yet?</summary>
+            <p>
+              Many rules accept a valid visa whether or not you have travelled on it yet, but some only count a visa you
+              have already used, or a single-entry visa that hasn't been used. Check the conditions on the country page.
+            </p>
+          </details>
+          <details>
+            <summary>Do student or work visas count?</summary>
+            <p>
+              Usually yes: student, work and tourist visas all count as visas here. Some rules exclude certain kinds, so
+              read the conditions for your destination.
+            </p>
+          </details>
+          <details>
+            <summary>Does it matter if I live in that country?</summary>
+            <p>
+              If you live in the country you are visiting, add your residence card: you may need returning-resident rules
+              instead of tourist rules. If you live in another country (for example the US), your residence card or green
+              card may count like a visa for some destinations.
+            </p>
+          </details>
+          <p>
+            Exact conditions are on each country page, for example <a href="/passports/">choose your passport</a> and open a
+            country.
+          </p>
+        </div>
+      )
+    }
+
+    <p class="ov-privacy">
+      <strong>Saved only on your device. We never store or upload your documents.</strong>
+      <a href="/about/#privacy">Privacy</a>
+    </p>
+    <button type="button" class="btn" data-docs-check>Check my documents</button>
+  </div>
+</section>

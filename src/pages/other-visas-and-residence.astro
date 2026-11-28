@@ -1,0 +1,38 @@
+---
+/**
+ * /other-visas-and-residence/: the explainer as its own page (with FAQ), a passport picker,
+ * the line under it and the guided steps. Same content and data as the home page section.
+ */
+import Base from '../layouts/Base.astro';
+import PassportPicker from '../components/PassportPicker.astro';
+import DocsLauncher from '../components/DocsLauncher.astro';
+import DocsDialog from '../components/DocsDialog.astro';
+import OtherVisasExplainer from '../components/OtherVisasExplainer.astro';
+import { loadData } from '../data/load.ts';
+import { buildClientData, toScriptJson } from '../data/planner-data.ts';
+
+const data = loadData();
+---
+
+<Base
+  title="Visa-free in Asia with a US, UK or Schengen visa"
+  description="A valid US, UK, Japanese or Schengen visa or residence card can mean visa-free entry or an easy online permit in parts of Asia. See what changes for your passport."
+>
+  <OtherVisasExplainer id="other-visas" standalone />
+
+  <section class="band" aria-labelledby="ov-check-heading">
+    <div class="wrap ov-check">
+      <h2 id="ov-check-heading">Check for your passport</h2>
+      <PassportPicker id="ov-passport" label="Passport I'm carrying" passports={data.passports} selected="in" />
+      <DocsLauncher />
+      <p><a class="text-link" href="/">See all results for your passport →</a></p>
+    </div>
+  </section>
+
+  <DocsDialog />
+  <script is:inline type="application/json" id="planner-data" set:html={toScriptJson(buildClientData(data))} />
+</Base>
+
+<script>
+  import '../scripts/other-visas.ts';
+</script>

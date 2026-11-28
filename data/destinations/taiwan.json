@@ -57,7 +57,7 @@
   "lastVerified": null,
   "returningResident": {
     "types": [
-      "temporary_residence",
+      "residence",
       "permanent_residence"
     ],
     "actionText": "If you hold a valid Taiwan resident certificate (ARC or APRC), you can return without a visa while it is valid.",
@@ -193,75 +193,75 @@
           "kh",
           "la"
         ],
+        "needsCheck": [],
         "acceptedDocuments": [
           {
             "issuer": "us",
             "types": [
               "visa",
               "permanent_residence"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "ca",
             "types": [
               "visa",
               "permanent_residence"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "jp",
             "types": [
               "visa",
               "permanent_residence"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "gb",
             "types": [
               "visa",
               "permanent_residence"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "schengen",
             "types": [
               "visa",
               "permanent_residence"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "au",
             "types": [
               "visa",
               "permanent_residence"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "nz",
             "types": [
               "visa",
               "permanent_residence"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "kr",
             "types": [
               "visa",
               "permanent_residence"
-            ],
-            "minValidityDays": 0
+            ]
           }
         ],
-        "status": "online_permit",
-        "maxStayDays": 14,
-        "actionText": "If you hold a valid visa or residence permit from an eligible country, you may be able to apply online for a Travel Authorization Certificate instead of a visa (up to 14 days).",
+        "effect": {
+          "status": "online_permit",
+          "maxStayDays": 14,
+          "actionText": "If you hold a valid visa or residence permit from an eligible country, you may be able to apply online for a Travel Authorization Certificate instead of a visa (up to 14 days)."
+        },
+        "conditions": [
+          "Apply online for the Travel Authorization Certificate before you fly",
+          "Your visa or permanent residence must be from an eligible country",
+          "Some travellers are excluded (for example people who previously worked in Taiwan as blue-collar workers)"
+        ],
         "notes": "Conditions are strict (for example no previous work in Taiwan as a blue-collar worker). Check the Bureau of Consular Affairs.",
         "sourceUrl": "https://www.boca.gov.tw/",
         "verified": false,

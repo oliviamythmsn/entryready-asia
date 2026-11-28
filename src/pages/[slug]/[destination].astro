@@ -9,6 +9,7 @@
 import WarningIcon from '../../components/WarningIcon.astro';
 import Base from '../../layouts/Base.astro';
 import DetailCards from '../../components/DetailCards.astro';
+import DocsDialog from '../../components/DocsDialog.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import CountryUpdates from '../../components/CountryUpdates.astro';
 import {
@@ -21,16 +22,10 @@ import {
 } from '../../data/load.ts';
 import type { Destination, Passport } from '../../data/schema.ts';
 import type { ResolvedRule } from '../../lib/policy.ts';
-import { evaluateDocuments, hintText } from '../../lib/documents.ts';
-import { namesFrom, schengenFrom } from '../../data/planner-data.ts';
 import { STATUS_INFO, stayText } from '../../lib/status.ts';
 
 export function getStaticPaths() {
   const { passports, destinations } = loadData();
-  const names = namesFrom(passports);
-  const schengen = schengenFrom(passports);
-  const today = new Date().toISOString().slice(0, 10);
-  const statusLabel = (s: keyof typeof STATUS_INFO) => STATUS_INFO[s].label;
   return passports.flatMap((passport) =>
     destinations.map((dest) => ({
       params: { slug: `${passport.slug}-passport`, destination: dest.id },
@@ -38,8 +33,6 @@ export function getStaticPaths() {
         passport,
         dest,
         rule: getRule(dest, passport),
-        // Documents that would improve the result ("Visa required — unless you hold a valid …").
-        hint: hintText(evaluateDocuments({ dest, passport, documents: [], arrival: null, today, names, schengen }), names, statusLabel),
         others: destinations.filter((d) => d.id !== dest.id).map((d) => ({ id: d.id, name: d.name })),
       },
     })),
@@ -50,11 +43,10 @@ interface Props {
   passport: Passport;
   dest: Destination;
   rule: ResolvedRule;
-  hint: string;
   others: { id: string; name: string }[];
 }
 
-const { passport, dest, rule, hint, others } = Astro.props;
+const { passport, dest, rule, others } = Astro.props;
 const status = STATUS_INFO[rule.status];
 const stay = stayText(rule.maxStayDays, rule.status);
 const holders = holderLabel(passport);
@@ -90,13 +82,11 @@ const description =
       )
     }
 
-    <DetailCards
-      dest={dest}
-      passport={passport}
-      rule={rule}
-      hint={hint}
-      addDocsHref={`/?passport=${passport.id}&documents=open#documents`}
-    />
+    <!-- The browser applies the traveller's saved visas / residence cards here (src/scripts/pair.ts). -->
+    <div data-detail={dest.id} data-pair-passport={passport.id}>
+      <DetailCards dest={dest} passport={passport} rule={rule} />
+    </div>
+    <DocsDialog />
 
     <CountryUpdates dest={dest} />
 
@@ -128,4 +118,5 @@ const description =
 <!-- Highlights rule changes for countries the visitor follows -->
 <script>
   import '../../scripts/changes.ts';
+  import '../../scripts/pair.ts';
 </script>

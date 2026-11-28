@@ -191,36 +191,68 @@ export const SpecialRuleSchema = z
   })
   .superRefine(verifiedNeedsDate);
 
-/** Kinds of extra document a traveller can enter under "Other visas or residence". */
-export const DOC_TYPES = ['visa', 'temporary_residence', 'permanent_residence', 'apec_card'] as const;
+/**
+ * Kinds of document a traveller can add under "Other visas and residence":
+ * visa (sticker or eVisa; student, work and tourist visas all count), residence card or
+ * permit, permanent residence (e.g. a US green card).
+ */
+export const DOC_TYPES = ['visa', 'residence', 'permanent_residence'] as const;
 
 /**
- * One kind of document a concession accepts.
- * issuer: a country id from passports.json (e.g. "us"), or "schengen" (any Schengen
- * country's visa or permit also counts), or "any" (e.g. APEC Business Travel Cards).
+ * One kind of document a special rule accepts.
+ * issuer: a country id from passports.json (e.g. "us"), or "schengen" (a visa or residence
+ * card from any Schengen country counts).
  */
 export const AcceptedDocumentSchema = z.strictObject({
   issuer: slugId,
   types: z.array(z.enum(DOC_TYPES)).min(1),
-  /** The document must still be valid this many days after arrival (0 = valid on the day you arrive). */
-  minValidityDays: z.number().int().min(0).max(3650),
+  /** Optional: the document must still be valid this many days after arrival (missing = valid on arrival). */
+  minValidityDays: z.number().int().min(1).max(3650).optional(),
+  /** Optional short note about this document (shown to travellers). */
+  notes: z.string().optional(),
 });
 
 /**
- * Concessions: e.g. Indian nationals holding a valid US visa may enter visa-free.
- * When the traveller enters a matching document (valid long enough), the site shows
- * this rule instead of the passport rule and explains which document made the difference.
+ * Special rules for holders of another country's visa or residence card ("concessions" in the
+ * data; the UI never uses that word). E.g. Indian passport + valid US visa → Taiwan online permit.
+ * Applied only when the traveller adds a matching document valid long enough; the result names it.
  */
 export const ConcessionSchema = z
   .strictObject({
     id: slugId,
-    /** Who it applies to: passport ids and/or group tags. */
-    appliesTo: passportList,
+    /** Who it applies to: passport ids and/or group tags. May be empty while every candidate is in needsCheck. */
+    appliesTo: z.array(slugId),
+    /** Passports that MIGHT qualify but are not confirmed: never applied; listed by check-data. */
+    needsCheck: z.array(slugId),
     /** Any ONE of these documents is enough. */
     acceptedDocuments: z.array(AcceptedDocumentSchema).min(1),
-    ...ruleFields,
+    /** The result with a matching document. */
+    effect: z.strictObject({
+      status: z.enum(STATUSES),
+      maxStayDays: z.number().int().positive().nullable(),
+      actionText: z.string().min(5),
+    }),
+    /** Short plain-language conditions, e.g. "Visa must be valid on arrival". */
+    conditions: z.array(z.string().min(5)).min(1),
+    notes: z.string(),
+    sourceUrl: httpsUrl,
+    applyUrl: httpsUrl
+      .refine((u) => isOfficialGovUrl(u), { message: 'applyUrl must be an official government site (see OFFICIAL_DOMAIN_SUFFIXES)' })
+      .nullable()
+      .optional(),
+    verified: z.boolean(),
+    lastVerified: isoDate.nullable(),
+    expiresOn: isoDate.nullable().optional(),
   })
-  .superRefine(verifiedNeedsDate);
+  .superRefine(verifiedNeedsDate)
+  .superRefine((c, ctx) => {
+    if (c.appliesTo.length === 0 && c.needsCheck.length === 0) {
+      ctx.addIssue({ code: 'custom', path: ['appliesTo'], message: 'List at least one passport in appliesTo or needsCheck' });
+    }
+    for (const id of c.needsCheck) {
+      if (c.appliesTo.includes(id)) ctx.addIssue({ code: 'custom', path: ['needsCheck'], message: `"${id}" is in both appliesTo and needsCheck` });
+    }
+  });
 
 /**
  * What a foreign RESIDENT of this destination needs to return (shown instead of

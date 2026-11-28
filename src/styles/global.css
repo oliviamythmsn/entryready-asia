@@ -1545,107 +1545,39 @@ textarea:focus-visible {
   min-height: var(--tap);
 }
 
-/* ---------- Other visas or residence ---------- */
-.docs-panel {
-  margin: 4px 0 24px;
-  max-width: 44rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: #fff;
-  color: var(--ink);
-}
-.docs-panel--on-dark {
-  border-color: #fff;
-}
-.docs-heading {
-  margin: 0;
-  font-size: 1.05rem;
-}
-.docs-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: var(--tap);
-  padding: 10px 16px;
-  border: 0;
-  border-radius: var(--radius-card);
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-  font-family: var(--font-head);
-  font-weight: 800;
-  text-align: left;
-  cursor: pointer;
-}
-.docs-count {
-  color: var(--accent);
-}
-.docs-chevron {
-  margin-left: auto;
-  transition: transform 0.15s;
-}
-.docs-toggle[aria-expanded='true'] .docs-chevron {
-  transform: rotate(180deg);
-}
-.docs-body {
-  padding: 0 16px 16px;
-}
-.docs-intro {
-  font-size: 0.95rem;
-  color: var(--muted);
-}
-.doc-list {
-  display: grid;
-  gap: 12px;
-  margin: 0 0 12px;
-  padding: 0;
-  list-style: none;
-}
-.doc-row fieldset {
-  margin: 0;
-  padding: 12px 14px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-ctl);
-}
-.doc-row legend {
-  padding: 0 4px;
-  font-weight: 700;
-}
-.doc-grid {
-  display: grid;
-  gap: 0 12px;
-  grid-template-columns: 1fr;
-}
-@media (min-width: 640px) {
-  .doc-grid {
-    grid-template-columns: 1.4fr 1.4fr 1fr;
-  }
-}
-.docs-privacy {
-  margin-top: 12px;
-}
-.docs-privacy a {
+/* ---------- Other visas and residence ---------- */
+/* Shared bits */
+.link-btn {
   display: inline-flex;
   align-items: center;
+  gap: 4px;
   min-height: var(--tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
-.doc-hint {
-  padding: 12px 14px;
-  border: 1px dashed var(--accent);
-  border-radius: var(--radius-ctl);
-  background: var(--band);
+.link-btn:hover {
+  color: var(--accent-dark);
 }
-.doc-hint p {
-  margin: 0 0 8px;
+.field-error {
+  color: var(--stop-ink);
+  font-weight: 600;
+  margin: 4px 0 0;
 }
-.doc-result p,
-.notice div p {
-  margin: 0;
-}
-.doc-result div p + p,
-.notice div p + p {
-  margin-top: 6px;
+.tile-doc {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--go-ink);
+  background: var(--go-bg);
+  border-radius: 4px;
+  padding: 1px 6px;
+  align-self: flex-start;
 }
 .resident-facts {
   display: grid;
@@ -1658,14 +1590,395 @@ textarea:focus-visible {
 .resident-facts dd {
   margin: 2px 0 0;
 }
-.tile-doc {
-  font-size: 0.8125rem;
+
+/* Line under the passport picker */
+.docs-launcher p {
+  margin: 6px 0 0;
+}
+.docs-launcher--on-dark,
+.docs-launcher--on-dark .link-btn {
+  color: #fff;
+}
+.docs-launcher--on-dark .link-btn:hover {
+  color: var(--go-bg);
+}
+
+/* Visa card: callout, why, what-if, notes */
+.doc-callout {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 14px 0 0;
+  padding: 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-card);
+  background: var(--go-bg);
+}
+.doc-callout .doc-icon {
+  flex: none;
+}
+.doc-callout p {
+  margin: 0 0 6px;
+}
+.doc-callout-title {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 1.125rem;
+  letter-spacing: -0.01em;
+}
+.doc-callout-q {
+  font-weight: 700;
+}
+.doc-callout-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.doc-callout-buttons .btn {
+  min-height: var(--tap);
+}
+.doc-why {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border-left: 4px solid var(--accent);
+  background: var(--go-bg);
+  border-radius: 0 var(--radius-ctl) var(--radius-ctl) 0;
+}
+.doc-why p {
+  margin: 0 0 6px;
+}
+.doc-conditions {
+  margin: 0 0 6px;
+  padding-left: 1.2em;
+}
+.doc-whatif {
+  padding: 8px 10px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+}
+.doc-carry {
+  font-weight: 600;
+}
+.doc-notes {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+.doc-notes li + li {
+  margin-top: 4px;
+}
+.doc-note--warn {
+  color: var(--warn-ink);
+}
+.doc-answered {
+  margin-top: 10px;
+}
+
+/* The guided steps dialog (bottom sheet on phones) */
+.docs-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(88vh, 760px);
+  padding: 16px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: #fff;
+  color: var(--ink);
+  overflow-y: auto;
+}
+.docs-dialog::backdrop {
+  background: rgba(21, 23, 28, 0.55);
+}
+@media (max-width: 599px) {
+  .docs-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    margin: auto 0 0;
+    max-height: 90vh;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    padding: 12px 16px 24px;
+  }
+}
+.docs-dlg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--tap);
+}
+.docs-dlg-back,
+.docs-dlg-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: var(--tap);
+  min-height: var(--tap);
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.docs-dlg-close {
+  margin-left: auto;
+}
+.docs-dlg-step {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.docs-dlg-title {
+  margin: 10px 0 12px;
+  font-size: 1.5rem;
+}
+.docs-dlg-title:focus {
+  outline: none;
+}
+.docs-dlg-title:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.docs-dlg-privacy {
+  margin-top: 16px;
+}
+.choice-group-title {
+  margin: 12px 0 8px;
+  font-size: 0.9375rem;
+  font-family: var(--font-body);
+  font-weight: 700;
+  color: var(--muted);
+}
+.choice-grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 440px) {
+  .choice-grid {
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
+}
+.choice-grid--types {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 520px) {
+  .choice-grid--types {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #b9b6b0;
+  border-radius: var(--radius-ctl);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.choice:hover,
+.choice.is-current {
+  border-color: var(--accent);
+  background: var(--go-bg);
+}
+.choice--type {
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  min-height: 120px;
+}
+.choice--other {
+  margin-top: 8px;
+}
+.choice-badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 36px;
+  height: 28px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--dark);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.docs-saved {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.docs-saved-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.docs-saved-item p {
+  margin: 0;
+}
+.docs-saved-name {
+  font-weight: 700;
+}
+.docs-saved-actions {
+  display: flex;
+  gap: 8px;
+}
+.docs-saved-actions .btn {
+  min-height: var(--tap);
+}
+.docs-changes {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.docs-changes li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.docs-before {
+  color: var(--muted);
+}
+.docs-after {
   font-weight: 700;
   color: var(--go-ink);
-  background: var(--go-bg);
+}
+.docs-dlg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Explainer (home section + /other-visas-and-residence/) */
+.other-visas-intro {
+  max-width: 46rem;
+}
+.ov-steps {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: ov;
+}
+@media (min-width: 720px) {
+  .ov-steps {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+.ov-steps li {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: #fff;
+  counter-increment: ov;
+}
+.ov-steps h2,
+.ov-steps h3 {
+  margin: 8px 0 4px;
+  font-size: 1.125rem;
+}
+.ov-steps h2::before,
+.ov-steps h3::before {
+  content: counter(ov) '. ';
+  color: var(--accent);
+}
+.ov-steps p {
+  margin: 0;
+}
+.ov-example {
+  margin: 20px 0;
+}
+.ov-example-label {
+  display: inline-block;
+  margin: 0 0 6px;
+  padding: 2px 8px;
   border-radius: 4px;
-  padding: 1px 6px;
-  align-self: flex-start;
+  background: var(--dark);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.ov-example-cards {
+  display: grid;
+  gap: 8px;
+  align-items: stretch;
+}
+@media (min-width: 720px) {
+  .ov-example-cards {
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+  }
+}
+.ov-card {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: #fff;
+}
+.ov-card--after {
+  border-color: var(--accent);
+  background: var(--go-bg);
+}
+.ov-card p {
+  margin: 0 0 4px;
+}
+.ov-card-label {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.ov-card-result {
+  font-family: var(--font-head);
+  font-weight: 800;
+  font-size: 1.25rem;
+}
+.ov-arrow {
+  justify-self: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+@media (max-width: 719px) {
+  .ov-arrow {
+    transform: rotate(90deg);
+  }
+}
+.ov-faq details {
+  border-bottom: 1px solid var(--line);
+}
+.ov-faq summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ov-privacy {
+  margin: 16px 0 12px;
+}
+.ov-check {
+  padding: 28px 0 40px;
+  max-width: 40rem;
 }
 
 /* ---------- Arrival card window (one style everywhere) ---------- */

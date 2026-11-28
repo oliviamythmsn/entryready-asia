@@ -61,9 +61,10 @@ for (const dest of destinations) {
     ...pol.groups.map((r) => ({ kind: 'group', ...r })),
     { kind: 'default', id: 'default', label: 'Everyone else', ...pol.default },
     ...(pol.concessions ?? []).map((r) => ({
-      kind: 'concession',
+      kind: 'other-visa rule',
       label: `With ${[...new Set(r.acceptedDocuments.map((a) => a.issuer))].join('/')} ${[...new Set(r.acceptedDocuments.flatMap((a) => a.types))].join('/')}`,
       ...r,
+      ...r.effect,
     })),
     {
       kind: 'resident',
@@ -177,6 +178,23 @@ console.log(bold(`SYSTEM TIME ZONE NOT CONFIRMED, COUNTRY HAS SEVERAL ZONES (sys
 console.log(dim('Until confirmed, the site uses the latest opening across the zones and shows "Exact opening time to be confirmed".'));
 for (const u of unknownSystemZone) console.log(`  • ${u}`);
 
+/* ---------- Special rules for other visas / residence ("concessions" in the data) ---------- */
+console.log('');
+console.log(bold('OTHER VISAS AND RESIDENCE: SPECIAL RULES TO CONFIRM'));
+console.log(dim('Each rule: who it applies to, which documents count, its effect and conditions, the source, and passports'));
+console.log(dim('still in its needsCheck (never applied until you move them into appliesTo). Only you set "verified".'));
+for (const dest of destinations) {
+  for (const c of dest.visaPolicy.concessions ?? []) {
+    const head = `${dest.name} · ${c.id}: ${STATUS_INFO[c.effect.status].label}${c.effect.maxStayDays ? `, ${c.effect.maxStayDays} days` : ''}`;
+    console.log(c.verified ? green(`  ✓ ${head}  [verified ${c.lastVerified}]`) : yellow(`  ⚠ ${head}  [not verified]`));
+    console.log(`      applies to: ${c.appliesTo.length ? c.appliesTo.map((id) => nameOf.get(id) ?? id).join(', ') : dim('nobody yet')}`);
+    if (c.needsCheck.length) console.log(yellow(`      needsCheck: ${c.needsCheck.map((id) => `${nameOf.get(id) ?? id} (${id})`).join(', ')}`));
+    console.log(`      documents: ${c.acceptedDocuments.map((a) => `${a.issuer} ${a.types.join('/')}${a.minValidityDays ? ` (valid ${a.minValidityDays}+ days)` : ''}`).join('; ')}`);
+    console.log(`      conditions: ${c.conditions.join(' | ')}`);
+    console.log(dim(`      source: ${c.sourceUrl}`));
+  }
+}
+
 /* ---------- Application pages ("Apply on <site>" buttons) ---------- */
 console.log('');
 console.log(bold('APPLICATION PAGES (eVisa, online permit, e-VoA)'));
@@ -185,7 +203,12 @@ console.log(dim('Confirm each one is the real application page; add the missing 
 let applyMissing = 0;
 for (const dest of destinations) {
   const pol = dest.visaPolicy;
-  const rules = [...pol.special, ...pol.groups, { id: 'default', label: 'everyone else', ...pol.default }, ...(pol.concessions ?? []).map((c) => ({ label: c.id, ...c }))];
+  const rules = [
+    ...pol.special,
+    ...pol.groups,
+    { id: 'default', label: 'everyone else', ...pol.default },
+    ...(pol.concessions ?? []).map((c) => ({ label: c.id, ...c, ...c.effect })),
+  ];
   for (const r of rules.filter((r) => APPLY_ONLINE.includes(r.status))) {
     const line = `${dest.name} · ${r.label} (${STATUS_INFO[r.status].label})`;
     if (r.applyUrl) console.log(`  • ${line}: ${r.applyUrl}` + (r.verified ? '' : yellow('  [not verified]')));

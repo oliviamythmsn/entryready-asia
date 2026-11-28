@@ -70,7 +70,7 @@
   "lastVerified": null,
   "returningResident": {
     "types": [
-      "temporary_residence",
+      "residence",
       "permanent_residence"
     ],
     "actionText": "If you hold a valid Singapore pass (for example an Employment Pass) or are a permanent resident, you return on that pass instead of as a visitor.",
@@ -171,67 +171,67 @@
         "appliesTo": [
           "in"
         ],
+        "needsCheck": [],
         "acceptedDocuments": [
           {
             "issuer": "au",
             "types": [
               "visa"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "ca",
             "types": [
               "visa"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "de",
             "types": [
               "visa"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "jp",
             "types": [
               "visa"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "nz",
             "types": [
               "visa"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "ch",
             "types": [
               "visa"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "gb",
             "types": [
               "visa"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "us",
             "types": [
               "visa"
-            ],
-            "minValidityDays": 0
+            ]
           }
         ],
-        "status": "visa_free",
-        "maxStayDays": 4,
-        "actionText": "If you are transiting through Singapore, you may be able to stay up to 96 hours without a Singapore visa (Visa-Free Transit Facility).",
+        "effect": {
+          "status": "visa_free",
+          "maxStayDays": 4,
+          "actionText": "If you are transiting through Singapore, you may be able to stay up to 96 hours without a Singapore visa (Visa-Free Transit Facility)."
+        },
+        "conditions": [
+          "You must be in transit: arriving from one country and flying on to a third country",
+          "You need a confirmed onward ticket",
+          "Your visa must be valid on arrival (check any minimum validity with ICA)"
+        ],
         "notes": "You need a confirmed onward ticket to a third country and a valid visa or residence of an eligible country (the scheme names specific Schengen countries such as Germany and Switzerland). Check the ICA conditions.",
         "sourceUrl": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/visa_requirements",
         "verified": false,

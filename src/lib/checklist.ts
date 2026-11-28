@@ -170,11 +170,14 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
     const countryVerified = dest.countryVerified;
 
     // Documents entered that don't count here (expired before arrival, too short, wrong type).
-    for (const [i, p] of ev.problems.entries()) {
+    // Only problems you can act on (not "this document has nothing to do with this country").
+    // (None when another document already changed the result.)
+    const actionable = ev.changedBy ? [] : ev.notApplied.filter((n) => n.code === 'expired' || n.code === 'too_short' || n.code === 'wrong_type');
+    for (const [i, p] of actionable.entries()) {
       add(stop.id, `doc-problem-${i}`, {
         date: toDay(addDays(arrivalDate, -30)),
         kind: 'warning',
-        title: `Your ${p.document} doesn't count for ${dest.name}`,
+        title: `Your ${p.label} doesn't count for ${dest.name}`,
         detail: p.reason,
         destinationId: dest.id,
         verified: false,
@@ -224,16 +227,29 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
     const noun = STATUS_INFO[rule.status].applyNoun;
 
     // A document made the difference: say which, and to carry it.
-    if (ev.applied) {
+    if (ev.applied && ev.changedBy) {
+      const until = parseDay(ev.changedBy.validUntil)!;
       add(stop.id, 'carry-document', {
         date: arrival,
         kind: 'document',
-        title: `Carry your ${ev.applied.document}`,
-        detail: `It is what makes you eligible: ${ev.applied.concession.actionText} Bring the physical visa or card; officers and airlines will ask to see it.`,
+        title: `Carry your ${ev.changedBy.label} (valid until ${by(until)} ${until.getUTCFullYear()})`,
+        detail: `It is what makes you eligible: ${ev.applied.concession.effect.actionText} Carry the physical visa or card: airlines and border officers will check it.${ev.changedBy.conditions.length ? ` Conditions: ${ev.changedBy.conditions.join('; ')}.` : ''}`,
         url: ev.applied.concession.sourceUrl,
         destinationId: dest.id,
         verified: ev.applied.concession.verified,
       });
+      // Expires during the stay: the rule may only cover entry, and leaving/extending can be a problem.
+      if (until.getTime() < departureDate.getTime()) {
+        add(stop.id, 'doc-expires', {
+          date: arrival,
+          kind: 'warning',
+          title: `Your ${ev.changedBy.label} expires during your stay in ${dest.name}`,
+          detail: `It expires on ${by(until)}, before you leave on ${by(departureDate)}. Check with the official source whether it must be valid for your whole stay.`,
+          url: ev.applied.concession.sourceUrl,
+          destinationId: dest.id,
+          verified: false,
+        });
+      }
     }
 
     // Not confirmed yet for this passport.

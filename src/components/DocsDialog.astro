@@ -1,0 +1,93 @@
+---
+/**
+ * "OTHER VISAS AND RESIDENCE" guided steps: a modal dialog (a bottom sheet on phones).
+ * One question per screen, big tappable options, Back button, Escape closes, focus stays
+ * inside (native <dialog> opened with showModal()). Run by src/scripts/docs-controller.ts.
+ * Screens: list (saved documents: edit/remove) → issuer → type → expiry → result.
+ * Documents are saved ONLY on this device (localStorage); never uploaded.
+ */
+import DocIcons from './DocIcons.astro';
+import { DOC_TYPE_LABELS, DOC_TYPES } from '../lib/documents.ts';
+---
+
+<dialog class="docs-dialog" id="docs-dialog" aria-labelledby="docs-dlg-title" data-docs-dialog>
+  <div class="docs-dlg-head">
+    <button type="button" class="docs-dlg-back" data-dlg-back hidden>
+      <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      Back
+    </button>
+    <p class="docs-dlg-step" data-dlg-step aria-hidden="true"></p>
+    <button type="button" class="docs-dlg-close" data-dlg-close aria-label="Close">
+      <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 18 18"><path d="M4 4l10 10M14 4 4 14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+    </button>
+  </div>
+  <h2 id="docs-dlg-title" class="docs-dlg-title" tabindex="-1" data-dlg-title>Your other visas and residence</h2>
+
+  <!-- List of saved documents -->
+  <div class="docs-screen" data-screen="list">
+    <p class="muted" data-list-empty>
+      Some countries let you in visa-free, or with fewer steps, if you already hold a visa or residence card from another
+      country. Add yours to see what changes.
+    </p>
+    <ul class="docs-saved" data-list></ul>
+    <button type="button" class="btn" data-dlg-add>Add a document</button>
+  </div>
+
+  <!-- 1. Issuer -->
+  <div class="docs-screen" data-screen="issuer" hidden>
+    <p class="field-hint" data-issuer-intro>Only countries whose documents can change something for your passport are shown.</p>
+    <div data-issuer-groups></div>
+    <button type="button" class="choice choice--other" data-issuer="other">
+      <span class="choice-badge" aria-hidden="true">…</span><span class="choice-text">Other country</span>
+    </button>
+  </div>
+
+  <!-- "Other country" -->
+  <div class="docs-screen" data-screen="other" hidden>
+    <p>
+      We didn't find special rules for documents from other countries for your passport, so your results stay the same.
+    </p>
+    <button type="button" class="btn" data-dlg-done>Done</button>
+  </div>
+
+  <!-- 2. Type -->
+  <div class="docs-screen" data-screen="type" hidden>
+    <p class="field-hint">Student, work and tourist visas all count as visas here.</p>
+    <div class="choice-grid choice-grid--types">
+      {
+        DOC_TYPES.map((t) => (
+          <button type="button" class="choice choice--type" data-type={t}>
+            <DocIcons name={t} decorative />
+            <span class="choice-text">{DOC_TYPE_LABELS[t]}</span>
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- 3. Expiry -->
+  <div class="docs-screen" data-screen="expiry" hidden>
+    <div class="field">
+      <label for="docs-dlg-date">Expiry date</label>
+      <input type="date" id="docs-dlg-date" data-expiry aria-describedby="docs-dlg-date-hint docs-dlg-date-error" />
+      <p class="field-hint" id="docs-dlg-date-hint">Some countries need it valid for your whole trip.</p>
+      <p class="field-error" id="docs-dlg-date-error" data-expiry-error hidden>Please enter the expiry date.</p>
+    </div>
+    <button type="button" class="btn" data-dlg-save>See what changes</button>
+  </div>
+
+  <!-- Result -->
+  <div class="docs-screen" data-screen="result" hidden>
+    <ul class="docs-changes" data-changes></ul>
+    <p data-no-change hidden>This document doesn't change your results for these 10 countries.</p>
+    <div class="docs-dlg-actions">
+      <button type="button" class="btn" data-dlg-done>Done</button>
+      <button type="button" class="btn btn--outline" data-dlg-another>Add another document</button>
+    </div>
+  </div>
+
+  <p class="docs-dlg-privacy field-hint">
+    Saved only on your device. We never store or upload your documents. <a href="/about/#privacy">Privacy</a>
+  </p>
+  <p class="sr-only" aria-live="polite" data-dlg-announce></p>
+</dialog>

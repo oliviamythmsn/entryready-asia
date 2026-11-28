@@ -61,7 +61,7 @@
   "lastVerified": null,
   "returningResident": {
     "types": [
-      "temporary_residence",
+      "residence",
       "permanent_residence"
     ],
     "actionText": "If you are a foreign resident of the Philippines (with an ACR I-Card), you return under your resident status instead of as a visitor.",
@@ -185,74 +185,75 @@
         "appliesTo": [
           "in"
         ],
+        "needsCheck": [],
         "acceptedDocuments": [
           {
             "issuer": "us",
             "types": [
               "visa",
-              "temporary_residence",
+              "residence",
               "permanent_residence"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "jp",
             "types": [
               "visa",
-              "temporary_residence",
+              "residence",
               "permanent_residence"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "au",
             "types": [
               "visa",
-              "temporary_residence",
+              "residence",
               "permanent_residence"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "ca",
             "types": [
               "visa",
-              "temporary_residence",
+              "residence",
               "permanent_residence"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "schengen",
             "types": [
               "visa",
-              "temporary_residence",
+              "residence",
               "permanent_residence"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "sg",
             "types": [
               "visa",
-              "temporary_residence",
+              "residence",
               "permanent_residence"
-            ],
-            "minValidityDays": 0
+            ]
           },
           {
             "issuer": "gb",
             "types": [
               "visa",
-              "temporary_residence",
+              "residence",
               "permanent_residence"
-            ],
-            "minValidityDays": 0
+            ]
           }
         ],
-        "status": "visa_free",
-        "maxStayDays": 30,
-        "actionText": "Indian nationals holding a valid visa or residence permit from the US, Japan, Australia, Canada, a Schengen country, Singapore or the UK may stay up to 30 days visa-free.",
+        "effect": {
+          "status": "visa_free",
+          "maxStayDays": 30,
+          "actionText": "Indian nationals holding a valid visa or residence permit from the US, Japan, Australia, Canada, a Schengen country, Singapore or the UK may stay up to 30 days visa-free."
+        },
+        "conditions": [
+          "Your visa or residence card must be valid on arrival",
+          "You need a return or onward ticket",
+          "For tourism or short visits, not work"
+        ],
         "notes": "The visa or permit must be valid on arrival. Check the DFA conditions.",
         "sourceUrl": "https://dfa.gov.ph/",
         "verified": false,

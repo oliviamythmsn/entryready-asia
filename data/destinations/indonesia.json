@@ -118,7 +118,7 @@
   "lastVerified": null,
   "returningResident": {
     "types": [
-      "temporary_residence",
+      "residence",
       "permanent_residence"
     ],
     "actionText": "If you hold a valid Indonesian stay permit (KITAS or KITAP), you return on that permit instead of a visa on arrival.",

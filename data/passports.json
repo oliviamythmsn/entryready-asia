@@ -1027,7 +1027,8 @@
       "groups": [
         "commonwealth"
       ],
-      "kind": "national"
+      "kind": "national",
+      "holderLabel": "Indian passport holders"
     },
     {
       "id": "id",

@@ -1,0 +1,25 @@
+---
+/**
+ * The line under the passport picker (filled by src/scripts/docs-controller.ts):
+ * - "Holding a visa or residence card from the US, the UK or Japan could change 3 of your 10
+ *   results. Check now →" (only when the number is above 0, worked out from the data)
+ * - "Your other visas and residence (2)": view, edit and remove saved documents
+ */
+interface Props {
+  /** Light text for the green hero band. */
+  onDark?: boolean;
+}
+const { onDark = false } = Astro.props;
+---
+
+<div class:list={['docs-launcher', { 'docs-launcher--on-dark': onDark }]} data-docs-launcher>
+  <p data-docs-benefit hidden>
+    <span data-docs-benefit-text></span>
+    <button type="button" class="link-btn" data-docs-check><span>Check now <span aria-hidden="true">→</span></span></button>
+  </p>
+  <p data-docs-saved hidden>
+    <button type="button" class="link-btn" data-docs-manage>
+      <span>Your other visas and residence (<span data-docs-count>0</span>)</span>
+    </button>
+  </p>
+</div>

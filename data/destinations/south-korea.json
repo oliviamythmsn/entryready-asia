@@ -73,7 +73,7 @@
   "lastVerified": null,
   "returningResident": {
     "types": [
-      "temporary_residence",
+      "residence",
       "permanent_residence"
     ],
     "actionText": "If you are a registered foreign resident (with a residence card), you can return without a new visa while your permission to stay is valid.",
@@ -203,7 +203,66 @@
         "lastVerified": null
       }
     ],
-    "concessions": []
+    "concessions": [
+      {
+        "id": "transit-without-visa",
+        "appliesTo": [],
+        "needsCheck": [
+          "in",
+          "cn",
+          "vn",
+          "ph",
+          "id",
+          "kh",
+          "mm",
+          "la",
+          "np",
+          "lk",
+          "bd",
+          "pk"
+        ],
+        "acceptedDocuments": [
+          {
+            "issuer": "us",
+            "types": [
+              "visa"
+            ]
+          },
+          {
+            "issuer": "ca",
+            "types": [
+              "visa"
+            ]
+          },
+          {
+            "issuer": "au",
+            "types": [
+              "visa"
+            ]
+          },
+          {
+            "issuer": "nz",
+            "types": [
+              "visa"
+            ]
+          }
+        ],
+        "effect": {
+          "status": "visa_free",
+          "maxStayDays": 30,
+          "actionText": "Travellers in transit through South Korea to or from the country that issued their visa may be able to stay up to 30 days without a Korean visa."
+        },
+        "conditions": [
+          "You must be travelling via South Korea to or from the country that issued your visa",
+          "You need a confirmed onward ticket",
+          "Some nationalities are excluded; check the official list"
+        ],
+        "notes": "DRAFT: which passports qualify is not confirmed, so this is not applied to anyone yet (all candidates are in needsCheck).",
+        "sourceUrl": "https://www.hikorea.go.kr/",
+        "verified": false,
+        "lastVerified": null
+      }
+    ]
   },
   "needsCheck": [
     "ae",

@@ -69,7 +69,7 @@
   "lastVerified": null,
   "returningResident": {
     "types": [
-      "temporary_residence",
+      "residence",
       "permanent_residence"
     ],
     "actionText": "If you live in Thailand on a valid long-stay visa or permit, you return on that visa instead of as a tourist.",

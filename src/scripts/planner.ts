@@ -15,7 +15,7 @@ import { buildIcs } from '../lib/ics.ts';
 import { addDays, parseDay, toDay, todayDay } from '../lib/dates.ts';
 import { browserTimeZone } from '../lib/arrival-window.ts';
 import { clientPairPath, namesFrom, schengenFrom, type ClientData } from '../data/planner-data.ts';
-import { initDocuments, type DocumentsUI } from './documents-ui.ts';
+import { initDocsController, type DocsController } from './docs-controller.ts';
 import { getSavedPassport, savePassport } from './passport-store.ts';
 import { emptyTrip, loadTrip, newStopId, saveTrip, type SavedTrip } from './trip-store.ts';
 import { renderStopCards, renderTimeline } from './trip-render.ts';
@@ -46,7 +46,7 @@ const actionStatus = $<HTMLElement>('[data-action-status]');
 
 let trip: SavedTrip = loadTrip();
 /** The "Other visas or residence" section (set up at the end of this file). */
-let docsUI: DocumentsUI | null = null;
+let docsUI: DocsController | null = null;
 let tasks: ChecklistTask[] = [];
 
 const currentPassport = () => passportsById.get(passportSelect.value) ?? data.passports[0]!;
@@ -332,6 +332,6 @@ if (savedPassport && passportsById.has(savedPassport)) {
   passportSelect.dispatchEvent(new Event('change')); // the combobox shows the saved name
 }
 // Other visas or residence (saved in this browser only); any change rebuilds the checklist.
-docsUI = initDocuments({ data, passport: currentPassport(), onChange: () => update() });
+docsUI = initDocsController({ data, passport: currentPassport(), onChange: () => update() });
 renderEditors();
 update();

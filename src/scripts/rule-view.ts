@@ -11,7 +11,8 @@ import { warningIconSvg } from '../lib/warning-icon.ts';
 import type { Status } from '../data/schema.ts';
 import { STATUS_INFO, stayText } from '../lib/status.ts';
 import { formatDay, parseDay } from '../lib/dates.ts';
-import { effectiveRule, hintText, type DocumentEvaluation, type Names } from '../lib/documents.ts';
+import { calloutText, effectiveRule, resultText, type DocumentEvaluation, type Names } from '../lib/documents.ts';
+import { answeredNo } from './documents-store.ts';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const day = (iso: string) => formatDay(parseDay(iso)!);
@@ -61,6 +62,7 @@ export function fillDetail(
   destName: string,
   fullHref: string,
   names: Names,
+  opts: { destId: string; hasDocuments: boolean },
 ) {
   const holders = passport.holderLabel ?? `${passport.name} passport holders`;
   const set = (name: string, text: string) => {
@@ -105,10 +107,10 @@ export function fillDetail(
     apply.href = applyUrl;
     apply.querySelector('[data-link-domain]')!.textContent = linkDomain(applyUrl);
   }
-  const notes = field(card, 'notes')!;
+  const ruleNotes = field(card, 'notes')!;
   const notesText = rr ? rr.notes : shown.notes;
-  notes.hidden = !notesText;
-  notes.textContent = notesText;
+  ruleNotes.hidden = !notesText;
+  ruleNotes.textContent = notesText;
   field(card, 'badge')!.innerHTML = badgeHtml(verified, lastVerified);
 
   // Returning resident details.
@@ -118,33 +120,50 @@ export function fillDetail(
     ? `<div><dt>Re-entry permit</dt><dd>${esc(rr.reEntryPermit)}</dd></div><div><dt>Arrival card</dt><dd>${esc(rr.arrivalCard)}</dd></div>`
     : '';
 
-  // Which document made the difference.
-  const result = field(card, 'doc-result')!;
-  if (ev.resident) {
-    result.hidden = false;
-    result.innerHTML = `<span class="notice-icon" aria-hidden="true">✓</span><div><p><strong>Because of your ${esc(ev.resident.document)}</strong> (valid until ${esc(day(ev.resident.validUntil))}), resident rules apply instead of tourist rules.</p><p>Carry your physical residence card or permit with your passport.</p></div>`;
-  } else if (ev.applied) {
-    const b = ev.base;
-    const base = `${STATUS_INFO[b.status].label}${b.maxStayDays ? `, up to ${b.maxStayDays} days` : ''}`;
-    result.hidden = false;
-    result.innerHTML = `<span class="notice-icon" aria-hidden="true">✓</span><div><p><strong>Because of your ${esc(ev.applied.document)}</strong> (valid until ${esc(day(ev.applied.validUntil))}). Without it: ${esc(base)}.</p><p>Carry the physical visa or card: officers and airlines will ask to see it.</p></div>`;
-  } else {
-    result.hidden = true;
-    result.innerHTML = '';
+  // Why this result: the document that made the difference, its conditions, and "what if".
+  const why = field(card, 'why')!;
+  const by = ev.changedBy;
+  why.hidden = !by;
+  if (by) {
+    const until = day(by.validUntil);
+    set(
+      'why-text',
+      by.kind === 'resident'
+        ? `your ${by.label} (valid until ${until}) means returning-resident rules apply instead of tourist rules.`
+        : `your ${by.label} (valid until ${until}) lets you use a special rule for travellers who hold one.`,
+    );
+    const conditions = field(card, 'why-conditions')!;
+    conditions.replaceChildren(
+      ...by.conditions.map((c) => {
+        const li = document.createElement('li');
+        li.textContent = c;
+        return li;
+      }),
+    );
+    conditions.hidden = by.conditions.length === 0;
+    const b = ev.baseResult;
+    set('whatif', `Without it: ${resultText(b)}. ${b.actionText}`);
+    // Start collapsed each time the result is redrawn.
+    const toggle = why.querySelector<HTMLButtonElement>('[data-whatif-toggle]')!;
+    toggle.setAttribute('aria-expanded', 'false');
+    field(card, 'whatif')!.hidden = true;
   }
 
-  // Entered documents that don't count.
-  const problems = field(card, 'doc-problems')!;
-  problems.hidden = ev.problems.length === 0;
-  problems.innerHTML = ev.problems.length
-    ? `${warningIconSvg('notice-icon')}<div>${ev.problems
-        .map((p) => `<p><strong>Your ${esc(p.document)} doesn't apply here.</strong> ${esc(p.reason)}</p>`)
-        .join('')}</div>`
-    : '';
+  // Saved documents that don't apply here: one line each, with the reason.
+  const notes = field(card, 'doc-notes')!;
+  notes.hidden = ev.notApplied.length === 0;
+  notes.innerHTML = ev.notApplied
+    .map((n) => {
+      const warn = n.code === 'expired' || n.code === 'too_short' || n.code === 'wrong_type';
+      return `<li${warn ? ' class="doc-note--warn"' : ''}>${warn ? warningIconSvg() + ' ' : ''}${esc(n.reason)}</li>`;
+    })
+    .join('');
 
-  // "Visa required — unless you hold a valid …. Add it?"
-  const hint = field(card, 'doc-hint')!;
-  const sentence = hintText(ev, names, (s) => STATUS_INFO[s].label);
-  hint.hidden = !sentence;
-  set('doc-hint-text', sentence);
+  // "You may not need a visa": only when it could help, no documents are saved, and not answered "No".
+  const text = calloutText(ev, holders, names);
+  const no = answeredNo(opts.destId);
+  const callout = field(card, 'callout')!;
+  callout.hidden = !text || opts.hasDocuments || no;
+  if (text) set('callout-text', text);
+  field(card, 'callout-answered')!.hidden = !text || opts.hasDocuments || !no;
 }

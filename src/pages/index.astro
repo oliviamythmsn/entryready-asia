@@ -21,7 +21,9 @@ import ChangeList from '../components/ChangeList.astro';
 import ReportList from '../components/ReportList.astro';
 import { loadData, getRule, pairPath } from '../data/load.ts';
 import { buildClientData, toScriptJson } from '../data/planner-data.ts';
-import OtherDocuments from '../components/OtherDocuments.astro';
+import DocsLauncher from '../components/DocsLauncher.astro';
+import DocsDialog from '../components/DocsDialog.astro';
+import OtherVisasExplainer from '../components/OtherVisasExplainer.astro';
 import {
   SITE_NAME,
   HERO_HEADING,
@@ -54,8 +56,8 @@ const heading = HERO_HEADING.replace('{count}', String(destinations.length));
       <div class="hero-pickers">
         <PassportPicker id="passport-picker" label="Passport I'm carrying" passports={passports} selected={defaultPassport.id} />
       </div>
-      <!-- Other visas or residence: shown only if they can change something for this passport -->
-      <OtherDocuments level="h2" onDark />
+      <!-- Other visas and residence: benefit line + saved documents (src/scripts/docs-controller.ts) -->
+      <DocsLauncher onDark />
 
       <h2 class="sr-only">Destinations</h2>
       <ul class="tile-grid">
@@ -88,6 +90,9 @@ const heading = HERO_HEADING.replace('{count}', String(destinations.length));
       }
     </div>
   </section>
+
+  <!-- 2b. OTHER VISAS AND RESIDENCE: how it works -->
+  <OtherVisasExplainer id="other-visas" />
 
   <!-- 3. ARRIVAL CARDS -->
   <section class="band band--grey" aria-labelledby="cards-heading">
@@ -164,6 +169,8 @@ const heading = HERO_HEADING.replace('{count}', String(destinations.length));
       </div>
     </div>
   </section>
+
+  <DocsDialog />
 
   <!-- Data for the trip preview (read with JSON.parse, never executed). -->
   <script is:inline type="application/json" id="planner-data" set:html={toScriptJson(buildClientData(data))} />

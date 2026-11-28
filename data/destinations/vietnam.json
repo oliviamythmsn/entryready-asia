@@ -57,7 +57,7 @@
   "lastVerified": null,
   "returningResident": {
     "types": [
-      "temporary_residence",
+      "residence",
       "permanent_residence"
     ],
     "actionText": "If you hold a valid Vietnamese temporary or permanent residence card, you can usually return without a visa while the card is valid.",

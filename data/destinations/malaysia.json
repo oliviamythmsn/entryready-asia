@@ -63,7 +63,7 @@
   "lastVerified": null,
   "returningResident": {
     "types": [
-      "temporary_residence",
+      "residence",
       "permanent_residence"
     ],
     "actionText": "If you hold a valid Malaysian pass (for example an employment pass) or permanent residence, you return on that pass instead of as a tourist.",

@@ -35,10 +35,21 @@ interface ListedRule extends RuleLike {
   label: string;
   passports: readonly string[];
 }
-export interface PolicyConcession extends RuleLike {
+/** A special rule for holders of another country's visa or residence card (data: visaPolicy.concessions). */
+export interface PolicyConcession {
   id: string;
   appliesTo: readonly string[];
-  acceptedDocuments: readonly { issuer: string; types: readonly string[]; minValidityDays: number }[];
+  /** Passports that might qualify but are not confirmed: never applied. */
+  needsCheck: readonly string[];
+  acceptedDocuments: readonly { issuer: string; types: readonly string[]; minValidityDays?: number; notes?: string }[];
+  effect: { status: Status; maxStayDays: number | null; actionText: string };
+  conditions: readonly string[];
+  notes: string;
+  sourceUrl: string;
+  applyUrl?: string | null;
+  verified: boolean;
+  lastVerified: string | null;
+  expiresOn?: string | null;
 }
 
 export interface PolicyReturningResident {
@@ -55,6 +66,8 @@ export interface PolicyReturningResident {
 /** The fields of a destination the lookup needs. */
 export interface PolicyDestination {
   id: string;
+  /** Country name, for messages ("doesn't change entry rules for Japan"). */
+  name?: string;
   /** This destination's own id in passports.json (its residence permits make you a returning resident). */
   countryCode: string;
   returningResident: PolicyReturningResident;
@@ -171,7 +184,9 @@ function toResolved(
 /** Concessions ("Other visas or residence") that can apply to this passport at this destination. */
 export function concessionsFor(dest: PolicyDestination, passport: PolicyPassport, today: string): PolicyConcession[] {
   if (passport.kind === 'special_document') return [];
-  return (dest.visaPolicy.concessions ?? []).filter((c) => listIncludes(c.appliesTo, passport) && !hasEnded(c, today));
+  return (dest.visaPolicy.concessions ?? []).filter(
+    (c) => listIncludes(c.appliesTo, passport) && !c.needsCheck.includes(passport.id) && !hasEnded(c, today),
+  );
 }
 
 /** Which group (if any) each listed passport belongs to. Used to check for duplicates. */

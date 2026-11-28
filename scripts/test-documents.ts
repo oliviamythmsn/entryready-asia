@@ -1,10 +1,19 @@
 /**
- * Tests for "Other visas or residence" (src/lib/documents.ts) and the checklist that uses it.
- * Part of `npm test`. Uses the real data files.
+ * Tests for "Other visas and residence" (src/lib/documents.ts: getResult and friends) and the
+ * checklist that uses it. Part of `npm test`. Uses the real data files, plus modified copies
+ * for cases the data doesn't have. Ends with a before/after table for an Indian passport.
  */
 import { loadData } from '../src/data/load.ts';
 import { buildClientData, namesFrom, schengenFrom } from '../src/data/planner-data.ts';
-import { effectiveRule, evaluateDocuments, relevantIssuers, type TravelDocument } from '../src/lib/documents.ts';
+import {
+  calloutText,
+  documentChanges,
+  getResult,
+  relevantIssuers,
+  resultText,
+  specialRuleIssuers,
+  type TravelDocument,
+} from '../src/lib/documents.ts';
 import { buildChecklist } from '../src/lib/checklist.ts';
 import { parseDay } from '../src/lib/dates.ts';
 
@@ -15,77 +24,103 @@ const P = (id: string) => data.passports.find((p) => p.id === id)!;
 const D = (id: string) => data.destinations[id]!;
 const today = '2026-11-28';
 const arrival = '2027-03-01';
-const doc = (issuer: string, type: TravelDocument['type'], validUntil: string): TravelDocument => ({ id: issuer + type, issuer, type, validUntil });
-const ev = (dest: string, passport: string, documents: TravelDocument[], arr: string | null = arrival) =>
-  evaluateDocuments({ dest: D(dest), passport: P(passport), documents, arrival: arr, today, names, schengen });
+const ctx = { today, names, schengen };
+const doc = (issuer: string, type: TravelDocument['type'], validUntil: string): TravelDocument => ({ id: issuer + type + validUntil, issuer, type, validUntil });
+const result = (dest: string | ReturnType<typeof D>, passport: string, documents: TravelDocument[], arr: string | null = arrival) =>
+  getResult(P(passport), typeof dest === 'string' ? D(dest) : dest, documents, arr, ctx);
 
 let failed = 0;
 const check = (name: string, ok: boolean, extra: unknown = '') => {
-  console.log(`${ok ? '✓' : '✕'} ${name}${extra ? `  ${JSON.stringify(extra)}` : ''}`);
+  console.log(`${ok ? '✓' : '✕'} ${name}${!ok && extra ? `\n    ${JSON.stringify(extra)}` : ''}`);
   if (!ok) failed++;
 };
+const usVisa = doc('us', 'visa', '2028-01-01');
 
-// Concession: India + US visa → Philippines visa-free 30 days.
-const none = ev('philippines', 'in', []);
-check('no document: a better concession is offered as a hint', none.potential.some((c) => c.id === 'india-visa-holders') && !none.applied);
-const us = ev('philippines', 'in', [doc('us', 'visa', '2028-01-01')]);
-const usRule = effectiveRule(us)!;
-check('valid US visa applies the concession', us.applied?.concession.id === 'india-visa-holders' && usRule.maxStayDays === 30 && usRule.verified === false, us.applied?.document);
-check('says which document made the difference', us.applied?.document === 'United States visa');
-const expired = ev('philippines', 'in', [doc('us', 'visa', '2027-02-01')]);
-check('visa expiring before arrival does not count, with the reason', !expired.applied && /before you arrive/.test(expired.problems[0]?.reason ?? ''), expired.problems);
-const noDate = ev('philippines', 'in', [doc('us', 'visa', '2026-12-01')], null);
-check('without an arrival date, today is used', Boolean(noDate.applied));
-const german = ev('philippines', 'in', [doc('de', 'visa', '2028-01-01')]);
-check('a German visa counts as a Schengen document', german.applied?.concession.id === 'india-visa-holders');
-const ukPassport = ev('philippines', 'gb', [doc('us', 'visa', '2028-01-01')]);
-check('concession does not apply to other passports', !ukPassport.applied && ukPassport.potential.length === 0);
+/* ---------- getResult: a document changes the result ---------- */
+const tw = result('taiwan', 'in', [usVisa]);
+check('Taiwan, Indian passport alone: visa required', tw.baseResult.status === 'visa_required', tw.baseResult.status);
+check('…with a valid US visa: online permit, 14 days', tw.finalResult?.status === 'online_permit' && tw.finalResult.maxStayDays === 14, tw.finalResult);
+check('…names the document that changed it', tw.changedBy?.label === 'US visa' && tw.changedBy.kind === 'special_rule', tw.changedBy);
+check('…lists the conditions', (tw.changedBy?.conditions.length ?? 0) > 0);
+check('…stays unverified', tw.finalResult?.verified === false);
+const ph = result('philippines', 'in', [usVisa]);
+check('Philippines: a longer stay counts as a change (14 → 30 days visa-free)', ph.baseResult.maxStayDays === 14 && ph.finalResult?.maxStayDays === 30, [ph.baseResult.maxStayDays, ph.finalResult?.maxStayDays]);
+check('a German visa counts as a Schengen document', result('taiwan', 'in', [doc('de', 'visa', '2028-01-01')]).changedBy?.label === 'Germany visa');
+check('without an arrival date, today is used', Boolean(result('taiwan', 'in', [doc('us', 'visa', '2026-12-01')], null).changedBy));
 
-// Wrong document type: Taiwan's online travel authorization takes a visa or permanent residence.
-const tw = ev('taiwan', 'in', [doc('us', 'temporary_residence', '2028-01-01')]);
-check('wrong document type is explained', !tw.applied && /not a temporary residence permit/.test(tw.problems[0]?.reason ?? ''), tw.problems);
-check('right type applies', ev('taiwan', 'in', [doc('us', 'permanent_residence', '2030-01-01')]).applied?.concession.id === 'online-travel-authorization');
-
-// minValidityDays (test with a modified copy of the concession).
-const strict = structuredClone(D('philippines'));
+/* ---------- getResult: reasons a document did NOT apply ---------- */
+const wrongIssuer = result('japan', 'in', [doc('gb', 'residence', '2030-01-01')]);
+check('wrong issuer: one plain line', wrongIssuer.notApplied[0]?.code === 'wrong_issuer' && wrongIssuer.notApplied[0].reason === "Your UK residence card doesn't change entry rules for Japan.", wrongIssuer.notApplied);
+const wrongType = result('taiwan', 'in', [doc('us', 'residence', '2030-01-01')]);
+check('wrong type: Taiwan needs a visa or permanent residence, not a residence card', !wrongType.changedBy && wrongType.notApplied[0]?.code === 'wrong_type', wrongType.notApplied);
+const expired = result('taiwan', 'in', [doc('us', 'visa', '2027-02-01')]);
+check('expired before arrival', !expired.changedBy && expired.notApplied[0]?.code === 'expired' && /^Your US visa expires before you arrive/.test(expired.notApplied[0].reason) && /this rule won't apply/.test(expired.notApplied[0].reason), expired.notApplied);
+const strict = structuredClone(D('taiwan'));
 strict.visaPolicy.concessions![0]!.acceptedDocuments[0]!.minValidityDays = 180;
-const short = evaluateDocuments({ dest: strict, passport: P('in'), documents: [doc('us', 'visa', '2027-04-01')], arrival, today, names, schengen });
-check('minValidityDays: too short is explained', !short.applied && /180 days after arrival/.test(short.problems[0]?.reason ?? ''), short.problems);
+const short = result(strict, 'in', [doc('us', 'visa', '2027-04-01')]);
+check('below minValidityDays', !short.changedBy && short.notApplied[0]?.code === 'too_short' && /180 days after you arrive/.test(short.notApplied[0].reason), short.notApplied);
+const same = structuredClone(D('philippines'));
+same.visaPolicy.concessions![0]!.effect.maxStayDays = 14;
+const notNeeded = result(same, 'in', [usVisa]);
+check('not needed when the passport already gets as much', !notNeeded.changedBy && notNeeded.notApplied[0]?.code === 'not_needed', notNeeded.notApplied);
+check('special rule does not apply to other passports', !result('philippines', 'gb', [usVisa]).changedBy);
+check('a draft rule whose passports are all in needsCheck is never applied (South Korea transit)', !result('south-korea', 'in', [usVisa]).changedBy);
+const two = result('taiwan', 'in', [usVisa, doc('gb', 'visa', '2028-01-01')]);
+check('two qualifying documents: one is used, the other is not reported as a problem', Boolean(two.changedBy) && two.notApplied.length === 0, two.notApplied);
 
-// Returning residents.
-const resident = ev('japan', 'gb', [doc('jp', 'permanent_residence', '2030-01-01')]);
-check('residence permit from the destination → returning resident', Boolean(resident.resident) && effectiveRule(resident) === null && resident.resident!.rule.verified === false);
-const oldPermit = ev('japan', 'in', [doc('jp', 'temporary_residence', '2027-01-01')]);
-check('expired residence permit → tourist rules, with the reason', !oldPermit.resident && oldPermit.problems.length === 1, oldPermit.problems);
-check("citizens don't get resident rules", !ev('japan', 'jp', [doc('jp', 'permanent_residence', '2030-01-01')]).resident);
-check('a visa from the destination is not residence', !ev('japan', 'in', [doc('jp', 'visa', '2030-01-01')]).resident);
+/* ---------- Returning residents ---------- */
+const resident = result('japan', 'gb', [doc('jp', 'permanent_residence', '2030-01-01')]);
+check('residence card from the destination → returning resident (finalResult null)', resident.changedBy?.kind === 'resident' && resident.finalResult === null && resident.resident!.rule.verified === false);
+const oldCard = result('japan', 'in', [doc('jp', 'residence', '2027-01-01')]);
+check('expired residence card → tourist rules, with the reason', !oldCard.resident && oldCard.notApplied[0]?.code === 'expired', oldCard.notApplied);
+check("citizens don't get resident rules", !result('japan', 'jp', [doc('jp', 'permanent_residence', '2030-01-01')]).resident);
+check('a visa from the destination is not residence', !result('japan', 'in', [doc('jp', 'visa', '2030-01-01')]).resident);
 
-// Which issuers the section offers.
-const all = data.passports.filter((p) => p.kind === 'national').map((p) => p.id);
+/* ---------- When to ask, and the benefit line ---------- */
 const dests = Object.values(data.destinations);
-const forIndia = relevantIssuers(P('in'), dests, today, all);
-check('India: issuers include US, Schengen and the destinations', ['us', 'schengen', 'jp', 'th'].every((i) => forIndia.has(i)), [...forIndia.keys()]);
-const forHk = relevantIssuers(P('hk'), dests, today, all);
-check('Hong Kong: only destination residence permits', [...forHk.keys()].sort().join() === dests.map((d) => d.countryCode).sort().join() && [...forHk.values()].every((t) => !t.has('visa')));
-check('special documents: nothing (section hidden)', relevantIssuers(P('refugee-td'), dests, today, all).size === 0);
+const noDocs = result('taiwan', 'in', []);
+const callout = calloutText(noDocs, 'Indian passport holders', names);
+check('callout: asked when a document could help', callout?.startsWith('Indian passport holders can get an online travel permit instead of a visa (up to 14 days) if they have a valid visa or permanent residence card from the US') ?? false, callout);
+check('callout: not asked once a document changed the result', calloutText(tw, 'x', names) === null);
+check('callout: not asked when the passport result is already visa-free (Philippines)', calloutText(result('philippines', 'in', []), 'x', names) === null);
+const india = specialRuleIssuers(P('in'), dests, today);
+check('benefit line for India: 3 of 10 results could change', india.destinations.sort().join() === 'philippines,singapore,taiwan', india);
+check('benefit line: top issuers by how many results they change (the US, the UK, Japan)', india.issuers.slice(0, 3).join() === 'us,gb,jp', india.issuers);
+check('benefit line: nothing for a UK passport', specialRuleIssuers(P('gb'), dests, today).destinations.length === 0);
+const forIndia = relevantIssuers(P('in'), dests, today);
+check('issuers offered for India include the US, Schengen and the destinations', ['us', 'schengen', 'jp', 'th'].every((i) => forIndia.has(i)), [...forIndia.keys()]);
+check('special documents: nothing offered', relevantIssuers(P('refugee-td'), dests, today).size === 0);
+const changes = documentChanges(P('in'), dests, [], usVisa, ctx);
+check('result screen: a US visa changes 3 results for India', changes.length === 3, changes);
 
-// Checklist uses the documents per stop.
-const stops = [
-  { id: 'a', destinationId: 'japan', arrival: '2027-03-01', nights: 5 },
-  { id: 'b', destinationId: 'philippines', arrival: '2027-03-06', nights: 20 },
-];
-const tasks = buildChecklist({
-  passport: P('in'),
-  stops,
-  destinations: data.destinations,
-  documents: [doc('jp', 'permanent_residence', '2030-01-01'), doc('us', 'visa', '2028-01-01')],
-  names,
-  schengen,
-  today: parseDay(today)!,
-});
-const ids = tasks.map((t) => t.id);
-check('checklist: Japan as returning resident (no visa task)', ids.includes('a:resident') && !ids.includes('a:apply'), ids);
-check('checklist: Philippines with the US visa (carry it; 20 nights allowed)', ids.includes('b:carry-document') && !ids.includes('b:too-long'), ids);
+/* ---------- Checklist uses finalResult ---------- */
+const plan = (stops: { id: string; destinationId: string; arrival: string; nights: number }[], documents: TravelDocument[]) =>
+  new Map(buildChecklist({ passport: P('in'), stops, destinations: data.destinations, documents, names, schengen, today: parseDay(today)! }).map((t) => [t.id, t]));
+const withJapanCard = plan(
+  [
+    { id: 'a', destinationId: 'japan', arrival: '2027-03-01', nights: 5 },
+    { id: 'b', destinationId: 'taiwan', arrival: '2027-03-06', nights: 10 },
+  ],
+  [doc('jp', 'residence', '2030-01-01'), doc('us', 'visa', '2027-12-31')],
+);
+check('checklist: Japan as returning resident (no visa task)', withJapanCard.has('a:resident') && !withJapanCard.has('a:apply'));
+check('checklist: Taiwan uses the US visa (the Japan residence card is the wrong type there), with its date', withJapanCard.get('b:carry-document')?.title === 'Carry your US visa (valid until 31 Dec 2027)' && withJapanCard.has('b:apply'), withJapanCard.get('b:carry-document')?.title);
+check('checklist: no "doesn\'t count" warning when another document worked', ![...withJapanCard.keys()].some((k) => k.startsWith('b:doc-problem')));
+const expiring = plan([{ id: 'c', destinationId: 'philippines', arrival: '2027-03-16', nights: 20 }], [doc('us', 'visa', '2027-03-25')]);
+check('checklist: warns when the document expires during the stop', expiring.get('c:doc-expires')?.kind === 'warning', [...expiring.keys()]);
+const lapsed = plan([{ id: 'd', destinationId: 'taiwan', arrival: '2027-03-16', nights: 5 }], [doc('us', 'visa', '2027-03-01')]);
+check('checklist: an expired document is explained and the visa task stays', lapsed.has('d:doc-problem-0') && lapsed.has('d:apply'), [...lapsed.keys()]);
+
+/* ---------- Before / after for an Indian passport ---------- */
+console.log('\nIndian passport: no documents vs. a valid US visa (arriving 1 Mar 2027)');
+console.log('Destination'.padEnd(14) + 'No documents'.padEnd(26) + 'With a US visa');
+for (const dest of dests) {
+  const before = result(dest, 'in', []);
+  const after = result(dest, 'in', [usVisa]);
+  const a = after.finalResult ? resultText(after.finalResult) : 'Returning resident';
+  const changed = after.changedBy ? '  ← changed' : '';
+  console.log(`${dest.name.padEnd(14)}${resultText(before.baseResult).padEnd(26)}${a}${changed}`);
+}
 
 console.log(failed ? `\n${failed} document test(s) failed` : '\nAll document tests passed.');
 process.exit(failed ? 1 : 0);

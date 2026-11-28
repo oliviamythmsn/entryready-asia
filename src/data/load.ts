@@ -200,7 +200,7 @@ function dataError(problems: string[]): Error {
  * - every id/tag in every list exists
  * - no passport is in more than one group (the build fails on duplicates)
  * - group/special ids are unique; needsCheck passports are not also listed
- * - concession documents name a known country, "schengen" or "any"
+ * - concession documents name a known country or "schengen"; concession needsCheck ids exist
  * - dates are not in the future (lastVerified)
  */
 function checkPolicy(
@@ -234,12 +234,15 @@ function checkPolicy(
       }
     }
   }
-  // Concession documents: issuer must be a country id, "schengen" or "any".
+  // Special rules for other visas / residence: issuers are country ids or "schengen"; needsCheck ids exist.
   for (const c of policy.concessions ?? []) {
     for (const doc of c.acceptedDocuments) {
-      if (doc.issuer !== 'schengen' && doc.issuer !== 'any' && !passportIds.has(doc.issuer)) {
-        problems.push(`${where}.concessions.${c.id}: document issuer "${doc.issuer}" is not a country id, "schengen" or "any"`);
+      if (doc.issuer !== 'schengen' && !passportIds.has(doc.issuer)) {
+        problems.push(`${where}.concessions.${c.id}: document issuer "${doc.issuer}" is not a country id or "schengen"`);
       }
+    }
+    for (const pid of c.needsCheck) {
+      if (!passportIds.has(pid)) problems.push(`${where}.concessions.${c.id}.needsCheck: "${pid}" is not a passport id`);
     }
   }
   if (!passportIds.has(dest.countryCode)) {

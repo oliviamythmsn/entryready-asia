@@ -3,16 +3,16 @@
  * - Passport picker: re-resolves every destination for the chosen passport (src/lib/policy.ts)
  *   and refills the tiles and Visa cards; remembered on this device
  * - Tiles: a click selects the country and shows its detail cards (the tile is still a real link)
- * - "Other visas or residence": the traveller's documents (saved in this browser only) can
- *   change a country's result; the Visa card says which document made the difference
+ * - "Other visas and residence" (docs-controller.ts): saved documents (this browser only) can
+ *   change a country's result; tiles show "With your …", Visa cards say why
  * - Trip preview: the saved trip from the planner, or an example trip
  */
 import { buildChecklist, isCompleteStop, type TripStop } from '../lib/checklist.ts';
 import { addDays, toDay, todayDay } from '../lib/dates.ts';
-import { evaluateDocuments } from '../lib/documents.ts';
+import { getResult } from '../lib/documents.ts';
 import type { ClientData } from '../data/planner-data.ts';
 import { clientPairPath, namesFrom, schengenFrom } from '../data/planner-data.ts';
-import { initDocuments } from './documents-ui.ts';
+import { initDocsController } from './docs-controller.ts';
 import { getSavedPassport, savePassport } from './passport-store.ts';
 import { loadTrip } from './trip-store.ts';
 import { renderStopCards } from './trip-render.ts';
@@ -56,14 +56,14 @@ function applyPassport() {
   const documents = docsUI?.documents() ?? [];
   for (const dest of Object.values(data.destinations)) {
     // No arrival date on the home page, so documents are checked against today.
-    const ev = evaluateDocuments({ dest, passport, documents, arrival: null, today, names, schengen });
+    const ev = getResult(passport, dest, documents, null, { today, names, schengen });
     const href = clientPairPath(passport.slug, dest.id);
     document.querySelectorAll<HTMLAnchorElement>(`a[data-tile="${CSS.escape(dest.id)}"]`).forEach((tile) => {
       fillTile(tile, ev);
       tile.href = href;
     });
     const detail = document.querySelector<HTMLElement>(`[data-detail="${CSS.escape(dest.id)}"]`);
-    if (detail) fillDetail(detail, ev, passport, dest.name, href, names);
+    if (detail) fillDetail(detail, ev, passport, dest.name, href, names, { destId: dest.id, hasDocuments: documents.length > 0 });
   }
   renderTrip();
 }
@@ -77,7 +77,7 @@ if (savedPassport && passportsById.has(savedPassport)) {
   if (fromUrl) savePassport(savedPassport);
 }
 
-const docsUI = initDocuments({ data, passport: currentPassport(), onChange: () => applyPassport() });
+const docsUI = initDocsController({ data, passport: currentPassport(), onChange: () => applyPassport() });
 picker.addEventListener('change', () => {
   savePassport(picker.value);
   docsUI?.setPassport(currentPassport());
@@ -172,5 +172,5 @@ function renderTrip() {
 }
 
 applyPassport();
-// "Add it?" on a country page links here with ?documents=open.
-if (params.get('documents') === 'open') docsUI?.open();
+// Old links (?documents=open) open the guided steps.
+if (params.get('documents') === 'open') docsUI.openAdd();
