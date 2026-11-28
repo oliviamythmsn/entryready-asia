@@ -10,7 +10,6 @@ import Card from './Card.astro';
 import Chip from './Chip.astro';
 import VerifiedBadge from './VerifiedBadge.astro';
 import ExternalLink from './ExternalLink.astro';
-import { APPLY_ONLINE } from '../lib/status.ts';
 import type { ResolvedRule } from '../lib/policy.ts';
 import { stayText } from '../lib/status.ts';
 import { formatDay, parseDay } from '../lib/dates.ts';
@@ -53,9 +52,9 @@ const day = (iso: string) => formatDay(parseDay(iso)!);
   </p>
   <p><strong data-f="action">{rule.actionText}</strong></p>
   <p class="muted" data-f="notes" hidden={!rule.notes}>{rule.notes}</p>
-  <!-- eVisa / online permit: straight to the official page the rule comes from -->
-  <p data-f="apply-wrap" hidden={!APPLY_ONLINE.includes(rule.status)}>
-    <ExternalLink class="btn btn--small" href={rule.sourceUrl} text="Apply on {domain}" data-f="apply" />
+  <!-- eVisa / online permit / e-VoA: straight to the official application page (applyUrl), only when we have one -->
+  <p data-f="apply-wrap" hidden={!rule.applyUrl}>
+    <ExternalLink class="btn btn--small" href={rule.applyUrl ?? rule.sourceUrl} text="Apply on {domain}" data-f="apply" />
   </p>
 
   <!-- Returning resident details (filled in the browser) -->

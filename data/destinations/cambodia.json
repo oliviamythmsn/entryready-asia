@@ -123,6 +123,7 @@
         "actionText": "Apply for a Cambodia eVisa at evisa.gov.kh before travel. A visa on arrival is also available at major entry points.",
         "notes": "Beware of look-alike eVisa sites that charge extra fees.",
         "sourceUrl": "https://www.evisa.gov.kh/",
+        "applyUrl": "https://www.evisa.gov.kh/",
         "verified": false,
         "lastVerified": null
       }

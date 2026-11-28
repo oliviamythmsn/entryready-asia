@@ -124,6 +124,7 @@
         "actionText": "Get an e-VoA online at evisa.imigrasi.go.id before travel, or a visa on arrival at major airports. It can usually be extended once for 30 more days.",
         "notes": "There is a fee. Check which entry points accept visa on arrival.",
         "sourceUrl": "https://evisa.imigrasi.go.id/",
+        "applyUrl": "https://evisa.imigrasi.go.id/",
         "verified": false,
         "lastVerified": null
       }

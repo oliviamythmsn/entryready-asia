@@ -135,6 +135,15 @@ const ruleFields = {
   /** The official page this rule comes from. */
   sourceUrl: httpsUrl,
   /**
+   * Optional: the official page where you actually APPLY (eVisa, online permit, e-VoA).
+   * Shown as an "Apply on <domain>" button. Must be a government domain (look-alike
+   * sites charge fees). Leave it out when unsure; check-data lists rules still missing one.
+   */
+  applyUrl: httpsUrl
+    .refine((u) => isOfficialGovUrl(u), { message: 'applyUrl must be an official government site (see OFFICIAL_DOMAIN_SUFFIXES)' })
+    .nullable()
+    .optional(),
+  /**
    * IMPORTANT: true ONLY after a human has checked this rule against the
    * official source. Claude must never set this to true.
    */

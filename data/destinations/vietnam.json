@@ -158,6 +158,7 @@
       "actionText": "Apply for a Vietnam eVisa online at evisa.gov.vn before travel (up to 90 days, single or multiple entry).",
       "notes": "Beware of look-alike eVisa sites that charge extra fees.",
       "sourceUrl": "https://evisa.gov.vn/",
+      "applyUrl": "https://evisa.gov.vn/",
       "verified": false,
       "lastVerified": null
     },

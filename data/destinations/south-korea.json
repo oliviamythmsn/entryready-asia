@@ -144,6 +144,7 @@
         "actionText": "Apply for a K-ETA online at k-eta.go.kr at least 72 hours before departure, unless your nationality is currently exempt.",
         "notes": "K-ETA exemptions change often: Korea has temporarily exempted some nationalities (including the US, UK, Japan, Taiwan, Hong Kong, Singapore and several EU countries). Some nationalities get fewer than 90 days (Canada can get up to 6 months).",
         "sourceUrl": "https://www.k-eta.go.kr/",
+        "applyUrl": "https://www.k-eta.go.kr/",
         "verified": false,
         "lastVerified": null
       }

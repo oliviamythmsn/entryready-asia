@@ -289,6 +289,17 @@
                 "type": "string",
                 "format": "uri"
               },
+              "applyUrl": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
               "verified": {
                 "type": "boolean"
               },
@@ -367,6 +378,17 @@
             "sourceUrl": {
               "type": "string",
               "format": "uri"
+            },
+            "applyUrl": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uri"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "verified": {
               "type": "boolean"
@@ -460,6 +482,17 @@
               "sourceUrl": {
                 "type": "string",
                 "format": "uri"
+              },
+              "applyUrl": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "verified": {
                 "type": "boolean"
@@ -590,6 +623,17 @@
               "sourceUrl": {
                 "type": "string",
                 "format": "uri"
+              },
+              "applyUrl": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               },
               "verified": {
                 "type": "boolean"

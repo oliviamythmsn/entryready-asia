@@ -237,6 +237,7 @@ export function effectiveRule(ev: DocumentEvaluation): ResolvedRule | null {
     actionText: c.actionText,
     notes: c.notes,
     sourceUrl: c.sourceUrl,
+    applyUrl: c.applyUrl ?? null,
     verified: c.verified,
     lastVerified: c.lastVerified,
     expiresOn: c.expiresOn ?? null,

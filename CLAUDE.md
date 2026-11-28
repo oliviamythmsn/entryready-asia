@@ -72,7 +72,10 @@ The owner is a beginner. Explain commands before running them, use plain languag
     + official wording in small text). `check-data` lists every window to confirm.
   - `visaPolicy.special[]`: one-off arrangements (own citizens, HK/Macao/China/Taiwan permits, trial schemes)
   - `visaPolicy.groups[]`: the published lists `{id, label, passports: [ids or tags], status, maxStayDays,
-    actionText, notes, sourceUrl, verified, lastVerified, expiresOn?}`
+    actionText, notes, sourceUrl, applyUrl?, verified, lastVerified, expiresOn?}`
+  - `applyUrl` (any rule, optional): the official page where you APPLY (eVisa, online permit, e-VoA). Must be a
+    government domain (build fails otherwise). Drives the "Apply on <domain>" button and the checklist's apply
+    task; no applyUrl = no button. `check-data` lists eVisa/permit/VoA rules still missing one.
   - `visaPolicy.default`: everyone else
   - `visaPolicy.concessions[]`: `{id, appliesTo: [ids or tags], acceptedDocuments: [{issuer: country id |
     "schengen" | "any", types: [visa | temporary_residence | permanent_residence | apec_card], minValidityDays}],
@@ -120,7 +123,7 @@ The owner is a beginner. Explain commands before running them, use plain languag
     `VerifiedBadge`, `StampLogo`, `ToggleButton` (aria-pressed, saved locally)
   - `DetailCards`: the six-card layout (Visa, Arrival card, Passport validity, Proof, Customs, Transit),
     used on the home page and every country page
-  - `VisaCard` ("Apply on <domain>" button for eVisa/online permit = the rule's sourceUrl, `APPLY_ONLINE` in status.ts;
+  - `VisaCard` ("Apply on <domain>" button, shown only when the rule has an `applyUrl`;
     data-f fields refilled in the browser by `src/scripts/rule-view.ts`; keep in step)
   - `PassportPicker`: ONE alphabetical list of all passports (no "Popular" group). Plain A–Z <select> without
     JavaScript, upgraded by `src/scripts/combobox.ts` to an ARIA combobox (filter by name + aliases, Enter = top

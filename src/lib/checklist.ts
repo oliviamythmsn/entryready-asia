@@ -239,7 +239,7 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
         kind: 'apply',
         title: `Apply for your ${noun} by ${by(due)}`,
         detail: `${rule.actionText} Processing can take longer than expected, so don't leave it late.`,
-        url: rule.sourceUrl,
+        url: rule.applyUrl ?? rule.sourceUrl,
         destinationId: dest.id,
         verified: rule.verified,
       });
@@ -250,7 +250,7 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
         kind: 'apply',
         title: `Buy your e-VoA by ${by(due)}`,
         detail: `${rule.actionText} Buying it online first saves queueing at the airport.`,
-        url: rule.sourceUrl,
+        url: rule.applyUrl ?? rule.sourceUrl,
         destinationId: dest.id,
         verified: rule.verified,
       });
@@ -261,7 +261,7 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
         kind: 'apply',
         title: `Contact the embassy by ${by(due)}`,
         detail: rule.actionText,
-        url: rule.sourceUrl,
+        url: rule.applyUrl ?? rule.sourceUrl,
         destinationId: dest.id,
         verified: false,
       });

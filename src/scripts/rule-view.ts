@@ -9,7 +9,7 @@
 import { linkDomain } from '../lib/links.ts';
 import { warningIconSvg } from '../lib/warning-icon.ts';
 import type { Status } from '../data/schema.ts';
-import { APPLY_ONLINE, STATUS_INFO, stayText } from '../lib/status.ts';
+import { STATUS_INFO, stayText } from '../lib/status.ts';
 import { formatDay, parseDay } from '../lib/dates.ts';
 import { effectiveRule, hintText, type DocumentEvaluation, type Names } from '../lib/documents.ts';
 
@@ -96,12 +96,15 @@ export function fillDetail(
   ended.hidden = Boolean(rr) || shown.ended.length === 0;
   ended.textContent = shown.ended.map((e) => `A temporary rule ("${e.label}") ended on ${day(e.expiresOn)}.`).join(' ');
   set('action', rr ? rr.actionText : shown.actionText);
-  // "Apply on <site>" for eVisas and online permits.
+  // "Apply on <site>": only when the rule has an official application page (applyUrl).
   const applyWrap = field(card, 'apply-wrap')!;
-  applyWrap.hidden = Boolean(rr) || !APPLY_ONLINE.includes(shown.status);
-  const apply = field(card, 'apply') as HTMLAnchorElement;
-  apply.href = shown.sourceUrl;
-  apply.querySelector('[data-link-domain]')!.textContent = linkDomain(shown.sourceUrl);
+  const applyUrl = rr ? null : shown.applyUrl;
+  applyWrap.hidden = !applyUrl;
+  if (applyUrl) {
+    const apply = field(card, 'apply') as HTMLAnchorElement;
+    apply.href = applyUrl;
+    apply.querySelector('[data-link-domain]')!.textContent = linkDomain(applyUrl);
+  }
   const notes = field(card, 'notes')!;
   const notesText = rr ? rr.notes : shown.notes;
   notes.hidden = !notesText;

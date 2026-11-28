@@ -144,6 +144,7 @@
       "actionText": "Apply for a Thai tourist visa online at thaievisa.go.th before travel. Some nationalities can instead get a visa on arrival or are visa-exempt: check the MFA lists.",
       "notes": "Thailand also has a visa-on-arrival list for some nationalities; it is not drafted here yet.",
       "sourceUrl": "https://www.thaievisa.go.th/",
+      "applyUrl": "https://www.thaievisa.go.th/",
       "verified": false,
       "lastVerified": null
     },

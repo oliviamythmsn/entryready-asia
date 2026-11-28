@@ -27,8 +27,9 @@ export const STATUS_INFO: Record<Status, StatusInfo> = {
   citizen: { label: 'Your country', icon: '⌂', tone: 'home', help: 'You have the right to enter.', applyNoun: 'entry' },
 };
 
-/** Statuses applied for online: the visa card shows an "Apply on <site>" button (the rule's sourceUrl). */
-export const APPLY_ONLINE: Status[] = ['evisa', 'online_permit'];
+/** Statuses applied for online: the visa card shows "Apply on <site>" when the rule has an applyUrl,
+ *  and check-data lists these rules when the applyUrl is still missing. */
+export const APPLY_ONLINE: Status[] = ['evisa', 'online_permit', 'visa_on_arrival'];
 
 /** Statuses that need an application BEFORE travel (used by the trip planner). */
 export const NEEDS_APPLICATION: Status[] = ['evisa', 'online_permit', 'visa_required', 'check_with_embassy'];

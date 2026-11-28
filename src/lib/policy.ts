@@ -25,6 +25,7 @@ interface RuleLike {
   actionText: string;
   notes: string;
   sourceUrl: string;
+  applyUrl?: string | null;
   verified: boolean;
   lastVerified: string | null;
   expiresOn?: string | null;
@@ -72,6 +73,8 @@ export interface ResolvedRule {
   actionText: string;
   notes: string;
   sourceUrl: string;
+  /** Official page where you apply (eVisa, online permit, e-VoA), or null when not added yet. */
+  applyUrl: string | null;
   verified: boolean;
   lastVerified: string | null;
   /** Last day a temporary rule applies, or null. */
@@ -113,6 +116,7 @@ export function resolveRule(dest: PolicyDestination, passport: PolicyPassport, t
       ...DOCUMENT_RULE,
       maxStayDays: null,
       sourceUrl: policy.default.sourceUrl,
+      applyUrl: null,
       verified: false,
       lastVerified: null,
       expiresOn: null,
@@ -154,6 +158,7 @@ function toResolved(
     actionText: rule.actionText,
     notes: rule.notes,
     sourceUrl: rule.sourceUrl,
+    applyUrl: rule.applyUrl ?? null,
     verified: rule.verified,
     lastVerified: rule.lastVerified,
     expiresOn: rule.expiresOn ?? null,

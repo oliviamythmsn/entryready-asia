@@ -21,7 +21,7 @@ export interface EditOutcome {
   files: string[];
 }
 
-const RULE_FIELDS = new Set(['status', 'maxStayDays', 'actionText', 'notes', 'expiresOn', 'passports', 'label', 'sourceUrl']);
+const RULE_FIELDS = new Set(['status', 'maxStayDays', 'actionText', 'notes', 'expiresOn', 'passports', 'label', 'sourceUrl', 'applyUrl']);
 const COUNTRY_FIELDS = new Set([
   'arrivalCard.name', 'arrivalCard.officialUrl', 'arrivalCard.required', 'arrivalCard.opensHoursBefore', 'arrivalCard.anchor',
   'arrivalCard.windowType', 'arrivalCard.officialWording', 'arrivalCard.notes',

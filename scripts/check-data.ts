@@ -16,7 +16,7 @@
 import { readFileSync } from 'node:fs';
 import { loadData, todayIso } from '../src/data/load.ts';
 import { isOfficialGovUrl } from '../src/data/schema.ts';
-import { STATUS_INFO } from '../src/lib/status.ts';
+import { APPLY_ONLINE, STATUS_INFO } from '../src/lib/status.ts';
 import { addDays, parseDay, toDay } from '../src/lib/dates.ts';
 import { windowLabel } from '../src/lib/arrival-window.ts';
 import { linkDomain, linkProblems } from '../src/lib/links.ts';
@@ -173,6 +173,25 @@ for (const r of allReports) {
   console.log(`  • ${r.id}  [${flags.join(', ')}]`);
 }
 
+/* ---------- Application pages ("Apply on <site>" buttons) ---------- */
+console.log('');
+console.log(bold('APPLICATION PAGES (eVisa, online permit, e-VoA)'));
+console.log(dim('"applyUrl" = the official page where travellers apply. The button only shows when it is set.'));
+console.log(dim('Confirm each one is the real application page; add the missing ones (government sites only).'));
+let applyMissing = 0;
+for (const dest of destinations) {
+  const pol = dest.visaPolicy;
+  const rules = [...pol.special, ...pol.groups, { id: 'default', label: 'everyone else', ...pol.default }, ...(pol.concessions ?? []).map((c) => ({ label: c.id, ...c }))];
+  for (const r of rules.filter((r) => APPLY_ONLINE.includes(r.status))) {
+    const line = `${dest.name} · ${r.label} (${STATUS_INFO[r.status].label})`;
+    if (r.applyUrl) console.log(`  • ${line}: ${r.applyUrl}` + (r.verified ? '' : yellow('  [not verified]')));
+    else {
+      applyMissing++;
+      console.log(yellow(`  ⚠ ${line}: no applyUrl yet`) + dim(`  [source: ${r.sourceUrl}]`));
+    }
+  }
+}
+
 /* ---------- Every outside link on the site ---------- */
 // Collected from the data the pages are built from. Confirm each goes straight to the right page.
 const outside = new Map<string, string[]>();
@@ -183,9 +202,16 @@ const use = (url: string | null | undefined, where: string) => {
 for (const dest of destinations) {
   const pol = dest.visaPolicy;
   use(dest.arrivalCard.officialUrl, `${dest.name}: arrival card button`);
-  for (const r of [...pol.special, ...pol.groups]) use(r.sourceUrl, `${dest.name}: rule "${r.label}"`);
+  for (const r of [...pol.special, ...pol.groups]) {
+    use(r.sourceUrl, `${dest.name}: rule "${r.label}"`);
+    use(r.applyUrl, `${dest.name}: "Apply on" button, rule "${r.label}"`);
+  }
   use(pol.default.sourceUrl, `${dest.name}: rule "everyone else"`);
-  for (const r of pol.concessions ?? []) use(r.sourceUrl, `${dest.name}: concession ${r.id}`);
+  use(pol.default.applyUrl, `${dest.name}: "Apply on" button, rule "everyone else"`);
+  for (const r of pol.concessions ?? []) {
+    use(r.sourceUrl, `${dest.name}: concession ${r.id}`);
+    use(r.applyUrl, `${dest.name}: "Apply on" button, concession ${r.id}`);
+  }
   use(dest.returningResident.sourceUrl, `${dest.name}: returning residents`);
   for (const src of dest.sources) use(src.url, `${dest.name}: source "${src.title}"`);
 }
@@ -220,6 +246,7 @@ console.log(`  Countries verified:         ${destinations.length - unverifiedCou
 console.log(`  needsCheck entries:         ${totalNeedsCheck} (passport × destination pairs not yet placed)`);
 console.log(`  Source links to confirm:    ${toConfirm.length}`);
 console.log(`  Arrival-card windows to confirm: ${windowsToConfirm}`);
+console.log(`  Rules missing an applyUrl:  ${applyMissing}`);
 console.log(`  Outside links:              ${outside.size} (${linkIssues} with something to check)`);
 if (ping) console.log(`  Links loading OK:           ${results.filter((r) => r.ok).length} / ${results.length}`);
 console.log(`  Temporary rules ending ≤60 days: ${endingSoon.length ? '' : 'none'}`);
