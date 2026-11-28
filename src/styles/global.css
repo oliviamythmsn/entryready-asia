@@ -12,8 +12,8 @@
   --line: #e4e2de; /* thin borders */
   --band: #f4f2ee; /* light warm grey bands */
   --dark: #15171c; /* dark bands */
-  --accent: #c8341f; /* vermilion: the one strong colour (white text on it = 5:1) */
-  --accent-dark: #a32a18;
+  --accent: #2d6a4f; /* forest green: the one strong colour (white text on it = 6.4:1) */
+  --accent-dark: #1b4332; /* hover / pressed */
 
   /* Status chips: always paired with a text label, never colour alone */
   --go-bg: #e3f1e6;

@@ -33,7 +33,7 @@ The owner is a beginner. Explain commands before running them, use plain languag
   No server, no paid database.
 - Mobile first. Accessible: real buttons/links/labels, visible focus, 44px tap targets, status chips
   always show text (never colour alone), good contrast.
-- Design: white background, near-black text `#15171c`, one accent vermilion `#c8341f`, light warm grey
+- Design: white background, near-black text `#15171c`, one accent forest green `#2d6a4f` (hover `#1b4332`), light warm grey
   bands `#f4f2ee`, dark bands `#15171c`, thin borders `#e4e2de`. Headings Archivo 800 (line-height 1.05,
   slight negative letter-spacing); body Inter 16–17px. Radius 12px cards, 8px buttons/inputs. No
   gradients, no emoji, no heavy shadows. Tokens at the top of `src/styles/global.css`.
