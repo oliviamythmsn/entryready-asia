@@ -44,7 +44,7 @@ Every day GitHub runs `.github/workflows/monitor.yml`, which checks every offici
 
 Run it now: GitHub → **Actions** → **Monitor official sources** → **Run workflow**.
 On your computer (report only, needs internet): `npm run monitor` or `npm run monitor -- --only mofa.go.jp --no-ai`.
-Offline tests: `npm run test:monitor`. Claude costs: only changed pages are sent, a few US cents each.
+Offline tests: `npm run test:monitor`. Claude costs: only pages whose rule text changed are sent, roughly 5–10 US cents each (most days: none).
 
 ## Change settings
 `src/config.ts`: site name, public address, "report a wrong rule" email.
