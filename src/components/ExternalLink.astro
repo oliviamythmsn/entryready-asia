@@ -1,0 +1,26 @@
+---
+/**
+ * A link to an outside site. ALWAYS use this for links that leave EntryReady Asia:
+ * it opens in a new tab with rel="noopener noreferrer", says so to screen readers,
+ * and shows the destination domain in the text.
+ *   text: wording around the domain; "{domain}" is replaced, e.g. "Open {domain} (free)".
+ *         Default: just the domain.
+ * Rules for the URL itself (full https, no redirects/tracking): src/lib/links.ts,
+ * checked by `npm run check-data`.
+ */
+import { EXTERNAL_REL, linkDomain } from '../lib/links.ts';
+
+interface Props {
+  href: string;
+  text?: string;
+  class?: string;
+  [key: `data-${string}`]: string | undefined;
+}
+const { href, text = '{domain}', class: className, ...rest } = Astro.props;
+const domain = linkDomain(href);
+const [before, after] = text.includes('{domain}') ? text.split('{domain}') : [`${text} `, ''];
+---
+
+<a href={href} target="_blank" rel={EXTERNAL_REL} class={className} {...rest}
+  ><span>{before}<span data-link-domain>{domain}</span>{after}</span><span class="sr-only"> (opens in a new tab)</span></a
+>

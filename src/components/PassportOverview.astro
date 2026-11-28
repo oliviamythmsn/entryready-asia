@@ -1,5 +1,6 @@
 ---
 /** Passport overview: the destination grid for one passport, linking to each detail page. */
+import WarningIcon from './WarningIcon.astro';
 import Tile from './Tile.astro';
 import type { Destination, Passport } from '../data/schema.ts';
 import { getRule, holderLabel, pairPath } from '../data/load.ts';
@@ -20,7 +21,7 @@ const { passport, destinations } = Astro.props;
   </nav>
   <h1>Entry requirements for {holderLabel(passport)} in Asia</h1>
   <div class="notice notice--warn notice-block" role="note">
-    <span class="notice-icon" aria-hidden="true">⚠</span>
+    <WarningIcon class="notice-icon" />
     <p>
       <strong>Not yet verified.</strong> These rules are a first draft and have not been checked against the
       official sources yet. Open a country to see the official links.

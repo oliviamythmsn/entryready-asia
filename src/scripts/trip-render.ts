@@ -4,8 +4,10 @@
  * page preview so both look the same. All text is set with textContent
  * (never innerHTML), so nothing typed or stored can inject HTML.
  */
+import { externalLinkNode, linkDomain } from '../lib/links.ts';
 import type { ChecklistTask, PlannerDestination, TripStop } from '../lib/checklist.ts';
 import { addDays, formatDay, formatShort, parseDay } from '../lib/dates.ts';
+import { warningIconNode } from '../lib/warning-icon.ts';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) {
   const node = document.createElement(tag);
@@ -22,20 +24,23 @@ function taskItem(t: ChecklistTask, place?: string, onDone?: OnDone, idPrefix = 
   const date = el('span', 'check-date', formatShort(parseDay(t.date)!));
   const body = el('div');
   if (place) body.append(el('p', 'check-place', place));
-  body.append(el('p', 'check-title', (t.kind === 'warning' ? '⚠ ' : '') + t.title));
+  const title = el('p', 'check-title', t.title);
+  if (t.kind === 'warning') title.prepend(warningIconNode());
+  body.append(title);
   body.append(el('p', 'check-detail', t.detail));
   const flags = el('p', 'check-flags');
   if (t.done) flags.append(el('span', 'tag tag--done', '✓ Done'));
   if (t.overdue) flags.append(el('span', 'tag tag--overdue', 'Overdue'));
   if (t.kind === 'warning') flags.append(el('span', 'tag tag--warning', 'Warning'));
-  if (!t.verified) flags.append(el('span', 'badge badge--unverified', '⚠ Not yet verified'));
+  if (!t.verified) {
+    const badge = el('span', 'badge badge--unverified', ' Not yet verified');
+    badge.prepend(warningIconNode());
+    flags.append(badge);
+  }
   if (t.url) {
-    const a = el('a', 'official-link', 'Official link');
-    a.href = t.url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    a.append(el('span', 'sr-only', ' (opens in a new tab)'));
-    flags.append(a);
+    // Arrival cards are free on the official site; say so, since look-alike sites charge.
+    const text = `Open ${linkDomain(t.url)}${t.kind === 'arrival_card' ? ' (free)' : ''}`;
+    flags.append(externalLinkNode(t.url, text, 'official-link'));
   }
   if (flags.childElementCount) body.append(flags);
   // "Done" checkbox (arrival cards, planner only). The label is the tap target (44px).

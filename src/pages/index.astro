@@ -10,6 +10,7 @@
  * Interactivity lives in src/scripts/home.ts. Without JavaScript, the first
  * passport and first country are shown, and every tile links to its full page.
  */
+import ExternalLink from '../components/ExternalLink.astro';
 import Base from '../layouts/Base.astro';
 import Tile from '../components/Tile.astro';
 import PassportPicker from '../components/PassportPicker.astro';
@@ -145,14 +146,21 @@ const heading = HERO_HEADING.replace('{count}', String(destinations.length));
         </p>
       </div>
       <div class="store-buttons">
-        <a class="store-btn" href={APP_STORE_URL ?? '#app'} aria-disabled={APP_STORE_URL ? undefined : 'true'}>
-          <small>{APP_STORE_URL ? 'Download on the' : 'Coming soon to the'}</small>
-          <strong>App Store</strong>
-        </a>
-        <a class="store-btn" href={GOOGLE_PLAY_URL ?? '#app'} aria-disabled={GOOGLE_PLAY_URL ? undefined : 'true'}>
-          <small>{GOOGLE_PLAY_URL ? 'Get it on' : 'Coming soon to'}</small>
-          <strong>Google Play</strong>
-        </a>
+        {/* Store links only once the app exists (src/config.ts); until then plain "coming soon" text. */}
+        {
+          APP_STORE_URL ? (
+            <ExternalLink class="store-btn" href={APP_STORE_URL} text="Download on {domain}" />
+          ) : (
+            <p class="store-btn store-btn--soon"><small>Coming soon to the</small><strong>App Store</strong></p>
+          )
+        }
+        {
+          GOOGLE_PLAY_URL ? (
+            <ExternalLink class="store-btn" href={GOOGLE_PLAY_URL} text="Get it on {domain}" />
+          ) : (
+            <p class="store-btn store-btn--soon"><small>Coming soon to</small><strong>Google Play</strong></p>
+          )
+        }
       </div>
     </div>
   </section>

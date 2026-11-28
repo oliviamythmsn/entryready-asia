@@ -36,5 +36,3 @@ export const HERO_SUBHEADING =
 export const APP_STORE_URL: string | null = null;
 export const GOOGLE_PLAY_URL: string | null = null;
 
-/** Passports shown first in the passport picker ("Popular"), in this order. */
-export const POPULAR_PASSPORTS = ['hk', 'cn', 'in', 'ph', 'id', 'my', 'sg', 'jp', 'kr', 'tw', 'th', 'vn', 'gb', 'us', 'au', 'ca', 'de', 'fr'];

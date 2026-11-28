@@ -22,10 +22,13 @@ export const STATUS_INFO: Record<Status, StatusInfo> = {
   visa_on_arrival: { label: 'Visa on arrival', icon: '✓', tone: 'prep', help: 'Get the visa at the border; check fees and documents.', applyNoun: 'visa on arrival' },
   online_permit: { label: 'Online permit', icon: '◷', tone: 'prep', help: 'Apply for an online travel permit before you fly.', applyNoun: 'online travel permit' },
   evisa: { label: 'eVisa', icon: '◷', tone: 'prep', help: 'Apply online for an electronic visa before you fly.', applyNoun: 'eVisa' },
-  visa_required: { label: 'Visa required', icon: '!', tone: 'stop', help: 'Apply for a visa before you travel.', applyNoun: 'visa' },
+  visa_required: { label: 'Visa required', icon: '✕', tone: 'stop', help: 'Apply for a visa before you travel.', applyNoun: 'visa' },
   check_with_embassy: { label: 'Check with embassy', icon: '?', tone: 'prep', help: 'Rules for this document are decided case by case.', applyNoun: 'entry permission' },
   citizen: { label: 'Your country', icon: '⌂', tone: 'home', help: 'You have the right to enter.', applyNoun: 'entry' },
 };
+
+/** Statuses applied for online: the visa card shows an "Apply on <site>" button (the rule's sourceUrl). */
+export const APPLY_ONLINE: Status[] = ['evisa', 'online_permit'];
 
 /** Statuses that need an application BEFORE travel (used by the trip planner). */
 export const NEEDS_APPLICATION: Status[] = ['evisa', 'online_permit', 'visa_required', 'check_with_embassy'];

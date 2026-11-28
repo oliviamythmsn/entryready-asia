@@ -1209,8 +1209,11 @@ ul.clean li + li {
   position: absolute;
   top: 0;
   right: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
   width: var(--tap);
-  height: var(--tap);
+  min-height: var(--tap);
   border: 0;
   background: transparent;
   color: var(--ink);
@@ -1233,19 +1236,6 @@ ul.clean li + li {
   border: 1px solid #b9b6b0;
   border-radius: var(--radius-ctl);
   box-shadow: 0 6px 16px rgba(21, 23, 28, 0.12);
-}
-.combo-list [role="group"] {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.combo-group {
-  padding: 10px 14px 4px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
 }
 .combo-option {
   display: flex;
@@ -1742,4 +1732,27 @@ textarea:focus-visible {
 .check-item.is-done .check-title {
   text-decoration: line-through;
   text-decoration-thickness: 1px;
+}
+
+/* ---------- Warning icon (src/components/WarningIcon.astro) ---------- */
+.warning-icon {
+  display: inline-block;
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.22em;
+}
+.notice .warning-icon.notice-icon {
+  width: 1.5em;
+  height: 1.5em;
+  margin-top: 0.05em;
+}
+.badge .warning-icon,
+.check-title .warning-icon {
+  margin-right: 0.3em;
+}
+.store-btn--soon {
+  margin: 0;
+  opacity: 0.85;
+  border-style: dashed;
 }

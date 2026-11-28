@@ -4,6 +4,8 @@
  * Used on the home page (one per country; the browser refills the passport-specific
  * parts) and on every /<passport>-passport/<country>/ page.
  */
+import ExternalLink from './ExternalLink.astro';
+import WarningIcon from './WarningIcon.astro';
 import Card from './Card.astro';
 import VisaCard from './VisaCard.astro';
 import VerifiedBadge from './VerifiedBadge.astro';
@@ -58,10 +60,7 @@ const onwardLabel = {
     <span aria-hidden="true">·</span>
     <span>
       Source:{' '}
-      <a href={rule.sourceUrl} rel="noopener" target="_blank" data-f="source">
-        <span data-f="source-host">{new URL(rule.sourceUrl).hostname}</span>
-        <span class="sr-only"> (opens in a new tab)</span>
-      </a>
+      <ExternalLink href={rule.sourceUrl} data-f="source" />
     </span>
   </p>
 </div>
@@ -77,12 +76,9 @@ const onwardLabel = {
     {
       card.officialUrl && (
         <>
-          <a class="btn" href={card.officialUrl} rel="noopener" target="_blank">
-            Open the official site (free)
-            <span class="sr-only"> (opens in a new tab)</span>
-          </a>
+          <ExternalLink class="btn" href={card.officialUrl} text="Open {domain} (free)" />
           <div class="notice notice--scam" role="note">
-            <span class="notice-icon" aria-hidden="true">!</span>
+            <WarningIcon class="notice-icon" />
             <p>
               <strong>Look-alike sites charge fees.</strong> The official address is <strong>{domain}</strong>.
               Check the address bar before entering passport details.

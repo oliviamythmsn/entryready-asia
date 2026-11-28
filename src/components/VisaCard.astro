@@ -5,9 +5,12 @@
  * (src/scripts/rule-view.ts) when the visitor picks another passport or adds
  * "Other visas or residence" documents. Keep the two in step.
  */
+import WarningIcon from './WarningIcon.astro';
 import Card from './Card.astro';
 import Chip from './Chip.astro';
 import VerifiedBadge from './VerifiedBadge.astro';
+import ExternalLink from './ExternalLink.astro';
+import { APPLY_ONLINE } from '../lib/status.ts';
 import type { ResolvedRule } from '../lib/policy.ts';
 import { stayText } from '../lib/status.ts';
 import { formatDay, parseDay } from '../lib/dates.ts';
@@ -35,14 +38,14 @@ const day = (iso: string) => formatDay(parseDay(iso)!);
   <div class="notice notice--ok doc-result" data-f="doc-result" hidden></div>
 
   <div class="notice notice--warn" role="note" data-f="needs-check" hidden={!rule.needsCheck}>
-    <span class="notice-icon" aria-hidden="true">⚠</span>
+    <WarningIcon class="notice-icon" />
     <p>
       <strong>Not yet confirmed for your passport.</strong> We haven't checked which list your passport is on
       for this country, so this shows the general rule. Check the official source before you book.
     </p>
   </div>
   <p data-f="expires" hidden={!rule.expiresOn}>
-    <strong>This rule ends on <span data-f="expires-date">{rule.expiresOn ? day(rule.expiresOn) : ''}</span>.</strong>
+    <WarningIcon /> <strong>This rule ends on <span data-f="expires-date">{rule.expiresOn ? day(rule.expiresOn) : ''}</span>.</strong>
     Check whether it has been extended.
   </p>
   <p data-f="ended" hidden={rule.ended.length === 0}>
@@ -50,6 +53,10 @@ const day = (iso: string) => formatDay(parseDay(iso)!);
   </p>
   <p><strong data-f="action">{rule.actionText}</strong></p>
   <p class="muted" data-f="notes" hidden={!rule.notes}>{rule.notes}</p>
+  <!-- eVisa / online permit: straight to the official page the rule comes from -->
+  <p data-f="apply-wrap" hidden={!APPLY_ONLINE.includes(rule.status)}>
+    <ExternalLink class="btn btn--small" href={rule.sourceUrl} text="Apply on {domain}" data-f="apply" />
+  </p>
 
   <!-- Returning resident details (filled in the browser) -->
   <dl class="resident-facts" data-f="resident" hidden></dl>

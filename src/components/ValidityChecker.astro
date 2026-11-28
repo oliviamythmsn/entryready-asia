@@ -46,6 +46,7 @@ const ruleText =
   // Runs in the browser. Astro bundles this into one small JS file, once per page.
   import { checkValidity } from '../lib/validity.ts';
   import { parseDay } from '../lib/dates.ts';
+  import { warningIconNode } from '../lib/warning-icon.ts';
 
   document.querySelectorAll<HTMLFormElement>('form.validity-checker').forEach((form) => {
     const out = form.querySelector<HTMLElement>('.result')!;
@@ -72,15 +73,19 @@ const ruleText =
 
     /** Shows the result box. textContent is used so nothing typed can inject HTML. */
     function show(tone: 'ok' | 'warn' | 'fail', title: string, detail: string) {
-      const icon = { ok: '✓', warn: '⚠', fail: '✕' }[tone];
+      const icon = { ok: '✓', warn: '', fail: '' }[tone];
       const label = { ok: 'Pass', warn: 'Warning', fail: 'Problem' }[tone];
       out.innerHTML = '';
       const box = document.createElement('div');
       box.className = `notice notice--${tone}`;
-      const i = document.createElement('span');
-      i.className = 'notice-icon';
-      i.setAttribute('aria-hidden', 'true');
-      i.textContent = icon;
+      // Warnings and failures both get the warning triangle; a pass gets a tick.
+      let i: Element;
+      if (tone === 'ok') {
+        i = document.createElement('span');
+        i.className = 'notice-icon';
+        i.setAttribute('aria-hidden', 'true');
+        i.textContent = icon;
+      } else i = warningIconNode('notice-icon');
       const body = document.createElement('div');
       const h = document.createElement('h3');
       h.textContent = `${label}: ${title}`;

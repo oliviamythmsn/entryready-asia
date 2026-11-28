@@ -110,12 +110,21 @@ The owner is a beginner. Explain commands before running them, use plain languag
   - `ics.ts` (calendar file; arrival cards = timed UTC events at the opening + "last chance", left out once "Done"),
     `reminders.ts` (data structure for future email reminders, `sendAt` for timed ones; nothing is sent)
 - `src/components/` (reuse these; don't copy markup):
+  - `WarningIcon` (THE warning icon: inline SVG yellow triangle, aria-label="Warning"; markup in
+    `src/lib/warning-icon.ts`, also used by browser scripts). Never use a plain "!" or "⚠" for a warning.
+  - `ExternalLink` (EVERY link leaving the site: new tab, rel="noopener noreferrer", domain in the text,
+    e.g. text="Open {domain} (free)"; browser version `externalLinkNode()` in `src/lib/links.ts`). Links must be
+    full https URLs straight to the page (no redirects/shorteners/tracking); `check-data` lists every one and
+    `-- --ping` reports redirects. Don't link to things that don't exist yet (app stores): plain "coming soon" text.
   - `Chip` (status chip), `Tile` (hero destination tile, a real link), `Card`, `SectionHeading`,
     `VerifiedBadge`, `StampLogo`, `ToggleButton` (aria-pressed, saved locally)
   - `DetailCards`: the six-card layout (Visa, Arrival card, Passport validity, Proof, Customs, Transit),
     used on the home page and every country page
-  - `VisaCard` (data-f fields refilled in the browser by `src/scripts/rule-view.ts`; keep in step)
-  - `PassportPicker` (native select, upgraded by `src/scripts/combobox.ts` to an ARIA combobox)
+  - `VisaCard` ("Apply on <domain>" button for eVisa/online permit = the rule's sourceUrl, `APPLY_ONLINE` in status.ts;
+    data-f fields refilled in the browser by `src/scripts/rule-view.ts`; keep in step)
+  - `PassportPicker`: ONE alphabetical list of all passports (no "Popular" group). Plain A–Z <select> without
+    JavaScript, upgraded by `src/scripts/combobox.ts` to an ARIA combobox (filter by name + aliases, Enter = top
+    match, arrows, Escape, chevron opens the full list, 44px rows)
   - `OtherDocuments` (up to 3 documents; run by `src/scripts/documents-ui.ts`; open with `[data-open-docs]`)
   - `DestinationOverview`, `PassportOverview`, `ListSearch`, `ValidityChecker`, `ArrivalCardsTable`
   - `ChangeList`, `ReportList`, `CountryUpdates` (latest change + reports on country pages)

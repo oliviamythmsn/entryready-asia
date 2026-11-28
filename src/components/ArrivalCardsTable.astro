@@ -1,5 +1,6 @@
 ---
 /** Directory of arrival cards. Scrolls sideways on phones. */
+import ExternalLink from './ExternalLink.astro';
 import type { Destination } from '../data/schema.ts';
 import ArrivalWindow from './ArrivalWindow.astro';
 
@@ -32,10 +33,7 @@ const { destinations } = Astro.props;
               </td>
               <td>
                 {c.officialUrl ? (
-                  <a class="official-link" href={c.officialUrl} rel="noopener" target="_blank">
-                    {new URL(c.officialUrl).hostname}
-                    <span class="sr-only"> (official site, opens in a new tab)</span>
-                  </a>
+                  <ExternalLink class="official-link" href={c.officialUrl} text="Open {domain} (free)" />
                 ) : (
                   'Not needed'
                 )}

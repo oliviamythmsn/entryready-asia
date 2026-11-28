@@ -1,5 +1,6 @@
 ---
 /** ABOUT: what the site is, how rules are verified, and the disclaimer. */
+import WarningIcon from '../components/WarningIcon.astro';
 import Base from '../layouts/Base.astro';
 import { REPORT_EMAIL, SITE_NAME } from '../config.ts';
 ---
@@ -24,7 +25,7 @@ import { REPORT_EMAIL, SITE_NAME } from '../config.ts';
         with a date only after a person has checked it against that source on that date.
       </li>
       <li>
-        Anything not checked yet shows <span class="badge badge--unverified"><span aria-hidden="true">⚠</span> Not yet verified</span>.
+        Anything not checked yet shows <span class="badge badge--unverified"><WarningIcon /> Not yet verified</span>.
         Treat it as a starting point, and confirm with the official link.
       </li>
       <li>Arrival-card links go only to official government websites, never to paid services.</li>

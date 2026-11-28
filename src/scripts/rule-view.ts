@@ -6,8 +6,10 @@
  * Everything is driven by a DocumentEvaluation (src/lib/documents.ts):
  * the passport rule, plus what the traveller's other visas or residence change.
  */
+import { linkDomain } from '../lib/links.ts';
+import { warningIconSvg } from '../lib/warning-icon.ts';
 import type { Status } from '../data/schema.ts';
-import { STATUS_INFO, stayText } from '../lib/status.ts';
+import { APPLY_ONLINE, STATUS_INFO, stayText } from '../lib/status.ts';
 import { formatDay, parseDay } from '../lib/dates.ts';
 import { effectiveRule, hintText, type DocumentEvaluation, type Names } from '../lib/documents.ts';
 
@@ -26,7 +28,7 @@ export function badgeHtml(verified: boolean, lastVerified: string | null, compac
   if (verified && lastVerified) {
     return `<span class="badge badge--verified"><span aria-hidden="true">✓</span> Verified <time datetime="${esc(lastVerified)}">${esc(lastVerified)}</time></span>`;
   }
-  return `<span class="badge badge--unverified"><span aria-hidden="true">⚠</span>${compact ? 'Not yet verified' : 'Not yet verified, check the official source'}</span>`;
+  return `<span class="badge badge--unverified">${warningIconSvg()} ${compact ? 'Not yet verified' : 'Not yet verified, check the official source'}</span>`;
 }
 
 const field = (root: ParentNode, name: string) => root.querySelector<HTMLElement>(`[data-f="${name}"]`);
@@ -76,7 +78,7 @@ export function fillDetail(
   field(root, 'meta-verified')!.innerHTML =
     verified && lastVerified ? `<time datetime="${esc(lastVerified)}">${esc(lastVerified)}</time>` : badgeHtml(false, null, true);
   (field(root, 'source') as HTMLAnchorElement).href = source;
-  set('source-host', new URL(source).hostname);
+  field(root, 'source')!.querySelector('[data-link-domain]')!.textContent = linkDomain(source);
   const full = field(root, 'full-link') as HTMLAnchorElement | null;
   if (full) full.href = fullHref;
   set('full-link-text', `${destName} for ${holders}`);
@@ -94,6 +96,12 @@ export function fillDetail(
   ended.hidden = Boolean(rr) || shown.ended.length === 0;
   ended.textContent = shown.ended.map((e) => `A temporary rule ("${e.label}") ended on ${day(e.expiresOn)}.`).join(' ');
   set('action', rr ? rr.actionText : shown.actionText);
+  // "Apply on <site>" for eVisas and online permits.
+  const applyWrap = field(card, 'apply-wrap')!;
+  applyWrap.hidden = Boolean(rr) || !APPLY_ONLINE.includes(shown.status);
+  const apply = field(card, 'apply') as HTMLAnchorElement;
+  apply.href = shown.sourceUrl;
+  apply.querySelector('[data-link-domain]')!.textContent = linkDomain(shown.sourceUrl);
   const notes = field(card, 'notes')!;
   const notesText = rr ? rr.notes : shown.notes;
   notes.hidden = !notesText;
@@ -126,7 +134,7 @@ export function fillDetail(
   const problems = field(card, 'doc-problems')!;
   problems.hidden = ev.problems.length === 0;
   problems.innerHTML = ev.problems.length
-    ? `<span class="notice-icon" aria-hidden="true">!</span><div>${ev.problems
+    ? `${warningIconSvg('notice-icon')}<div>${ev.problems
         .map((p) => `<p><strong>Your ${esc(p.document)} doesn't apply here.</strong> ${esc(p.reason)}</p>`)
         .join('')}</div>`
     : '';

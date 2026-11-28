@@ -1,5 +1,6 @@
 ---
 /** ARRIVAL CARDS DIRECTORY: every country's card, when to file it and the official link. */
+import WarningIcon from '../components/WarningIcon.astro';
 import Base from '../layouts/Base.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ArrivalCardsTable from '../components/ArrivalCardsTable.astro';
@@ -20,7 +21,7 @@ const { destinations } = loadData();
         intro="Digital arrival cards are free on official government websites. Every link below goes only to an official government address."
       />
       <div class="notice notice--scam notice-block" role="note">
-        <span class="notice-icon" aria-hidden="true">!</span>
+        <WarningIcon class="notice-icon" />
         <p>
           <strong>Beware of look-alike sites.</strong> Search results and ads often lead to unofficial
           sites that copy the form and charge a "service fee". Check the website address before you

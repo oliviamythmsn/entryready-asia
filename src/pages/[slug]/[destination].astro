@@ -6,6 +6,7 @@
  * worked out by the lookup (src/lib/policy.ts) from the destination's policy lists,
  * so no rule is stored twice. The content is the shared six-card layout.
  */
+import WarningIcon from '../../components/WarningIcon.astro';
 import Base from '../../layouts/Base.astro';
 import DetailCards from '../../components/DetailCards.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
@@ -80,7 +81,7 @@ const description =
     {
       anythingUnverified && (
         <div class="notice notice--warn notice-block" role="note">
-          <span class="notice-icon" aria-hidden="true">⚠</span>
+          <WarningIcon class="notice-icon" />
           <p>
             <strong>Not yet verified.</strong> Some information on this page has not been checked
             against the official sources yet. Use the official links to confirm before you travel.

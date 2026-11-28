@@ -19,6 +19,8 @@ import { isOfficialGovUrl } from '../src/data/schema.ts';
 import { STATUS_INFO } from '../src/lib/status.ts';
 import { addDays, parseDay, toDay } from '../src/lib/dates.ts';
 import { windowLabel } from '../src/lib/arrival-window.ts';
+import { linkDomain, linkProblems } from '../src/lib/links.ts';
+import { APP_STORE_URL, GOOGLE_PLAY_URL } from '../src/config.ts';
 
 const ping = process.argv.includes('--ping');
 const short = process.argv.includes('--short');
@@ -171,6 +173,45 @@ for (const r of allReports) {
   console.log(`  • ${r.id}  [${flags.join(', ')}]`);
 }
 
+/* ---------- Every outside link on the site ---------- */
+// Collected from the data the pages are built from. Confirm each goes straight to the right page.
+const outside = new Map<string, string[]>();
+const use = (url: string | null | undefined, where: string) => {
+  if (!url) return;
+  outside.set(url, [...(outside.get(url) ?? []), where]);
+};
+for (const dest of destinations) {
+  const pol = dest.visaPolicy;
+  use(dest.arrivalCard.officialUrl, `${dest.name}: arrival card button`);
+  for (const r of [...pol.special, ...pol.groups]) use(r.sourceUrl, `${dest.name}: rule "${r.label}"`);
+  use(pol.default.sourceUrl, `${dest.name}: rule "everyone else"`);
+  for (const r of pol.concessions ?? []) use(r.sourceUrl, `${dest.name}: concession ${r.id}`);
+  use(dest.returningResident.sourceUrl, `${dest.name}: returning residents`);
+  for (const src of dest.sources) use(src.url, `${dest.name}: source "${src.title}"`);
+}
+for (const c of data.ruleChanges) use(c.sourceUrl, `rule change ${c.id}`);
+use(APP_STORE_URL, 'App Store button');
+use(GOOGLE_PLAY_URL, 'Google Play button');
+
+console.log('');
+console.log(bold(`OUTSIDE LINKS (${outside.size} different URLs)`));
+console.log(dim('Each must be a full https URL straight to the page: no redirects, shorteners or tracking.'));
+console.log(dim('The site shows the domain in the link text and opens it in a new tab.'));
+let linkIssues = 0;
+const sortedLinks = [...outside.entries()].sort((a, b) => linkDomain(a[0]).localeCompare(linkDomain(b[0])) || a[0].localeCompare(b[0]));
+for (const [url, wheres] of sortedLinks) {
+  const problems = linkProblems(url);
+  if (!isOfficialGovUrl(url)) problems.push('not a recognised government domain');
+  if (ping) {
+    const r = await checkDirect(url);
+    if (!r.ok) problems.push(r.note);
+  }
+  if (problems.length) linkIssues++;
+  console.log(problems.length ? yellow(`  ⚠ ${url}`) + red(`  [${problems.join('; ')}]`) : `  • ${url}`);
+  const uniq = [...new Set(wheres)];
+  console.log(dim(`      used by: ${uniq.slice(0, 4).join(' · ')}${uniq.length > 4 ? ` · +${uniq.length - 4} more` : ''}`));
+}
+
 /* ---------- Summary ---------- */
 console.log('');
 console.log(bold('SUMMARY'));
@@ -179,10 +220,26 @@ console.log(`  Countries verified:         ${destinations.length - unverifiedCou
 console.log(`  needsCheck entries:         ${totalNeedsCheck} (passport × destination pairs not yet placed)`);
 console.log(`  Source links to confirm:    ${toConfirm.length}`);
 console.log(`  Arrival-card windows to confirm: ${windowsToConfirm}`);
+console.log(`  Outside links:              ${outside.size} (${linkIssues} with something to check)`);
 if (ping) console.log(`  Links loading OK:           ${results.filter((r) => r.ok).length} / ${results.length}`);
 console.log(`  Temporary rules ending ≤60 days: ${endingSoon.length ? '' : 'none'}`);
 for (const e of endingSoon) console.log(`    ⏰ ${e}`);
 if (!ping) console.log(dim('\n  Tip: "npm run check-data -- --ping" tests every link; "-- --short" hides needsCheck lists.'));
+
+/** Like checkLink, but reports a redirect instead of following it (links should go straight to the page). */
+async function checkDirect(url: string): Promise<{ ok: boolean; note: string }> {
+  try {
+    const res = await fetch(url, {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(15_000),
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; EntryReadyLinkCheck/1.0)' },
+    });
+    if (res.status >= 300 && res.status < 400) return { ok: false, note: `redirects to ${res.headers.get('location') ?? '?'}: use the final address` };
+    return { ok: res.ok, note: res.ok ? `${res.status} OK` : `HTTP ${res.status}, check in your browser` };
+  } catch (err) {
+    return { ok: false, note: `could not load (${(err as Error).name}), check in your browser` };
+  }
+}
 
 /** Visits a link and reports whether it loads. Some government sites block automated
  *  visits, so a failure here means "open it in your browser to check", not "definitely broken". */

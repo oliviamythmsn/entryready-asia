@@ -1,4 +1,5 @@
 ---
+import WarningIcon from './WarningIcon.astro';
 /**
  * Shows whether a human has checked this information against the official source.
  * RULE: anything not explicitly verified shows the "Not yet verified" badge.
@@ -20,7 +21,7 @@ const isVerified = verified && Boolean(lastVerified);
     </span>
   ) : (
     <span class="badge badge--unverified">
-      <span aria-hidden="true">⚠</span>
+      <WarningIcon />
       {compact ? 'Not yet verified' : 'Not yet verified, check the official source'}
     </span>
   )

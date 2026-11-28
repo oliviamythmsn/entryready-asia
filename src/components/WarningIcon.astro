@@ -1,0 +1,17 @@
+---
+/**
+ * Warning icon: yellow triangle, dark exclamation mark, aria-label="Warning".
+ * Use this for EVERY warning (scams, passport validity problems, overstays, rules ending,
+ * "Not yet verified"). The markup lives in src/lib/warning-icon.ts so browser scripts
+ * draw exactly the same icon.
+ */
+import { warningIconSvg } from '../lib/warning-icon.ts';
+
+interface Props {
+  /** Extra class, e.g. "notice-icon" when it sits at the start of a notice box. */
+  class?: string;
+}
+const { class: extra = '' } = Astro.props;
+---
+
+<Fragment set:html={warningIconSvg(extra)} />

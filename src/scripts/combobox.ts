@@ -2,8 +2,10 @@
  * ACCESSIBLE SEARCHABLE COMBOBOX (WAI-ARIA 1.2 "combobox with listbox popup").
  *
  * Upgrades every [data-picker] <select>:
- * - type to filter by name or alias ("uk", "korea", "hong kong")
- * - ↓/↑ move through options, Enter chooses, Escape closes (or clears the search)
+ * - one list of every option, A to Z (no groups)
+ * - type to filter by name or alias ("uk", "korea", "hong kong"); best match first
+ * - ↓/↑ move through options, Enter picks the highlighted option (the top match while
+ *   typing), Escape closes the list, the chevron button opens the full list
  * - the chosen value is written back to the hidden <select> and a "change" event is
  *   fired on it, so page scripts don't need to know about the combobox
  */
@@ -14,7 +16,6 @@ interface Item {
   name: string;
   aliases: string[];
   search: string[];
-  popular: boolean;
 }
 
 let counter = 0;
@@ -32,20 +33,15 @@ function enhance(wrap: HTMLElement, select: HTMLSelectElement) {
   const listId = `combo-list-${n}`;
   const statusId = `combo-status-${n}`;
 
-  // Read the options once. Popular passports appear twice in the <select> (under "Popular"
-  // and under "All"); keep one item per passport and remember which are popular.
+  // Read the options once (the <select> is already A to Z; sort again to be safe).
   const byValue = new Map<string, Item>();
-  const popularOrder: string[] = [];
   for (const opt of select.querySelectorAll('option')) {
-    const inPopular = (opt.parentElement as HTMLOptGroupElement).label === 'Popular';
-    if (inPopular) popularOrder.push(opt.value);
     if (byValue.has(opt.value)) continue;
     const aliases = (opt.dataset.aliases ?? '').split('|').filter(Boolean);
     const name = opt.textContent!.trim();
-    byValue.set(opt.value, { value: opt.value, name, aliases, search: [name, ...aliases].map(normalise), popular: inPopular });
+    byValue.set(opt.value, { value: opt.value, name, aliases, search: [name, ...aliases].map(normalise) });
   }
-  const allItems = [...byValue.values()].sort((a, b) => a.name.localeCompare(b.name));
-  const popularItems = popularOrder.map((v) => byValue.get(v)!);
+  const allItems = [...byValue.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'));
 
   // Build the combobox. The <label for=…> now points to the text input.
   const inputId = select.id;
@@ -59,8 +55,8 @@ function enhance(wrap: HTMLElement, select: HTMLSelectElement) {
     <input type="text" class="combo-input" id="${inputId}" role="combobox" aria-autocomplete="list"
       aria-expanded="false" aria-controls="${listId}" aria-describedby="${statusId}" autocomplete="off"
       autocapitalize="off" spellcheck="false" />
-    <button type="button" class="combo-toggle" tabindex="-1" aria-label="Show all options" aria-controls="${listId}">
-      <span aria-hidden="true">▾</span>
+    <button type="button" class="combo-toggle" tabindex="-1" aria-label="Show all passports" aria-controls="${listId}" aria-expanded="false">
+      <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
     <div class="combo-list" id="${listId}" role="listbox" hidden></div>
     <p class="sr-only" id="${statusId}" aria-live="polite"></p>`;
@@ -95,65 +91,49 @@ function enhance(wrap: HTMLElement, select: HTMLSelectElement) {
     return scored.sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name)).map(([, i]) => i);
   }
 
+  /** Draw the list: every item A to Z, or the matches (best first) while typing. */
   function render(query: string) {
     list.innerHTML = '';
     options = [];
-    const addGroup = (title: string, groupItems: Item[]) => {
-      if (!groupItems.length) return;
-      const group = document.createElement('div');
-      group.setAttribute('role', 'group');
-      group.setAttribute('aria-label', title);
-      const heading = document.createElement('div');
-      heading.className = 'combo-group';
-      heading.setAttribute('aria-hidden', 'true');
-      heading.textContent = title;
-      group.append(heading);
-      for (const item of groupItems) {
-        const li = document.createElement('div');
-        li.className = 'combo-option';
-        li.id = `${listId}-${title === 'Popular' ? 'p' : 'a'}-${item.value}`;
-        li.setAttribute('role', 'option');
-        li.dataset.value = item.value;
-        li.setAttribute('aria-selected', String(item.value === select.value));
-        li.textContent = item.name;
-        // Show the alias that matched, e.g. "United Kingdom (UK)".
-        const q = normalise(query);
-        const alias = q && !item.search[0]!.includes(q) ? item.aliases.find((a) => normalise(a).includes(q)) : undefined;
-        if (alias) {
-          const hint = document.createElement('span');
-          hint.className = 'combo-alias';
-          hint.textContent = ` (${alias})`;
-          li.append(hint);
-        }
-        li.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus in the input
-        li.addEventListener('click', () => choose(item.value));
-        group.append(li);
-        options.push(li);
+    const q = normalise(query);
+    const items = query.trim() ? matches(query) : allItems;
+    for (const item of items) {
+      const li = document.createElement('div');
+      li.className = 'combo-option';
+      li.id = `${listId}-${item.value}`;
+      li.setAttribute('role', 'option');
+      li.dataset.value = item.value;
+      li.setAttribute('aria-selected', String(item.value === select.value));
+      li.textContent = item.name;
+      // Show the alias that matched, e.g. "United Kingdom (UK)".
+      const alias = q && !item.search[0]!.includes(q) ? item.aliases.find((a) => normalise(a).includes(q)) : undefined;
+      if (alias) {
+        const hint = document.createElement('span');
+        hint.className = 'combo-alias';
+        hint.textContent = ` (${alias})`;
+        li.append(hint);
       }
-      list.append(group);
-    };
-
+      li.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus in the input
+      li.addEventListener('click', () => choose(item.value));
+      list.append(li);
+      options.push(li);
+    }
     if (query.trim()) {
-      const found = matches(query);
-      addGroup('Matches', found);
-      status.textContent = found.length ? `${found.length} result${found.length === 1 ? '' : 's'} available.` : 'No matches.';
-      if (!found.length) {
+      status.textContent = items.length ? `${items.length} result${items.length === 1 ? '' : 's'} available.` : 'No matches.';
+      if (!items.length) {
         const empty = document.createElement('div');
         empty.className = 'combo-empty';
         empty.textContent = 'No passport matches. Try another spelling, or the country name in English.';
         list.append(empty);
       }
-    } else {
-      addGroup('Popular', popularItems);
-      addGroup('All passports and travel documents', allItems);
-      status.textContent = '';
-    }
+    } else status.textContent = `${items.length} passports, A to Z.`;
   }
 
   function open(query = '') {
     render(query);
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
+    toggle.setAttribute('aria-expanded', 'true');
     // Start on the current choice when browsing, on the best match when searching.
     const start = query.trim() ? 0 : Math.max(0, options.findIndex((o) => o.dataset.value === select.value));
     setActive(options.length ? start : -1);
@@ -162,6 +142,7 @@ function enhance(wrap: HTMLElement, select: HTMLSelectElement) {
   function close() {
     list.hidden = true;
     input.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-expanded', 'false');
     input.removeAttribute('aria-activedescendant');
     active = -1;
   }
@@ -212,6 +193,13 @@ function enhance(wrap: HTMLElement, select: HTMLSelectElement) {
         if (!list.hidden && options[active]) {
           e.preventDefault();
           choose(options[active]!.dataset.value!);
+        } else if (list.hidden && input.value.trim() && input.value !== current()?.name) {
+          // Typed text with the list closed: pick the top match.
+          const top = matches(input.value)[0];
+          if (top) {
+            e.preventDefault();
+            choose(top.value);
+          }
         }
         break;
       case 'Escape':

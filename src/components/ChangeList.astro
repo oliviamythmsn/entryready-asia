@@ -4,6 +4,7 @@
  * Each item carries data-country so the browser can highlight countries the
  * visitor follows and filter by country (src/scripts/changes.ts).
  */
+import ExternalLink from './ExternalLink.astro';
 import VerifiedBadge from './VerifiedBadge.astro';
 import type { Destination, RuleChange } from '../data/schema.ts';
 import { destinationPath } from '../data/load.ts';
@@ -46,9 +47,7 @@ const Title = level;
             <p>{c.detail}</p>
             <p class="update-foot">
               <VerifiedBadge verified={c.verified} lastVerified={c.verified ? c.date : null} compact />
-              <a href={c.sourceUrl} rel="noopener" target="_blank">
-                Official source<span class="sr-only"> (opens in a new tab)</span>
-              </a>
+              <ExternalLink href={c.sourceUrl} text="Official source: {domain}" />
             </p>
           </li>
         );
