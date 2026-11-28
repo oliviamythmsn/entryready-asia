@@ -1,0 +1,14 @@
+// Cloudflare settings. The site is fully static: "npm run build" creates the
+// dist/ folder and Cloudflare serves those files. There is no server code.
+// Deploy with: npm run deploy
+{
+  "name": "entryready-asia",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Unknown addresses show our "Page not found" page (dist/404.html)
+    "not_found_handling": "404-page",
+    // Pages live in folders with a slash at the end: /hong-kong-passport/japan/
+    "html_handling": "force-trailing-slash"
+  }
+}

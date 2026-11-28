@@ -1,7 +1,9 @@
 # EntryReady Asia
 
 Entry requirements for travel in Asia, with the official source and a "last verified" date next to every rule.
-Static site: Astro + TypeScript + plain CSS, data in JSON, hosted free on Cloudflare Pages.
+Static site: Astro + TypeScript + plain CSS, data in JSON, hosted free on Cloudflare Workers.
+
+**Live site:** https://entryready-asia.oliviamythmsn.workers.dev. Every push to `main` on GitHub redeploys it automatically.
 
 ## Run it on your computer
 1. Install **Node.js 22 or newer** from https://nodejs.org (choose the "LTS" version).

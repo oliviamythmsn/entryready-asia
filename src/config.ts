@@ -8,10 +8,10 @@ export const SITE_NAME = 'EntryReady Asia';
 
 /**
  * Public address of the site, without a slash at the end.
- * After you deploy to Cloudflare Pages, replace this with your real address
- * (for example https://entryready-asia.pages.dev or your own domain).
+ * If the site moves to another address, replace this with your real address
+ * (for example your own domain later).
  */
-export const SITE_URL = 'https://entryready-asia.pages.dev';
+export const SITE_URL = 'https://entryready-asia.oliviamythmsn.workers.dev';
 
 /**
  * Email address for "Report a wrong rule". It is shown publicly on every country page.

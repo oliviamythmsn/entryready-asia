@@ -10,7 +10,8 @@
     "preview": "astro preview",
     "check-data": "tsx scripts/check-data.ts",
     "typecheck": "astro check",
-    "schema": "tsx scripts/make-json-schema.ts"
+    "schema": "tsx scripts/make-json-schema.ts",
+    "deploy": "npm run build && wrangler deploy"
   },
   "engines": {
     "node": ">=22"
@@ -23,6 +24,7 @@
     "@astrojs/check": "^0.9.12",
     "@types/node": "^22.20.7",
     "tsx": "^4.23.15",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.169.0"
   }
 }

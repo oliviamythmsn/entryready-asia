@@ -27,7 +27,10 @@ The owner is a beginner. Explain commands before running them, use plain languag
 ## Stack and constraints
 - Astro 7 (static output) + TypeScript (strict) + plain CSS. No UI framework; browser code is small vanilla TS.
 - Data lives in JSON in `/data`, validated at build time with Zod. A typo must break the build.
-- Near-zero cost: hosted on Cloudflare Pages (free). No server, no paid database.
+- Near-zero cost: hosted free on Cloudflare as a static-assets Worker named `entryready-asia`
+  (`wrangler.jsonc` serves `dist/`), live at https://entryready-asia.oliviamythmsn.workers.dev.
+  Deploys run via Cloudflare Workers Builds connected to the GitHub repo (push to `main` = deploy).
+  No server, no paid database.
 - Mobile first. Accessible: real buttons/links/labels, visible focus, 44px tap targets, status chips
   always show text (never colour alone), good contrast.
 - Design: white background, near-black text, one accent vermilion `#c8341f`, Archivo headings,
@@ -40,6 +43,7 @@ The owner is a beginner. Explain commands before running them, use plain languag
 - `npm run check-data`: verification to-do list; `-- --ping` also tests that each link loads
 - `npm run schema`: regenerate `data/*.schema.json` (editor autocomplete) after changing `schema.ts`
 - `npx astro check`: TypeScript check
+- `npm run deploy`: build + `wrangler deploy` (manual deploy; needs Cloudflare login/token)
 
 ## Data model
 - `data/passports.json`: `{ passports: [{ id, name, slug, holderName }] }`
@@ -71,6 +75,7 @@ The owner is a beginner. Explain commands before running them, use plain languag
   `entryready:passport`, `entryready:trip`
 - `scripts/check-data.ts`, `scripts/make-json-schema.ts`: Node scripts run with tsx
 - `public/`: favicon, `og.png` (social image), `_headers` (Cloudflare security headers)
+- `wrangler.jsonc`: Cloudflare Worker settings (static assets from `dist/`, 404 page, trailing slashes)
 
 ## Planned (not built yet): keep the structure ready
 - More countries/passports: add JSON files + government domain suffix; pages/sitemap update automatically.
