@@ -140,6 +140,72 @@
         }
       ]
     },
+    "countryCode": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "returningResident": {
+      "type": "object",
+      "properties": {
+        "types": {
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "visa",
+              "temporary_residence",
+              "permanent_residence",
+              "apec_card"
+            ]
+          }
+        },
+        "actionText": {
+          "type": "string",
+          "minLength": 5
+        },
+        "reEntryPermit": {
+          "type": "string",
+          "minLength": 5
+        },
+        "arrivalCard": {
+          "type": "string",
+          "minLength": 5
+        },
+        "notes": {
+          "type": "string"
+        },
+        "sourceUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "verified": {
+          "type": "boolean"
+        },
+        "lastVerified": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "types",
+        "actionText",
+        "reEntryPermit",
+        "arrivalCard",
+        "notes",
+        "sourceUrl",
+        "verified",
+        "lastVerified"
+      ],
+      "additionalProperties": false
+    },
     "visaPolicy": {
       "type": "object",
       "properties": {
@@ -421,7 +487,7 @@
                 "type": "string",
                 "pattern": "^[a-z0-9-]+$"
               },
-              "requiresAny": {
+              "appliesTo": {
                 "minItems": 1,
                 "type": "array",
                 "items": {
@@ -429,12 +495,41 @@
                   "pattern": "^[a-z0-9-]+$"
                 }
               },
-              "appliesTo": {
+              "acceptedDocuments": {
                 "minItems": 1,
                 "type": "array",
                 "items": {
-                  "type": "string",
-                  "pattern": "^[a-z0-9-]+$"
+                  "type": "object",
+                  "properties": {
+                    "issuer": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]+$"
+                    },
+                    "types": {
+                      "minItems": 1,
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "visa",
+                          "temporary_residence",
+                          "permanent_residence",
+                          "apec_card"
+                        ]
+                      }
+                    },
+                    "minValidityDays": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 3650
+                    }
+                  },
+                  "required": [
+                    "issuer",
+                    "types",
+                    "minValidityDays"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "status": {
@@ -500,8 +595,8 @@
             },
             "required": [
               "id",
-              "requiresAny",
               "appliesTo",
+              "acceptedDocuments",
               "status",
               "maxStayDays",
               "actionText",
@@ -542,6 +637,8 @@
     "transit",
     "sources",
     "lastVerified",
+    "countryCode",
+    "returningResident",
     "visaPolicy",
     "needsCheck"
   ],

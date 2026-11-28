@@ -3,6 +3,7 @@
   "id": "japan",
   "name": "Japan",
   "mainCity": "Tokyo",
+  "countryCode": "jp",
   "arrivalCard": {
     "required": false,
     "name": "Visit Japan Web",
@@ -53,6 +54,19 @@
     }
   ],
   "lastVerified": null,
+  "returningResident": {
+    "types": [
+      "temporary_residence",
+      "permanent_residence"
+    ],
+    "actionText": "As a resident of Japan you don't need a visa to come back. Show your passport and residence card at immigration.",
+    "reEntryPermit": "If you leave for up to 1 year (and before your period of stay ends), you can usually use the 'special re-entry permit' by ticking the box on your departure card. For longer trips you need a re-entry permit from immigration before you leave (to verify).",
+    "arrivalCard": "Residents returning with a re-entry permit use the resident procedure, not the visitor arrival card (to verify).",
+    "notes": "Permanent residents also need a re-entry permit (or the special re-entry permit) to keep their status (to verify).",
+    "sourceUrl": "https://www.moj.go.jp/isa/",
+    "verified": false,
+    "lastVerified": null
+  },
   "visaPolicy": {
     "groups": [
       {

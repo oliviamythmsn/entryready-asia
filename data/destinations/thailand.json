@@ -3,6 +3,7 @@
   "id": "thailand",
   "name": "Thailand",
   "mainCity": "Bangkok",
+  "countryCode": "th",
   "arrivalCard": {
     "required": true,
     "name": "Thailand Digital Arrival Card (TDAC)",
@@ -47,6 +48,19 @@
     }
   ],
   "lastVerified": null,
+  "returningResident": {
+    "types": [
+      "temporary_residence",
+      "permanent_residence"
+    ],
+    "actionText": "If you live in Thailand on a valid long-stay visa or permit, you return on that visa instead of as a tourist.",
+    "reEntryPermit": "Most long-stay visas end when you leave Thailand unless you get a re-entry permit before departure (to verify).",
+    "arrivalCard": "The TDAC applies to foreign residents too, unless an exemption applies (to verify).",
+    "notes": "Permanent residents have their own re-entry rules (to verify).",
+    "sourceUrl": "https://www.immigration.go.th/",
+    "verified": false,
+    "lastVerified": null
+  },
   "visaPolicy": {
     "groups": [
       {

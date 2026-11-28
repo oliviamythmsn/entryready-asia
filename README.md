@@ -24,6 +24,14 @@ days: …"), and a `default` for everyone else. Passports we are unsure about ar
 5. For the country information (arrival card, validity, customs…), set the top-level `"lastVerified"`.
 6. Run `npm test` and `npm run build`. A typo, or a passport in two lists, stops the build with a clear message.
 
+## Other visas or residence
+Some rules depend on documents a traveller already has (e.g. Indians with a US visa entering the
+Philippines). These are `visaPolicy.concessions` in the country files: each lists the
+`acceptedDocuments` (issuing country, document types, minimum validity in days) and the result.
+Each country also has a `returningResident` rule for people who live there. All drafts are
+`"verified": false`; check them like the other rules (`npm run check-data` lists them).
+Travellers' documents are stored only in their own browser.
+
 ## Rule changes and traveller reports
 Both are plain data files; no code changes needed.
 - **`data/changes.json`**: add an entry `{ "id", "date", "country", "title", "detail", "sourceUrl", "verified": false }`.

@@ -12,8 +12,6 @@ export interface SavedTrip {
   version: 2;
   stops: TripStop[];
   passportExpiry: string;
-  /** "I also hold …" document id, or "" for none. */
-  extraDocId: string;
   reminders: ReminderSettings;
 }
 
@@ -21,7 +19,6 @@ export const emptyTrip = (): SavedTrip => ({
   version: 2,
   stops: [],
   passportExpiry: '',
-  extraDocId: '',
   reminders: { ...DEFAULT_REMINDERS },
 });
 
@@ -51,7 +48,6 @@ export function loadTrip(): SavedTrip {
         remind: Boolean(s.remind),
       })),
     passportExpiry: String(t.passportExpiry ?? t.expiry ?? ''),
-    extraDocId: String(t.extraDocId ?? ''),
     reminders: { ...DEFAULT_REMINDERS, ...(t.reminders ?? {}) },
   };
 }

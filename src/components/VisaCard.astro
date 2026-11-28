@@ -2,25 +2,26 @@
 /**
  * The Visa card (first of the six detail cards) for one passport at one destination.
  * Elements marked data-f="…" are filled in again by the browser on the home page
- * when the visitor picks another passport (src/scripts/rule-view.ts). Keep the two in step.
+ * (src/scripts/rule-view.ts) when the visitor picks another passport or adds
+ * "Other visas or residence" documents. Keep the two in step.
  */
 import Card from './Card.astro';
 import Chip from './Chip.astro';
 import VerifiedBadge from './VerifiedBadge.astro';
-import type { ResolvedRule, PolicyConcession } from '../lib/policy.ts';
+import type { ResolvedRule } from '../lib/policy.ts';
 import { stayText } from '../lib/status.ts';
 import { formatDay, parseDay } from '../lib/dates.ts';
-import { EXTRA_DOCS } from '../lib/extra-docs.ts';
 
 interface Props {
   rule: ResolvedRule;
   passportName: string;
-  /** "If you also hold …" concessions that apply to this passport. */
-  concessions: PolicyConcession[];
   level: 'h2' | 'h3';
+  /** The "unless you hold …" sentence for pages built without documents (see hintText in src/lib/documents.ts). */
+  hint?: string;
+  /** Where "Add it?" goes on pages without the documents section. */
+  addDocsHref?: string;
 }
-const { rule, passportName, concessions, level } = Astro.props;
-const docLabel = (id: string) => EXTRA_DOCS.find((d) => d.id === id)?.label.replace(/^A /, 'a ') ?? id;
+const { rule, passportName, level, hint = '', addDocsHref } = Astro.props;
 const day = (iso: string) => formatDay(parseDay(iso)!);
 ---
 
@@ -29,6 +30,10 @@ const day = (iso: string) => formatDay(parseDay(iso)!);
     <span data-f="chip"><Chip status={rule.status} big /></span>
     <span class="visa-stay" data-f="stay">{stayText(rule.maxStayDays, rule.status)}</span>
   </div>
+
+  <!-- A document made the difference (filled in the browser) -->
+  <div class="notice notice--ok doc-result" data-f="doc-result" hidden></div>
+
   <div class="notice notice--warn" role="note" data-f="needs-check" hidden={!rule.needsCheck}>
     <span class="notice-icon" aria-hidden="true">⚠</span>
     <p>
@@ -45,18 +50,28 @@ const day = (iso: string) => formatDay(parseDay(iso)!);
   </p>
   <p><strong data-f="action">{rule.actionText}</strong></p>
   <p class="muted" data-f="notes" hidden={!rule.notes}>{rule.notes}</p>
+
+  <!-- Returning resident details (filled in the browser) -->
+  <dl class="resident-facts" data-f="resident" hidden></dl>
+
   <p data-f="badge"><VerifiedBadge verified={rule.verified} lastVerified={rule.lastVerified} /></p>
-  <div data-f="concessions" hidden={concessions.length === 0}>
+
+  <!-- Entered documents that don't count, and why (filled in the browser) -->
+  <div class="notice notice--warn" data-f="doc-problems" hidden></div>
+
+  <!-- "Visa required — unless you hold a valid …. Add it?" -->
+  <div class="doc-hint" data-f="doc-hint" hidden={!hint}>
+    <p><strong data-f="doc-hint-text">{hint}</strong></p>
     {
-      concessions.map((c) => (
-        <div class="notice notice--ok">
-          <span class="notice-icon" aria-hidden="true">+</span>
-          <p>
-            <strong>If you also hold {c.requiresAny.map(docLabel).join(' or ')}:</strong> {c.actionText}{' '}
-            <span class="small">{c.notes}</span>
-          </p>
-        </div>
-      ))
+      addDocsHref ? (
+        <a class="btn btn--outline btn--small" href={addDocsHref}>
+          Add it?
+        </a>
+      ) : (
+        <button type="button" class="btn btn--outline btn--small" data-open-docs>
+          Add it?
+        </button>
+      )
     }
   </div>
 </Card>

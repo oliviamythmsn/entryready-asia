@@ -52,6 +52,9 @@ export function collectSources(root = process.cwd()): Source[] {
       }
     }
     if (policy.default) add(policy.default.sourceUrl, `${country}: everyone else`, { file, path: 'visaPolicy.default', country, kind: 'rule' });
+    if (d.returningResident) {
+      add(d.returningResident.sourceUrl, `${country}: returning residents`, { file, path: 'returningResident', country, kind: 'rule' });
+    }
   }
   return [...byUrl.values()];
 }

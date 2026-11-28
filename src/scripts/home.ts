@@ -3,26 +3,28 @@
  * - Passport picker: re-resolves every destination for the chosen passport (src/lib/policy.ts)
  *   and refills the tiles and Visa cards; remembered on this device
  * - Tiles: a click selects the country and shows its detail cards (the tile is still a real link)
- * - "I also hold": shows matching concessions in the Visa cards
+ * - "Other visas or residence": the traveller's documents (saved in this browser only) can
+ *   change a country's result; the Visa card says which document made the difference
  * - Trip preview: the saved trip from the planner, or an example trip
  */
 import { buildChecklist, isCompleteStop, type TripStop } from '../lib/checklist.ts';
 import { addDays, toDay, todayDay } from '../lib/dates.ts';
-import { resolveRule, concessionsFor } from '../lib/policy.ts';
-import { EXTRA_DOCS } from '../lib/extra-docs.ts';
+import { evaluateDocuments } from '../lib/documents.ts';
 import type { ClientData } from '../data/planner-data.ts';
-import { clientPairPath } from '../data/planner-data.ts';
+import { clientPairPath, namesFrom, schengenFrom } from '../data/planner-data.ts';
+import { initDocuments } from './documents-ui.ts';
 import { getSavedPassport, savePassport } from './passport-store.ts';
 import { loadTrip } from './trip-store.ts';
 import { renderStopCards } from './trip-render.ts';
 import { fillDetail, fillTile } from './rule-view.ts';
 
 const DEST_KEY = 'entryready:destination';
-const EXTRA_KEY = 'entryready:extra';
 
 const data = JSON.parse(document.getElementById('planner-data')!.textContent!) as ClientData;
 const passportsById = new Map(data.passports.map((p) => [p.id, p]));
 const today = toDay(todayDay());
+const names = namesFrom(data.passports);
+const schengen = schengenFrom(data.passports);
 
 const store = {
   get(key: string): string | null {
@@ -41,57 +43,44 @@ const store = {
   },
 };
 
-/* ---------- Passport + "I also hold" ---------- */
+/* ---------- Passport + other visas or residence ---------- */
 
 const picker = document.querySelector<HTMLSelectElement>('.hero [data-picker] select')!;
-const extraPicker = document.querySelector<HTMLSelectElement>('[data-extra-picker]')!;
-const extraNote = document.querySelector<HTMLElement>('[data-extra-note]')!;
-const extraResult = document.querySelector<HTMLElement>('[data-extra-result]')!;
+const params = new URL(location.href).searchParams;
 
 const currentPassport = () => passportsById.get(picker.value) ?? data.passports[0]!;
 
-/** Re-resolve every destination for the chosen passport and extra document. */
+/** Re-resolve every destination for the chosen passport and the traveller's documents. */
 function applyPassport() {
   const passport = currentPassport();
-  const extra = extraPicker.value;
-  let withConcession = 0;
+  const documents = docsUI?.documents() ?? [];
   for (const dest of Object.values(data.destinations)) {
-    const rule = resolveRule(dest, passport, today);
+    // No arrival date on the home page, so documents are checked against today.
+    const ev = evaluateDocuments({ dest, passport, documents, arrival: null, today, names, schengen });
     const href = clientPairPath(passport.slug, dest.id);
     document.querySelectorAll<HTMLAnchorElement>(`a[data-tile="${CSS.escape(dest.id)}"]`).forEach((tile) => {
-      fillTile(tile, rule);
+      fillTile(tile, ev);
       tile.href = href;
     });
-    const concessions = extra ? concessionsFor(dest, passport, today, extra) : [];
-    if (concessions.length) withConcession++;
     const detail = document.querySelector<HTMLElement>(`[data-detail="${CSS.escape(dest.id)}"]`);
-    if (detail) fillDetail(detail, rule, passport, dest.name, href, concessions);
-  }
-  // "I also hold" note
-  extraNote.hidden = !extra;
-  if (extra) {
-    const label = EXTRA_DOCS.find((d) => d.id === extra)?.label.replace(/^A /, 'a ') ?? '';
-    extraResult.textContent = withConcession
-      ? `Holding ${label} changes the rules for ${withConcession} countr${withConcession === 1 ? 'y' : 'ies'} with your passport: see the Visa card.`
-      : `We have no special rules recorded for ${passport.name} passports with ${label}.`;
+    if (detail) fillDetail(detail, ev, passport, dest.name, href, names);
   }
   renderTrip();
 }
 
-const savedPassport = getSavedPassport();
+// A passport in the address (?passport=in, from "Add it?" on a country page) wins over the saved one.
+const fromUrl = params.get('passport');
+const savedPassport = fromUrl && passportsById.has(fromUrl) ? fromUrl : getSavedPassport();
 if (savedPassport && passportsById.has(savedPassport)) {
   picker.value = savedPassport;
   picker.dispatchEvent(new Event('change')); // lets the combobox show the saved name
+  if (fromUrl) savePassport(savedPassport);
 }
+
+const docsUI = initDocuments({ data, passport: currentPassport(), onChange: () => applyPassport() });
 picker.addEventListener('change', () => {
   savePassport(picker.value);
-  applyPassport();
-});
-
-const savedExtra = store.get(EXTRA_KEY);
-if (savedExtra && [...extraPicker.options].some((o) => o.value === savedExtra)) extraPicker.value = savedExtra;
-extraPicker.addEventListener('change', () => {
-  store.set(EXTRA_KEY, extraPicker.value);
+  docsUI?.setPassport(currentPassport());
   applyPassport();
 });
 
@@ -169,7 +158,9 @@ function renderTrip() {
   const passport = currentPassport();
   const tasks = buildChecklist({
     passport,
-    extraDocId: extraPicker.value || null,
+    documents: docsUI?.documents() ?? [],
+    names,
+    schengen,
     stops,
     destinations: data.destinations,
     passportExpiry: complete.length ? saved.passportExpiry || null : null,
@@ -181,3 +172,5 @@ function renderTrip() {
 }
 
 applyPassport();
+// "Add it?" on a country page links here with ?documents=open.
+if (params.get('documents') === 'open') docsUI?.open();

@@ -3,6 +3,7 @@
   "id": "cambodia",
   "name": "Cambodia",
   "mainCity": "Phnom Penh",
+  "countryCode": "kh",
   "arrivalCard": {
     "required": true,
     "name": "Cambodia e-Arrival",
@@ -41,6 +42,19 @@
     }
   ],
   "lastVerified": null,
+  "returningResident": {
+    "types": [
+      "temporary_residence",
+      "permanent_residence"
+    ],
+    "actionText": "If you hold a valid Cambodian long-stay visa or residence document, you return on it instead of a tourist visa.",
+    "reEntryPermit": "Check with Cambodian immigration whether your status needs a re-entry visa (to verify).",
+    "arrivalCard": "The e-Arrival form applies to residents too (to verify).",
+    "notes": "",
+    "sourceUrl": "https://www.mfaic.gov.kh/",
+    "verified": false,
+    "lastVerified": null
+  },
   "visaPolicy": {
     "groups": [
       {

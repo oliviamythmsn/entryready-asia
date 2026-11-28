@@ -59,6 +59,7 @@ Edit format (file must be one of the given files; path addresses a field inside 
 - {"op":"add","path":"visaPolicy.groups[id=visa-free-90].passports","value":"\\"in\\""}  (adds one item to a list)
 - {"op":"remove","path":"visaPolicy.groups[id=visa-free-90].passports","value":"\\"in\\""}
 - Country-level fields: arrivalCard.name, arrivalCard.officialUrl, arrivalCard.fileWindowDays, arrivalCard.windowText, passportValidityMonths, onwardTicket.rule, onwardTicket.notes, proofOfFunds, accommodationProof, customs (whole list), transit.
+- Returning residents (foreigners who live in the destination): returningResident.actionText, returningResident.reEntryPermit, returningResident.arrivalCard, returningResident.notes.
 - Rule fields: status (visa_free | evisa | visa_on_arrival | online_permit | visa_required | citizen | check_with_embassy), maxStayDays (number or null), actionText, notes, expiresOn ("YYYY-MM-DD" or null), passports (ids or group tags: eu, schengen, eea, asean, gcc, commonwealth).
 Never edit "verified", "lastVerified" or "id": a human verifies every change. Use passport ids only from this list:
 ${passportList}

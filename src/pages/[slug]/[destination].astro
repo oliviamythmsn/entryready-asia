@@ -13,18 +13,23 @@ import CountryUpdates from '../../components/CountryUpdates.astro';
 import {
   loadData,
   getRule,
-  getConcessions,
   holderLabel,
   pairPath,
   passportPath,
   destinationPath,
 } from '../../data/load.ts';
 import type { Destination, Passport } from '../../data/schema.ts';
-import type { ResolvedRule, PolicyConcession } from '../../lib/policy.ts';
+import type { ResolvedRule } from '../../lib/policy.ts';
+import { evaluateDocuments, hintText } from '../../lib/documents.ts';
+import { namesFrom, schengenFrom } from '../../data/planner-data.ts';
 import { STATUS_INFO, stayText } from '../../lib/status.ts';
 
 export function getStaticPaths() {
   const { passports, destinations } = loadData();
+  const names = namesFrom(passports);
+  const schengen = schengenFrom(passports);
+  const today = new Date().toISOString().slice(0, 10);
+  const statusLabel = (s: keyof typeof STATUS_INFO) => STATUS_INFO[s].label;
   return passports.flatMap((passport) =>
     destinations.map((dest) => ({
       params: { slug: `${passport.slug}-passport`, destination: dest.id },
@@ -32,7 +37,8 @@ export function getStaticPaths() {
         passport,
         dest,
         rule: getRule(dest, passport),
-        concessions: getConcessions(dest, passport),
+        // Documents that would improve the result ("Visa required — unless you hold a valid …").
+        hint: hintText(evaluateDocuments({ dest, passport, documents: [], arrival: null, today, names, schengen }), names, statusLabel),
         others: destinations.filter((d) => d.id !== dest.id).map((d) => ({ id: d.id, name: d.name })),
       },
     })),
@@ -43,11 +49,11 @@ interface Props {
   passport: Passport;
   dest: Destination;
   rule: ResolvedRule;
-  concessions: PolicyConcession[];
+  hint: string;
   others: { id: string; name: string }[];
 }
 
-const { passport, dest, rule, concessions, others } = Astro.props;
+const { passport, dest, rule, hint, others } = Astro.props;
 const status = STATUS_INFO[rule.status];
 const stay = stayText(rule.maxStayDays, rule.status);
 const holders = holderLabel(passport);
@@ -83,7 +89,13 @@ const description =
       )
     }
 
-    <DetailCards dest={dest} passport={passport} rule={rule} concessions={concessions} />
+    <DetailCards
+      dest={dest}
+      passport={passport}
+      rule={rule}
+      hint={hint}
+      addDocsHref={`/?passport=${passport.id}&documents=open#documents`}
+    />
 
     <CountryUpdates dest={dest} />
 

@@ -11,18 +11,20 @@
 import { buildChecklist, checklistToText, isCompleteStop, MAX_STOPS, type ChecklistTask, type TripStop } from '../lib/checklist.ts';
 import { buildIcs } from '../lib/ics.ts';
 import { addDays, parseDay, toDay, todayDay } from '../lib/dates.ts';
-import { clientPairPath, type ClientData } from '../data/planner-data.ts';
+import { clientPairPath, namesFrom, schengenFrom, type ClientData } from '../data/planner-data.ts';
+import { initDocuments, type DocumentsUI } from './documents-ui.ts';
 import { getSavedPassport, savePassport } from './passport-store.ts';
 import { emptyTrip, loadTrip, newStopId, saveTrip, type SavedTrip } from './trip-store.ts';
 import { renderStopCards, renderTimeline } from './trip-render.ts';
 
 const data = JSON.parse(document.getElementById('planner-data')!.textContent!) as ClientData;
 const passportsById = new Map(data.passports.map((p) => [p.id, p]));
+const names = namesFrom(data.passports);
+const schengen = schengenFrom(data.passports);
 const $ = <T extends Element>(sel: string) => document.querySelector<T>(sel)!;
 
 // Page elements
 const passportSelect = $<HTMLSelectElement>('#planner [data-picker] select');
-const extraSelect = $<HTMLSelectElement>('#planner-extra');
 const expiryInput = $<HTMLInputElement>('#planner-expiry');
 const stopList = $<HTMLOListElement>('[data-stop-list]');
 const template = $<HTMLTemplateElement>('#stop-template');
@@ -40,6 +42,8 @@ const timeline = $<HTMLOListElement>('[data-timeline]');
 const actionStatus = $<HTMLElement>('[data-action-status]');
 
 let trip: SavedTrip = loadTrip();
+/** The "Other visas or residence" section (set up at the end of this file). */
+let docsUI: DocumentsUI | null = null;
 let tasks: ChecklistTask[] = [];
 
 const currentPassport = () => passportsById.get(passportSelect.value) ?? data.passports[0]!;
@@ -169,14 +173,15 @@ function exampleTrip() {
 
 function update() {
   trip.passportExpiry = expiryInput.value;
-  trip.extraDocId = extraSelect.value;
   saveTrip(trip);
   savePassport(passportSelect.value);
 
   const passport = currentPassport();
   tasks = buildChecklist({
     passport,
-    extraDocId: trip.extraDocId || null,
+    documents: docsUI?.documents() ?? [],
+    names,
+    schengen,
     stops: trip.stops,
     destinations: data.destinations,
     passportExpiry: trip.passportExpiry || null,
@@ -249,7 +254,6 @@ $<HTMLButtonElement>('[data-confirm-no]').addEventListener('click', () => {
 $<HTMLButtonElement>('[data-confirm-yes]').addEventListener('click', () => {
   trip = emptyTrip();
   expiryInput.value = '';
-  extraSelect.value = '';
   confirmBox.hidden = true;
   renderEditors();
   update();
@@ -265,18 +269,21 @@ confirmBox.addEventListener('keydown', (e) => {
 addBtn.addEventListener('click', addStop);
 $<HTMLButtonElement>('[data-add-first]').addEventListener('click', addStop);
 $<HTMLButtonElement>('[data-example]').addEventListener('click', exampleTrip);
-passportSelect.addEventListener('change', update);
-extraSelect.addEventListener('change', update);
+passportSelect.addEventListener('change', () => {
+  docsUI?.setPassport(currentPassport());
+  update();
+});
 expiryInput.addEventListener('input', update);
 
 // Restore the saved fields BEFORE the passport: restoring the passport fires "change",
 // which saves the trip, and must not save empty expiry/extra fields over the saved ones.
 expiryInput.value = trip.passportExpiry;
-if ([...extraSelect.options].some((o) => o.value === trip.extraDocId)) extraSelect.value = trip.extraDocId;
 const savedPassport = getSavedPassport();
 if (savedPassport && passportsById.has(savedPassport)) {
   passportSelect.value = savedPassport;
   passportSelect.dispatchEvent(new Event('change')); // the combobox shows the saved name
 }
+// Other visas or residence (saved in this browser only); any change rebuilds the checklist.
+docsUI = initDocuments({ data, passport: currentPassport(), onChange: () => update() });
 renderEditors();
 update();

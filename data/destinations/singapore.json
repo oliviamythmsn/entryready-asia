@@ -3,6 +3,7 @@
   "id": "singapore",
   "name": "Singapore",
   "mainCity": "Singapore",
+  "countryCode": "sg",
   "arrivalCard": {
     "required": true,
     "name": "SG Arrival Card (SGAC)",
@@ -48,6 +49,19 @@
     }
   ],
   "lastVerified": null,
+  "returningResident": {
+    "types": [
+      "temporary_residence",
+      "permanent_residence"
+    ],
+    "actionText": "If you hold a valid Singapore pass (for example an Employment Pass) or are a permanent resident, you return on that pass instead of as a visitor.",
+    "reEntryPermit": "Permanent residents need a valid Re-Entry Permit to keep their status while abroad (to verify).",
+    "arrivalCard": "Check whether pass holders and permanent residents must submit the SG Arrival Card (to verify).",
+    "notes": "",
+    "sourceUrl": "https://www.ica.gov.sg/",
+    "verified": false,
+    "lastVerified": null
+  },
   "visaPolicy": {
     "groups": [
       {
@@ -135,17 +149,66 @@
     "concessions": [
       {
         "id": "visa-free-transit",
-        "requiresAny": [
-          "us-visa",
-          "uk-visa",
-          "australia-visa",
-          "canada-visa",
-          "japan-visa",
-          "nz-visa",
-          "schengen-visa"
-        ],
         "appliesTo": [
           "in"
+        ],
+        "acceptedDocuments": [
+          {
+            "issuer": "au",
+            "types": [
+              "visa"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "ca",
+            "types": [
+              "visa"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "de",
+            "types": [
+              "visa"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "jp",
+            "types": [
+              "visa"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "nz",
+            "types": [
+              "visa"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "ch",
+            "types": [
+              "visa"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "gb",
+            "types": [
+              "visa"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "us",
+            "types": [
+              "visa"
+            ],
+            "minValidityDays": 0
+          }
         ],
         "status": "visa_free",
         "maxStayDays": 4,

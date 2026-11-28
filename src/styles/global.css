@@ -1554,3 +1554,126 @@ textarea:focus-visible {
   align-items: center;
   min-height: var(--tap);
 }
+
+/* ---------- Other visas or residence ---------- */
+.docs-panel {
+  margin: 4px 0 24px;
+  max-width: 44rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: #fff;
+  color: var(--ink);
+}
+.docs-panel--on-dark {
+  border-color: #fff;
+}
+.docs-heading {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.docs-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 16px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--font-head);
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+.docs-count {
+  color: var(--accent);
+}
+.docs-chevron {
+  margin-left: auto;
+  transition: transform 0.15s;
+}
+.docs-toggle[aria-expanded='true'] .docs-chevron {
+  transform: rotate(180deg);
+}
+.docs-body {
+  padding: 0 16px 16px;
+}
+.docs-intro {
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.doc-list {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.doc-row fieldset {
+  margin: 0;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+}
+.doc-row legend {
+  padding: 0 4px;
+  font-weight: 700;
+}
+.doc-grid {
+  display: grid;
+  gap: 0 12px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .doc-grid {
+    grid-template-columns: 1.4fr 1.4fr 1fr;
+  }
+}
+.docs-privacy {
+  margin-top: 12px;
+}
+.docs-privacy a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+.doc-hint {
+  padding: 12px 14px;
+  border: 1px dashed var(--accent);
+  border-radius: var(--radius-ctl);
+  background: var(--band);
+}
+.doc-hint p {
+  margin: 0 0 8px;
+}
+.doc-result p,
+.notice div p {
+  margin: 0;
+}
+.doc-result div p + p,
+.notice div p + p {
+  margin-top: 6px;
+}
+.resident-facts {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+}
+.resident-facts dt {
+  font-weight: 700;
+}
+.resident-facts dd {
+  margin: 2px 0 0;
+}
+.tile-doc {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--go-ink);
+  background: var(--go-bg);
+  border-radius: 4px;
+  padding: 1px 6px;
+  align-self: flex-start;
+}

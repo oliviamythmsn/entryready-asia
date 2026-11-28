@@ -172,18 +172,54 @@ export const SpecialRuleSchema = z
   })
   .superRefine(verifiedNeedsDate);
 
+/** Kinds of extra document a traveller can enter under "Other visas or residence". */
+export const DOC_TYPES = ['visa', 'temporary_residence', 'permanent_residence', 'apec_card'] as const;
+
 /**
- * "I also hold …" concessions: e.g. Indian nationals holding a valid US visa may
- * enter visa-free. Shown as extra information; they never replace the main rule.
+ * One kind of document a concession accepts.
+ * issuer: a country id from passports.json (e.g. "us"), or "schengen" (any Schengen
+ * country's visa or permit also counts), or "any" (e.g. APEC Business Travel Cards).
+ */
+export const AcceptedDocumentSchema = z.strictObject({
+  issuer: slugId,
+  types: z.array(z.enum(DOC_TYPES)).min(1),
+  /** The document must still be valid this many days after arrival (0 = valid on the day you arrive). */
+  minValidityDays: z.number().int().min(0).max(3650),
+});
+
+/**
+ * Concessions: e.g. Indian nationals holding a valid US visa may enter visa-free.
+ * When the traveller enters a matching document (valid long enough), the site shows
+ * this rule instead of the passport rule and explains which document made the difference.
  */
 export const ConcessionSchema = z
   .strictObject({
     id: slugId,
-    /** Extra documents that unlock it (any one is enough): ids from src/lib/extra-docs.ts. */
-    requiresAny: z.array(slugId).min(1),
     /** Who it applies to: passport ids and/or group tags. */
     appliesTo: passportList,
+    /** Any ONE of these documents is enough. */
+    acceptedDocuments: z.array(AcceptedDocumentSchema).min(1),
     ...ruleFields,
+  })
+  .superRefine(verifiedNeedsDate);
+
+/**
+ * What a foreign RESIDENT of this destination needs to return (shown instead of
+ * tourist rules when the traveller enters a residence permit issued by this destination).
+ */
+export const ReturningResidentSchema = z
+  .strictObject({
+    /** Which residence documents count (normally both kinds). */
+    types: z.array(z.enum(DOC_TYPES)).min(1),
+    actionText: z.string().min(5),
+    /** Re-entry permit rules, in plain language. */
+    reEntryPermit: z.string().min(5),
+    /** Arrival card rules for residents. */
+    arrivalCard: z.string().min(5),
+    notes: z.string(),
+    sourceUrl: httpsUrl,
+    verified: z.boolean(),
+    lastVerified: isoDate.nullable(),
   })
   .superRefine(verifiedNeedsDate);
 
@@ -241,6 +277,10 @@ export const DestinationSchema = z
     /** Date a human last checked the country-level info, or null. */
     lastVerified: isoDate.nullable(),
 
+    /** This destination's own id in passports.json (e.g. "jp" for japan.json): its residence permits make you a returning resident. */
+    countryCode: slugId,
+    /** Rules for foreign residents of this destination coming back. */
+    returningResident: ReturningResidentSchema,
     /** Visa rules, stored the way governments publish them. Lookup: special → groups → default. */
     visaPolicy: VisaPolicySchema,
     /**
@@ -337,6 +377,9 @@ export type PolicyGroup = z.infer<typeof PolicyGroupSchema>;
 export type SpecialRule = z.infer<typeof SpecialRuleSchema>;
 export type DefaultRule = z.infer<typeof DefaultRuleSchema>;
 export type Concession = z.infer<typeof ConcessionSchema>;
+export type AcceptedDocument = z.infer<typeof AcceptedDocumentSchema>;
+export type ReturningResident = z.infer<typeof ReturningResidentSchema>;
+export type DocType = (typeof DOC_TYPES)[number];
 export type GroupTag = (typeof GROUP_TAGS)[number];
 export type Status = (typeof STATUSES)[number];
 export type ArrivalCard = Destination['arrivalCard'];

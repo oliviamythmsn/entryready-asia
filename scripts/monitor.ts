@@ -67,7 +67,11 @@ function referencesFor(source: Source): string {
       lines.push(`- ${ref.file} (country-level facts for ${ref.country}): ${JSON.stringify({ arrivalCard, passportValidityMonths, onwardTicket, proofOfFunds, accommodationProof, customs, transit })}`);
     } else {
       const m = /^visaPolicy\.(groups|special|concessions)\[id=(.+)\]$/.exec(ref.path);
-      const obj = m ? d.visaPolicy[m[1]!].find((r: { id: string }) => r.id === m[2]) : d.visaPolicy.default;
+      const obj = m
+        ? d.visaPolicy[m[1]!].find((r: { id: string }) => r.id === m[2])
+        : ref.path === 'returningResident'
+          ? d.returningResident
+          : d.visaPolicy.default;
       const { verified: _v, lastVerified: _l, ...rest } = obj;
       lines.push(`- ${ref.file} → ${ref.path}: ${JSON.stringify(rest)}`);
     }

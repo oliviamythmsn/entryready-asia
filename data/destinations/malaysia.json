@@ -3,6 +3,7 @@
   "id": "malaysia",
   "name": "Malaysia",
   "mainCity": "Kuala Lumpur",
+  "countryCode": "my",
   "arrivalCard": {
     "required": true,
     "name": "Malaysia Digital Arrival Card (MDAC)",
@@ -41,6 +42,19 @@
     }
   ],
   "lastVerified": null,
+  "returningResident": {
+    "types": [
+      "temporary_residence",
+      "permanent_residence"
+    ],
+    "actionText": "If you hold a valid Malaysian pass (for example an employment pass) or permanent residence, you return on that pass instead of as a tourist.",
+    "reEntryPermit": "Check whether your pass needs a separate re-entry permit or endorsement (to verify).",
+    "arrivalCard": "Some residents and pass holders may be exempt from the MDAC (to verify).",
+    "notes": "",
+    "sourceUrl": "https://www.imi.gov.my/",
+    "verified": false,
+    "lastVerified": null
+  },
   "visaPolicy": {
     "groups": [
       {

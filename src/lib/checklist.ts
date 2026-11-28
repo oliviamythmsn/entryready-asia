@@ -17,11 +17,11 @@
  *   stay too long         → warning if the nights exceed the allowed stay
  */
 import type { Destination } from '../data/schema.ts';
-import { concessionsFor, resolveRule, type PolicyDestination, type PolicyPassport } from './policy.ts';
+import type { PolicyDestination, PolicyPassport } from './policy.ts';
+import { effectiveRule, evaluateDocuments, type Names, type TravelDocument } from './documents.ts';
 import { addDays, daysBetween, formatShort, parseDay, toDay } from './dates.ts';
 import { STATUS_INFO } from './status.ts';
 import { checkValidity } from './validity.ts';
-import { EXTRA_DOCS } from './extra-docs.ts';
 
 /** How many days before arrival each application should be done. */
 export const LEAD_DAYS = {
@@ -75,8 +75,11 @@ export interface ChecklistTask {
 
 export interface ChecklistInput {
   passport: PolicyPassport;
-  /** "I also hold …" document id (src/lib/extra-docs.ts), or null. */
-  extraDocId?: string | null;
+  /** "Other visas or residence" documents (checked against each stop's arrival date). */
+  documents?: TravelDocument[];
+  /** Country names by id (for describing documents), and the Schengen country ids. */
+  names?: Names;
+  schengen?: Set<string>;
   stops: TripStop[];
   destinations: Record<string, PlannerDestination>;
   /** Passport expiry YYYY-MM-DD, entered once for the trip. Optional. */
@@ -96,7 +99,8 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
   const todayIso = toDay(today);
   const tasks: ChecklistTask[] = [];
   const expiry = parseDay(input.passportExpiry ?? null);
-  const docLabel = EXTRA_DOCS.find((d) => d.id === input.extraDocId)?.label.replace(/^A /, 'a ');
+  const names = input.names ?? new Map<string, string>();
+  const schengen = input.schengen ?? new Set<string>();
 
   // Complete stops in date order (for "next stop" and overlap checks).
   const order = new Map(input.stops.map((s, i) => [s.id, i]));
@@ -112,11 +116,72 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
 
   stops.forEach((stop, index) => {
     const { dest, arrivalDate, nights } = stop;
-    const rule = resolveRule(dest, passport, todayIso);
+    const ev = evaluateDocuments({ dest, passport, documents: input.documents ?? [], arrival: toDay(arrivalDate), today: todayIso, names, schengen });
     const departureDate = addDays(arrivalDate, nights);
     const arrival = toDay(arrivalDate);
-    const noun = STATUS_INFO[rule.status].applyNoun;
     const countryVerified = dest.countryVerified;
+
+    // Documents entered that don't count here (expired before arrival, too short, wrong type).
+    for (const [i, p] of ev.problems.entries()) {
+      add(stop.id, `doc-problem-${i}`, {
+        date: toDay(addDays(arrivalDate, -30)),
+        kind: 'warning',
+        title: `Your ${p.document} doesn't count for ${dest.name}`,
+        detail: p.reason,
+        destinationId: dest.id,
+        verified: false,
+      });
+    }
+
+    // RETURNING RESIDENT: resident rules instead of tourist rules.
+    if (ev.resident) {
+      const rr = ev.resident.rule;
+      add(stop.id, 'resident', {
+        date: toDay(addDays(arrivalDate, -30)),
+        kind: 'document',
+        title: `Returning resident: check your re-entry permit`,
+        detail: `Because of your ${ev.resident.document}: ${rr.actionText} ${rr.reEntryPermit}`,
+        url: rr.sourceUrl,
+        destinationId: dest.id,
+        verified: rr.verified,
+      });
+      if (dest.arrivalCard.officialUrl) {
+        add(stop.id, 'arrival-card', {
+          date: toDay(addDays(arrivalDate, -3)),
+          kind: 'arrival_card',
+          title: `Arrival card for residents: ${dest.arrivalCard.name}`,
+          detail: rr.arrivalCard,
+          url: dest.arrivalCard.officialUrl,
+          destinationId: dest.id,
+          verified: rr.verified,
+        });
+      }
+      add(stop.id, 'carry-permit', {
+        date: arrival,
+        kind: 'document',
+        title: 'Carry your residence card and passport',
+        detail: `Immigration will ask to see your physical ${ev.resident.document}.`,
+        destinationId: dest.id,
+        verified: true,
+      });
+      return;
+    }
+
+    const rule = effectiveRule(ev)!;
+    const noun = STATUS_INFO[rule.status].applyNoun;
+
+    // A document made the difference: say which, and to carry it.
+    if (ev.applied) {
+      add(stop.id, 'carry-document', {
+        date: arrival,
+        kind: 'document',
+        title: `Carry your ${ev.applied.document}`,
+        detail: `It is what makes you eligible: ${ev.applied.concession.actionText} Bring the physical visa or card; officers and airlines will ask to see it.`,
+        url: ev.applied.concession.sourceUrl,
+        destinationId: dest.id,
+        verified: ev.applied.concession.verified,
+      });
+    }
 
     // Not confirmed yet for this passport.
     if (rule.needsCheck) {
@@ -178,21 +243,6 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
         destinationId: dest.id,
         verified: rule.verified,
       });
-    }
-
-    // "I also hold …" concessions for this passport and document.
-    if (input.extraDocId) {
-      for (const c of concessionsFor(dest, passport, todayIso, input.extraDocId)) {
-        add(stop.id, `concession-${c.id}`, {
-          date: toDay(addDays(arrivalDate, -30)),
-          kind: 'info',
-          title: `With ${docLabel}: check whether this applies to you`,
-          detail: `${c.actionText} ${c.notes}`.trim(),
-          url: c.sourceUrl,
-          destinationId: dest.id,
-          verified: c.verified,
-        });
-      }
     }
 
     // Arrival card.

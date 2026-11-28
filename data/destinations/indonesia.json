@@ -3,6 +3,7 @@
   "id": "indonesia",
   "name": "Indonesia",
   "mainCity": "Jakarta",
+  "countryCode": "id",
   "arrivalCard": {
     "required": true,
     "name": "All Indonesia arrival declaration",
@@ -47,6 +48,19 @@
     }
   ],
   "lastVerified": null,
+  "returningResident": {
+    "types": [
+      "temporary_residence",
+      "permanent_residence"
+    ],
+    "actionText": "If you hold a valid Indonesian stay permit (KITAS or KITAP), you return on that permit instead of a visa on arrival.",
+    "reEntryPermit": "A valid re-entry permit is usually needed with your stay permit (to verify).",
+    "arrivalCard": "The All Indonesia declaration applies to residents too (to verify).",
+    "notes": "",
+    "sourceUrl": "https://www.imigrasi.go.id/",
+    "verified": false,
+    "lastVerified": null
+  },
   "visaPolicy": {
     "groups": [
       {

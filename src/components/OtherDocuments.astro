@@ -1,0 +1,65 @@
+---
+/**
+ * "OTHER VISAS OR RESIDENCE": up to 3 extra documents (issuer, type, valid until).
+ * Filled and run by src/scripts/documents-ui.ts:
+ * - hidden when nothing could change the result for the chosen passport
+ * - the issuer list only shows countries/areas that affect that passport
+ * - saved in this browser only (localStorage), never sent to a server
+ * Open it from anywhere with a button marked data-open-docs.
+ */
+interface Props {
+  /** Heading level inside the page. */
+  level?: 'h2' | 'h3';
+  /** Light version for use on the green hero band. */
+  onDark?: boolean;
+}
+const { level = 'h2', onDark = false } = Astro.props;
+const Heading = level;
+---
+
+<section class:list={['docs-panel', { 'docs-panel--on-dark': onDark }]} id="documents" data-docs hidden aria-labelledby="docs-heading">
+  <Heading class="docs-heading" id="docs-heading">
+    <button type="button" class="docs-toggle" aria-expanded="false" aria-controls="docs-body" data-docs-toggle>
+      <span>Other visas or residence</span>
+      <span class="docs-count" data-docs-count></span>
+      <span class="docs-chevron" aria-hidden="true">▾</span>
+    </button>
+  </Heading>
+  <div id="docs-body" class="docs-body" hidden>
+    <p class="docs-intro">
+      Some countries let you in visa-free, or with fewer steps, if you also hold certain visas or residence
+      permits. If you live in one of our destinations, add your residence permit to see the rules for residents.
+    </p>
+    <ol class="doc-list" data-doc-list></ol>
+    <p class="muted small" data-docs-empty>No documents added.</p>
+    <button type="button" class="btn btn--outline btn--small" data-doc-add>+ Add a document</button>
+    <p class="field-hint docs-privacy">
+      Saved only in this browser on this device. Never sent to us or anyone else.
+      <a href="/about/#privacy">Privacy</a>
+    </p>
+    <p class="sr-only" aria-live="polite" data-docs-announce></p>
+  </div>
+
+  <template id="doc-row-template">
+    <li class="doc-row">
+      <fieldset>
+        <legend data-doc-legend>Document</legend>
+        <div class="doc-grid">
+          <div class="field">
+            <label data-for="issuer">Issued by</label>
+            <select data-doc-field="issuer"></select>
+          </div>
+          <div class="field">
+            <label data-for="type">Type</label>
+            <select data-doc-field="type"></select>
+          </div>
+          <div class="field">
+            <label data-for="validUntil">Valid until</label>
+            <input type="date" data-doc-field="validUntil" />
+          </div>
+        </div>
+        <button type="button" class="icon-btn icon-btn--danger" data-doc-remove>Remove</button>
+      </fieldset>
+    </li>
+  </template>
+</section>

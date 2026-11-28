@@ -3,6 +3,7 @@
   "id": "taiwan",
   "name": "Taiwan",
   "mainCity": "Taipei",
+  "countryCode": "tw",
   "arrivalCard": {
     "required": true,
     "name": "Online Arrival Card",
@@ -41,6 +42,19 @@
     }
   ],
   "lastVerified": null,
+  "returningResident": {
+    "types": [
+      "temporary_residence",
+      "permanent_residence"
+    ],
+    "actionText": "If you hold a valid Taiwan resident certificate (ARC or APRC), you can return without a visa while it is valid.",
+    "reEntryPermit": "Most resident certificates allow multiple re-entries; check the 'multiple re-entry' note on yours (to verify).",
+    "arrivalCard": "Resident certificate holders are usually exempt from the arrival card (to verify).",
+    "notes": "",
+    "sourceUrl": "https://www.immigration.gov.tw/",
+    "verified": false,
+    "lastVerified": null
+  },
   "visaPolicy": {
     "groups": [
       {
@@ -157,17 +171,6 @@
     "concessions": [
       {
         "id": "online-travel-authorization",
-        "requiresAny": [
-          "us-visa",
-          "uk-visa",
-          "schengen-visa",
-          "japan-visa",
-          "canada-visa",
-          "australia-visa",
-          "nz-visa",
-          "korea-visa",
-          "residence-permit"
-        ],
         "appliesTo": [
           "in",
           "id",
@@ -176,6 +179,72 @@
           "mm",
           "kh",
           "la"
+        ],
+        "acceptedDocuments": [
+          {
+            "issuer": "us",
+            "types": [
+              "visa",
+              "permanent_residence"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "ca",
+            "types": [
+              "visa",
+              "permanent_residence"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "jp",
+            "types": [
+              "visa",
+              "permanent_residence"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "gb",
+            "types": [
+              "visa",
+              "permanent_residence"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "schengen",
+            "types": [
+              "visa",
+              "permanent_residence"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "au",
+            "types": [
+              "visa",
+              "permanent_residence"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "nz",
+            "types": [
+              "visa",
+              "permanent_residence"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "kr",
+            "types": [
+              "visa",
+              "permanent_residence"
+            ],
+            "minValidityDays": 0
+          }
         ],
         "status": "online_permit",
         "maxStayDays": 14,

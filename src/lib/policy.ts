@@ -36,13 +36,27 @@ interface ListedRule extends RuleLike {
 }
 export interface PolicyConcession extends RuleLike {
   id: string;
-  requiresAny: readonly string[];
   appliesTo: readonly string[];
+  acceptedDocuments: readonly { issuer: string; types: readonly string[]; minValidityDays: number }[];
+}
+
+export interface PolicyReturningResident {
+  types: readonly string[];
+  actionText: string;
+  reEntryPermit: string;
+  arrivalCard: string;
+  notes: string;
+  sourceUrl: string;
+  verified: boolean;
+  lastVerified: string | null;
 }
 
 /** The fields of a destination the lookup needs. */
 export interface PolicyDestination {
   id: string;
+  /** This destination's own id in passports.json (its residence permits make you a returning resident). */
+  countryCode: string;
+  returningResident: PolicyReturningResident;
   visaPolicy: {
     groups: readonly ListedRule[];
     default: RuleLike;
@@ -149,20 +163,10 @@ function toResolved(
   };
 }
 
-/** Concessions ("I also hold …") that apply to this passport, optionally only for one extra document. */
-export function concessionsFor(
-  dest: PolicyDestination,
-  passport: PolicyPassport,
-  today: string,
-  extraDocId?: string,
-): PolicyConcession[] {
+/** Concessions ("Other visas or residence") that can apply to this passport at this destination. */
+export function concessionsFor(dest: PolicyDestination, passport: PolicyPassport, today: string): PolicyConcession[] {
   if (passport.kind === 'special_document') return [];
-  return (dest.visaPolicy.concessions ?? []).filter(
-    (c) =>
-      listIncludes(c.appliesTo, passport) &&
-      !hasEnded(c, today) &&
-      (!extraDocId || c.requiresAny.includes(extraDocId)),
-  );
+  return (dest.visaPolicy.concessions ?? []).filter((c) => listIncludes(c.appliesTo, passport) && !hasEnded(c, today));
 }
 
 /** Which group (if any) each listed passport belongs to. Used to check for duplicates. */

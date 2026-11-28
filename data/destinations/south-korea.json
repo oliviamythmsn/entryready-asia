@@ -3,6 +3,7 @@
   "id": "south-korea",
   "name": "South Korea",
   "mainCity": "Seoul",
+  "countryCode": "kr",
   "arrivalCard": {
     "required": true,
     "name": "Korea e-Arrival Card",
@@ -51,6 +52,19 @@
     }
   ],
   "lastVerified": null,
+  "returningResident": {
+    "types": [
+      "temporary_residence",
+      "permanent_residence"
+    ],
+    "actionText": "If you are a registered foreign resident (with a residence card), you can return without a new visa while your permission to stay is valid.",
+    "reEntryPermit": "Registered residents are usually exempt from a re-entry permit for trips of up to 1 year (to verify).",
+    "arrivalCard": "Registered residents are usually exempt from the e-Arrival Card and K-ETA (to verify).",
+    "notes": "",
+    "sourceUrl": "https://www.hikorea.go.kr/",
+    "verified": false,
+    "lastVerified": null
+  },
   "visaPolicy": {
     "groups": [
       {

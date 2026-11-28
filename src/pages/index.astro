@@ -20,7 +20,7 @@ import ChangeList from '../components/ChangeList.astro';
 import ReportList from '../components/ReportList.astro';
 import { loadData, getRule, pairPath } from '../data/load.ts';
 import { buildClientData, toScriptJson } from '../data/planner-data.ts';
-import { EXTRA_DOCS } from '../lib/extra-docs.ts';
+import OtherDocuments from '../components/OtherDocuments.astro';
 import {
   SITE_NAME,
   HERO_HEADING,
@@ -37,8 +37,6 @@ const defaultPassport = passports.find((p) => p.id === 'hk') ?? passports[0]!;
 const defaultDest = destinations[0]!;
 const heading = HERO_HEADING.replace('{count}', String(destinations.length));
 
-/** "I also hold" options (src/lib/extra-docs.ts). Matching concessions appear in the Visa cards. */
-const extraDocs = [{ id: '', label: 'Nothing else' }, ...EXTRA_DOCS];
 ---
 
 <Base
@@ -54,17 +52,9 @@ const extraDocs = [{ id: '', label: 'Nothing else' }, ...EXTRA_DOCS];
 
       <div class="hero-pickers">
         <PassportPicker id="passport-picker" label="Passport I'm carrying" passports={passports} selected={defaultPassport.id} />
-        <div class="field">
-          <label for="extra-picker">I also hold</label>
-          <select id="extra-picker" data-extra-picker>
-            {extraDocs.map((d) => <option value={d.id}>{d.label}</option>)}
-          </select>
-        </div>
       </div>
-      <p class="hero-note" data-extra-note hidden aria-live="polite">
-        <span data-extra-result></span> Other rules that depend on extra visas may not be listed yet: check
-        each country's notes and official source.
-      </p>
+      <!-- Other visas or residence: shown only if they can change something for this passport -->
+      <OtherDocuments level="h2" onDark />
 
       <h2 class="sr-only">Destinations</h2>
       <ul class="tile-grid">
@@ -89,7 +79,6 @@ const extraDocs = [{ id: '', label: 'Nothing else' }, ...EXTRA_DOCS];
               dest={d}
               passport={defaultPassport}
               rule={getRule(d, defaultPassport)}
-              concessions={[]}
               showHeading
               showFullPageLink
             />

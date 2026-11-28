@@ -3,6 +3,7 @@
   "id": "vietnam",
   "name": "Vietnam",
   "mainCity": "Hanoi",
+  "countryCode": "vn",
   "arrivalCard": {
     "required": false,
     "name": "",
@@ -41,6 +42,19 @@
     }
   ],
   "lastVerified": null,
+  "returningResident": {
+    "types": [
+      "temporary_residence",
+      "permanent_residence"
+    ],
+    "actionText": "If you hold a valid Vietnamese temporary or permanent residence card, you can usually return without a visa while the card is valid.",
+    "reEntryPermit": "A separate re-entry permit is not usually needed while your residence card is valid (to verify).",
+    "arrivalCard": "Vietnam has no digital arrival card at the moment (to verify).",
+    "notes": "",
+    "sourceUrl": "https://xuatnhapcanh.gov.vn/",
+    "verified": false,
+    "lastVerified": null
+  },
   "visaPolicy": {
     "groups": [
       {

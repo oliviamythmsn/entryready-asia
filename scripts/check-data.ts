@@ -58,7 +58,20 @@ for (const dest of destinations) {
     ...pol.special.map((r) => ({ kind: 'special', ...r })),
     ...pol.groups.map((r) => ({ kind: 'group', ...r })),
     { kind: 'default', id: 'default', label: 'Everyone else', ...pol.default },
-    ...(pol.concessions ?? []).map((r) => ({ kind: 'concession', label: `If you also hold ${r.requiresAny.join('/')}`, ...r })),
+    ...(pol.concessions ?? []).map((r) => ({
+      kind: 'concession',
+      label: `With ${[...new Set(r.acceptedDocuments.map((a) => a.issuer))].join('/')} ${[...new Set(r.acceptedDocuments.flatMap((a) => a.types))].join('/')}`,
+      ...r,
+    })),
+    {
+      kind: 'resident',
+      id: 'returningResident',
+      label: 'Returning residents',
+      status: 'citizen' as const,
+      maxStayDays: null,
+      expiresOn: null,
+      ...dest.returningResident,
+    },
   ];
   const verified = lists.filter((l) => l.verified).length;
   totalLists += lists.length;
@@ -77,7 +90,10 @@ for (const dest of destinations) {
   }
   for (const l of lists) {
     const count = 'passports' in l ? ` · ${l.passports.length} ${l.passports.length === 1 ? 'entry' : 'entries'}` : '';
-    const line = `${l.kind}: ${l.label} → ${STATUS_INFO[l.status].label}, ${l.maxStayDays ?? '–'} days${count}`;
+    const line =
+      l.kind === 'resident'
+        ? `resident: ${l.label} → re-entry and arrival-card rules for residents`
+        : `${l.kind}: ${l.label} → ${STATUS_INFO[l.status].label}, ${l.maxStayDays ?? '–'} days${count}`;
     console.log(l.verified ? green(`  ✓ ${line}`) : yellow(`  ⚠ ${line}`) + dim(`  [${l.id}]`));
     if (l.expiresOn) {
       const msg = `${dest.name} · ${l.label}: ends ${l.expiresOn}`;

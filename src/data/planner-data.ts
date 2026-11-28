@@ -39,6 +39,8 @@ export function buildClientData({ passports, destinations }: SiteData): ClientDa
           id: d.id,
           name: d.name,
           mainCity: d.mainCity,
+          countryCode: d.countryCode,
+          returningResident: d.returningResident,
           arrivalCard: d.arrivalCard,
           passportValidityMonths: d.passportValidityMonths,
           onwardTicket: d.onwardTicket,
@@ -60,3 +62,11 @@ export function toScriptJson(value: unknown): string {
 export const clientPairPath = (passportSlug: string, destId: string) => `/${passportSlug}-passport/${destId}/`;
 export const clientHolderLabel = (p: { name: string; holderLabel?: string }) =>
   p.holderLabel ?? `${p.name} passport holders`;
+
+/** Country names by id ("schengen" → "Schengen area"), for describing documents. */
+export const namesFrom = (passports: { id: string; name: string }[]) =>
+  new Map<string, string>([...passports.map((p) => [p.id, p.name] as [string, string]), ['schengen', 'Schengen area']]);
+
+/** Ids of Schengen countries (a visa from any of them counts as a "Schengen" document). */
+export const schengenFrom = (passports: { id: string; groups: readonly string[] }[]) =>
+  new Set(passports.filter((p) => p.groups.includes('schengen')).map((p) => p.id));

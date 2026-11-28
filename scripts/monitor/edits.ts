@@ -51,6 +51,11 @@ function resolve(doc: Record<string, unknown>, path: string): Target | string {
     const rule = (doc.visaPolicy as Record<string, Record<string, unknown>>).default!;
     return { parent: rule, field: d[1]!, rule };
   }
+  const r = /^returningResident\.(actionText|reEntryPermit|arrivalCard|notes)$/.exec(path);
+  if (r) {
+    const rule = doc.returningResident as Record<string, unknown>;
+    return { parent: rule, field: r[1]!, rule };
+  }
   if (COUNTRY_FIELDS.has(path)) {
     const parts = path.split('.');
     const parent = parts.length === 2 ? (doc[parts[0]!] as Record<string, unknown>) : doc;

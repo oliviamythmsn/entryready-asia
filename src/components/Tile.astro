@@ -27,4 +27,5 @@ const cardLine = card.required ? card.name : card.officialUrl ? `${card.name} (o
   <span data-f="chip"><Chip status={rule.status} /></span>
   <span class="tile-card">{cardLine}</span>
   <span class="tile-check" data-f="needs-check" hidden={!rule.needsCheck}>Not yet confirmed for this passport</span>
+  <span class="tile-doc" data-f="doc-note" hidden></span>
 </a>

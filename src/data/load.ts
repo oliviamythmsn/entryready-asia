@@ -20,7 +20,6 @@ import {
   GROUP_TAGS,
 } from './schema.ts';
 import { groupMembership, resolveRule, concessionsFor, type ResolvedRule } from '../lib/policy.ts';
-import { EXTRA_DOC_IDS } from '../lib/extra-docs.ts';
 
 /** The /data folder. Commands are always run from the project folder. */
 const DATA_DIR = join(process.cwd(), 'data');
@@ -201,7 +200,7 @@ function dataError(problems: string[]): Error {
  * - every id/tag in every list exists
  * - no passport is in more than one group (the build fails on duplicates)
  * - group/special ids are unique; needsCheck passports are not also listed
- * - concessions use known "I also hold" documents
+ * - concession documents name a known country, "schengen" or "any"
  * - dates are not in the future (lastVerified)
  */
 function checkPolicy(
@@ -235,10 +234,16 @@ function checkPolicy(
       }
     }
   }
+  // Concession documents: issuer must be a country id, "schengen" or "any".
   for (const c of policy.concessions ?? []) {
-    for (const doc of c.requiresAny) {
-      if (!EXTRA_DOC_IDS.has(doc)) problems.push(`${where}.concessions.${c.id}: unknown document "${doc}" (see src/lib/extra-docs.ts)`);
+    for (const doc of c.acceptedDocuments) {
+      if (doc.issuer !== 'schengen' && doc.issuer !== 'any' && !passportIds.has(doc.issuer)) {
+        problems.push(`${where}.concessions.${c.id}: document issuer "${doc.issuer}" is not a country id, "schengen" or "any"`);
+      }
     }
+  }
+  if (!passportIds.has(dest.countryCode)) {
+    problems.push(`${file} → countryCode: "${dest.countryCode}" is not an id in passports.json`);
   }
 
   // A passport may appear in at most one group per destination.
@@ -275,7 +280,7 @@ export function getRule(dest: Destination, passport: Passport): ResolvedRule {
   return resolveRule(dest, passport, todayIso());
 }
 
-/** "I also hold …" concessions for this passport at this destination. */
+/** Concessions ("Other visas or residence") that can apply to this passport at this destination. */
 export function getConcessions(dest: Destination, passport: Passport) {
   return concessionsFor(dest, passport, todayIso());
 }

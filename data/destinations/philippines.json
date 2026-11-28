@@ -3,6 +3,7 @@
   "id": "philippines",
   "name": "Philippines",
   "mainCity": "Manila",
+  "countryCode": "ph",
   "arrivalCard": {
     "required": true,
     "name": "eTravel",
@@ -41,6 +42,19 @@
     }
   ],
   "lastVerified": null,
+  "returningResident": {
+    "types": [
+      "temporary_residence",
+      "permanent_residence"
+    ],
+    "actionText": "If you are a foreign resident of the Philippines (with an ACR I-Card), you return under your resident status instead of as a visitor.",
+    "reEntryPermit": "Depending on your status, you may need a re-entry permit or return certificate before you leave (to verify).",
+    "arrivalCard": "eTravel applies to residents too (to verify).",
+    "notes": "",
+    "sourceUrl": "https://immigration.gov.ph/",
+    "verified": false,
+    "lastVerified": null
+  },
   "visaPolicy": {
     "groups": [
       {
@@ -151,18 +165,73 @@
     "concessions": [
       {
         "id": "india-visa-holders",
-        "requiresAny": [
-          "us-visa",
-          "japan-visa",
-          "australia-visa",
-          "canada-visa",
-          "schengen-visa",
-          "singapore-visa",
-          "uk-visa",
-          "residence-permit"
-        ],
         "appliesTo": [
           "in"
+        ],
+        "acceptedDocuments": [
+          {
+            "issuer": "us",
+            "types": [
+              "visa",
+              "temporary_residence",
+              "permanent_residence"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "jp",
+            "types": [
+              "visa",
+              "temporary_residence",
+              "permanent_residence"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "au",
+            "types": [
+              "visa",
+              "temporary_residence",
+              "permanent_residence"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "ca",
+            "types": [
+              "visa",
+              "temporary_residence",
+              "permanent_residence"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "schengen",
+            "types": [
+              "visa",
+              "temporary_residence",
+              "permanent_residence"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "sg",
+            "types": [
+              "visa",
+              "temporary_residence",
+              "permanent_residence"
+            ],
+            "minValidityDays": 0
+          },
+          {
+            "issuer": "gb",
+            "types": [
+              "visa",
+              "temporary_residence",
+              "permanent_residence"
+            ],
+            "minValidityDays": 0
+          }
         ],
         "status": "visa_free",
         "maxStayDays": 30,
