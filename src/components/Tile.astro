@@ -1,0 +1,28 @@
+---
+/**
+ * Destination tile for the hero grid. It is a real link to the country page
+ * (works without JavaScript and for search engines). On the home page, a small
+ * script turns a click into "select this country" and marks it aria-current.
+ */
+import Chip from './Chip.astro';
+import type { Destination, Rule } from '../data/schema.ts';
+import { stayText } from '../lib/status.ts';
+
+interface Props {
+  dest: Destination;
+  rule: Rule;
+  href: string;
+  selected?: boolean;
+}
+const { dest, rule, href, selected = false } = Astro.props;
+const stay = stayText(rule.maxStayDays, rule.status).replace('Up to ', '');
+const card = dest.arrivalCard;
+const cardLine = card.required ? card.name : card.officialUrl ? `${card.name} (optional)` : 'No arrival card';
+---
+
+<a class="tile" href={href} data-tile={dest.id} aria-current={selected ? 'true' : undefined}>
+  <span class="tile-name">{dest.name}</span>
+  <span class="tile-stay">{stay}</span>
+  <Chip status={rule.status} />
+  <span class="tile-card">{cardLine}</span>
+</a>

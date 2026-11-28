@@ -8,6 +8,7 @@ import { REPORT_EMAIL, SITE_NAME } from '../config.ts';
   title="About and how we verify"
   description={`How ${SITE_NAME} collects entry requirements, what "verified" means, and how to report a wrong rule.`}
 >
+  <div class="wrap page">
   <h1>About {SITE_NAME}</h1>
   <p>
     {SITE_NAME} collects entry requirements for travel in Asia in one place: visas by passport,
@@ -30,8 +31,8 @@ import { REPORT_EMAIL, SITE_NAME } from '../config.ts';
     </ul>
   </section>
 
-  <section class="section">
-    <h2>Your data</h2>
+  <section class="section" id="privacy">
+    <h2>Privacy: your data</h2>
     <p>
       Your chosen passport and your trip plan are saved only in your own browser (localStorage). They are
       not sent to us. No account is needed.
@@ -54,4 +55,5 @@ import { REPORT_EMAIL, SITE_NAME } from '../config.ts';
       official source.
     </p>
   </section>
+  </div>
 </Base>

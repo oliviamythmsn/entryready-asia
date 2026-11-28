@@ -1,7 +1,8 @@
 ---
 /**
- * Passport validity checker. The calculation itself is in src/lib/validity.ts;
- * this file is only the form. Without JavaScript the rule is still shown in words.
+ * Passport validity checker (form only; used inside a Card).
+ * The calculation itself is in src/lib/validity.ts. Without JavaScript the
+ * rule is still shown in words.
  */
 interface Props {
   months: number;
@@ -12,39 +13,37 @@ interface Props {
 const { months, countryName, id } = Astro.props;
 const ruleText =
   months > 0
-    ? `${countryName} expects your passport to be valid for at least ${months} months from the day you arrive.`
-    : `${countryName} expects your passport to be valid for your whole stay.`;
+    ? `Valid for at least ${months} months from the day you arrive.`
+    : 'Valid for your whole stay.';
 ---
 
-<div class="panel panel--soft">
-  <p>{ruleText} Airlines may apply stricter rules.</p>
-  <form class="validity-checker" data-months={months} data-country={countryName} novalidate>
-    <div class="checker-grid">
-      <div class="field">
-        <label for={`${id}-arrival`}>Arrival date</label>
-        <input id={`${id}-arrival`} name="arrival" type="date" required />
-      </div>
-      <div class="field">
-        <label for={`${id}-expiry`}>Passport expiry date</label>
-        <input id={`${id}-expiry`} name="expiry" type="date" required />
-      </div>
-      {
-        months === 0 && (
-          <div class="field">
-            <label for={`${id}-departure`}>Departure date (optional)</label>
-            <input id={`${id}-departure`} name="departure" type="date" />
-          </div>
-        )
-      }
+<p><strong>{countryName} rule:</strong> {ruleText} Airlines may be stricter.</p>
+<form class="validity-checker" data-months={months} novalidate>
+  <div class="checker-grid">
+    <div class="field">
+      <label for={`${id}-arrival`}>Arrival date</label>
+      <input id={`${id}-arrival`} name="arrival" type="date" required />
     </div>
-    <button class="btn" type="submit">Check my passport</button>
-    <!-- The result is announced to screen readers when it changes -->
-    <div class="result" aria-live="polite"></div>
-  </form>
-</div>
+    <div class="field">
+      <label for={`${id}-expiry`}>Passport expiry</label>
+      <input id={`${id}-expiry`} name="expiry" type="date" required />
+    </div>
+  </div>
+  {
+    months === 0 && (
+      <div class="field">
+        <label for={`${id}-departure`}>Departure date (optional)</label>
+        <input id={`${id}-departure`} name="departure" type="date" />
+      </div>
+    )
+  }
+  <button class="btn btn--dark" type="submit">Check my passport</button>
+  <!-- The result is announced to screen readers when it changes -->
+  <div class="result" aria-live="polite"></div>
+</form>
 
 <script>
-  // Runs in the browser. Astro bundles this into a small JS file.
+  // Runs in the browser. Astro bundles this into one small JS file, once per page.
   import { checkValidity } from '../lib/validity.ts';
   import { parseDay } from '../lib/dates.ts';
 
@@ -60,11 +59,11 @@ const ruleText =
       const departure = parseDay(String(data.get('departure') ?? ''));
 
       if (!arrival || !expiry) {
-        show('warn', 'Enter both dates', 'Please enter your arrival date and your passport expiry date.');
+        show('fail', 'Enter both dates', 'Please enter your arrival date and your passport expiry date.');
         return;
       }
       if (departure && departure < arrival) {
-        show('warn', 'Check your dates', 'The departure date is before the arrival date.');
+        show('fail', 'Check your dates', 'The departure date is before the arrival date.');
         return;
       }
       const r = checkValidity(months, arrival, expiry, departure);

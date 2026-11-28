@@ -1,0 +1,21 @@
+---
+/** A white card with a heading. Used for the six detail cards and elsewhere. */
+interface Props {
+  title: string;
+  /** Heading level inside the card (default h3). */
+  level?: 'h2' | 'h3';
+  /** Optional small label above the title, e.g. "Visa". */
+  label?: string;
+  class?: string;
+  /** Any other attribute (e.g. hidden, data-*) is passed to the card element. */
+  [attr: string]: unknown;
+}
+const { title, level = 'h3', label, class: extra, ...rest } = Astro.props;
+const Heading = level;
+---
+
+<section class:list={['card', extra]} {...rest}>
+  {label && <p class="card-label">{label}</p>}
+  <Heading class="card-title">{title}</Heading>
+  <slot />
+</section>

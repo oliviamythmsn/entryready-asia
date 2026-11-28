@@ -182,6 +182,35 @@ export const DestinationSchema = z
   });
 
 /* ------------------------------------------------------------------ */
+/* updates.json: rule changes and traveller reports                     */
+/* ------------------------------------------------------------------ */
+
+/** An official rule change. Must link to the official source announcing it. */
+export const RuleChangeSchema = z.strictObject({
+  date: isoDate,
+  /** Destination id, e.g. "thailand". */
+  destinationId: slugId,
+  /** One or two plain sentences: what changed and from when. */
+  text: z.string().min(10),
+  sourceUrl: httpsUrl,
+});
+
+/** A traveller's report from the border: personal experience, NOT an official rule. */
+export const BorderReportSchema = z.strictObject({
+  date: isoDate,
+  destinationId: slugId,
+  /** Where it happened, e.g. "Bangkok Suvarnabhumi (BKK)". */
+  place: z.string().min(2),
+  text: z.string().min(10),
+});
+
+export const UpdatesFileSchema = z.strictObject({
+  $schema: z.string().optional(),
+  ruleChanges: z.array(RuleChangeSchema),
+  borderReports: z.array(BorderReportSchema),
+});
+
+/* ------------------------------------------------------------------ */
 /* TypeScript types (generated from the rules above)                   */
 /* ------------------------------------------------------------------ */
 
@@ -190,3 +219,5 @@ export type Destination = z.infer<typeof DestinationSchema>;
 export type Rule = z.infer<typeof RuleSchema>;
 export type Status = (typeof STATUSES)[number];
 export type ArrivalCard = Destination['arrivalCard'];
+export type RuleChange = z.infer<typeof RuleChangeSchema>;
+export type BorderReport = z.infer<typeof BorderReportSchema>;

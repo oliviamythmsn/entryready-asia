@@ -1,0 +1,54 @@
+---
+/** A list of dated update cards (rule changes or border reports), with an honest empty state. */
+import type { Destination } from '../data/schema.ts';
+import { formatDay, parseDay } from '../lib/dates.ts';
+
+interface Item {
+  date: string;
+  destinationId: string;
+  place?: string;
+  text: string;
+  sourceUrl?: string;
+}
+interface Props {
+  items: Item[];
+  destinations: Destination[];
+  /** Shown when there are no items. */
+  empty: string;
+  emptyMore?: string;
+  limit?: number;
+}
+const { items, destinations, empty, emptyMore, limit = 6 } = Astro.props;
+const nameOf = (id: string) => destinations.find((d) => d.id === id)?.name ?? id;
+---
+
+{
+  items.length === 0 ? (
+    <div class="empty-state">
+      <p>{empty}</p>
+      {emptyMore && <p>{emptyMore}</p>}
+    </div>
+  ) : (
+    <ul class="update-list">
+      {items.slice(0, limit).map((item) => (
+        <li class="update-card">
+          <p class="update-meta">
+            <time datetime={item.date}>{formatDay(parseDay(item.date)!)}</time>
+            <strong>
+              {nameOf(item.destinationId)}
+              {item.place && `, ${item.place}`}
+            </strong>
+          </p>
+          <p>{item.text}</p>
+          {item.sourceUrl && (
+            <p class="small" style="margin-top:6px">
+              <a href={item.sourceUrl} rel="noopener" target="_blank">
+                Official source<span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            </p>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}

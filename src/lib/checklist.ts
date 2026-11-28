@@ -30,7 +30,7 @@ export interface TripStop {
 /** The slice of destination data the planner needs (kept small so it can be sent to the browser). */
 export type PlannerDestination = Pick<
   Destination,
-  'id' | 'name' | 'arrivalCard' | 'passportValidityMonths' | 'onwardTicket'
+  'id' | 'name' | 'mainCity' | 'arrivalCard' | 'passportValidityMonths' | 'onwardTicket'
 > & {
   rules: Record<string, Rule>;
   /** Link to the passport+country page, per passport id. */
@@ -198,7 +198,7 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
       kind: 'document',
       title: 'Check your passport expiry date',
       detail:
-        'Some countries need 6 months of validity from arrival. Enter your expiry date above to check every stop.',
+        'Some countries need 6 months of validity from arrival. Add your expiry date in the trip planner to check every stop.',
       destinationId: first.dest.id,
       verified: true,
     });

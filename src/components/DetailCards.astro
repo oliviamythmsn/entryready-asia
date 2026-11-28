@@ -1,0 +1,181 @@
+---
+/**
+ * THE SIX-CARD DETAIL LAYOUT for one destination.
+ * Used on the home page (one per country, the selected one is shown) and on
+ * every /<passport>/<country>/ page.
+ *
+ * Only the Visa card and the "last verified" line depend on the passport.
+ * Pass several passports and each passport's version is rendered with
+ * data-for-passport; the home-page script shows the chosen one. Pass a single
+ * passport (country pages) and nothing is hidden.
+ */
+import Card from './Card.astro';
+import Chip from './Chip.astro';
+import VerifiedBadge from './VerifiedBadge.astro';
+import ValidityChecker from './ValidityChecker.astro';
+import ToggleButton from './ToggleButton.astro';
+import type { Destination, Passport } from '../data/schema.ts';
+import { stayText } from '../lib/status.ts';
+import { pairPath } from '../data/load.ts';
+import { REPORT_EMAIL } from '../config.ts';
+
+interface Props {
+  dest: Destination;
+  passports: Passport[];
+  /** The passport shown when the page first loads. */
+  activePassportId: string;
+  /** Show the "<Country> for <Passport> passport holders" heading (home page). */
+  showHeading?: boolean;
+  /** Show a link to the full country page (home page). */
+  showFullPageLink?: boolean;
+}
+const { dest, passports, activePassportId, showHeading = false, showFullPageLink = false } = Astro.props;
+const many = passports.length > 1;
+// Card headings sit under the h2 on the home page, directly under the page h1 elsewhere.
+const cardLevel = showHeading ? 'h3' : 'h2';
+/** Attributes for a passport-specific element. */
+const variant = (pid: string) =>
+  many ? { 'data-for-passport': pid, hidden: pid !== activePassportId } : {};
+
+const card = dest.arrivalCard;
+const domain = card.officialUrl ? new URL(card.officialUrl).hostname : null;
+const onwardLabel = {
+  required: 'Required',
+  may_be_asked: 'May be asked for',
+  not_required: 'Not usually required',
+}[dest.onwardTicket.rule];
+---
+
+<div class="detail-head">
+  {
+    showHeading &&
+      passports.map((p) => (
+        <h2 {...variant(p.id)}>
+          {dest.name} for {p.holderName} passport holders
+        </h2>
+      ))
+  }
+  {
+    passports.map((p) => {
+      const rule = dest.rules[p.id]!;
+      return (
+        <p class="detail-meta" {...variant(p.id)}>
+          <span>Last verified:</span>
+          {rule.verified && rule.lastVerified ? (
+            <time datetime={rule.lastVerified}>{rule.lastVerified}</time>
+          ) : (
+            <VerifiedBadge verified={false} lastVerified={null} compact />
+          )}
+          <span aria-hidden="true">·</span>
+          <span>
+            Source:{' '}
+            <a href={rule.sourceUrl} rel="noopener" target="_blank">
+              {new URL(rule.sourceUrl).hostname}
+              <span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          </span>
+        </p>
+      );
+    })
+  }
+</div>
+
+<div class="detail-grid">
+  <!-- 1. Visa (depends on passport) -->
+  {
+    passports.map((p) => {
+      const rule = dest.rules[p.id]!;
+      return (
+        <Card level={cardLevel} title={`Visa for ${p.holderName} passports`} label="Visa" {...variant(p.id)}>
+          <div class="visa-top">
+            <Chip status={rule.status} big />
+            <span class="visa-stay">{stayText(rule.maxStayDays, rule.status)}</span>
+          </div>
+          <p>
+            <strong>{rule.actionText}</strong>
+          </p>
+          {rule.notes && <p class="muted">{rule.notes}</p>}
+          <p>
+            <VerifiedBadge verified={rule.verified} lastVerified={rule.lastVerified} />
+          </p>
+        </Card>
+      );
+    })
+  }
+
+  <!-- 2. Arrival card -->
+  <Card level={cardLevel} title={card.officialUrl ? card.name : 'No arrival card'} label="Arrival card">
+    <p>
+      {card.required && <strong>Required for every traveller. </strong>}
+      {!card.officialUrl && <strong>Not needed. </strong>}
+      {card.windowText}
+    </p>
+    {
+      card.officialUrl && (
+        <>
+          <a class="btn" href={card.officialUrl} rel="noopener" target="_blank">
+            Open the official site (free)
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+          <div class="notice notice--scam" role="note">
+            <span class="notice-icon" aria-hidden="true">!</span>
+            <p>
+              <strong>Look-alike sites charge fees.</strong> The official address is <strong>{domain}</strong>.
+              Check the address bar before entering passport details.
+            </p>
+          </div>
+        </>
+      )
+    }
+  </Card>
+
+  <!-- 3. Passport validity -->
+  <Card level={cardLevel} title="Passport validity check" label="Passport">
+    <ValidityChecker months={dest.passportValidityMonths} countryName={dest.name} id={`v-${dest.id}`} />
+  </Card>
+
+  <!-- 4. Proof -->
+  <Card level={cardLevel} title="Proof you may be asked for" label="At the border">
+    <dl>
+      <div>
+        <dt>Onward or return ticket: {onwardLabel}</dt>
+        <dd>{dest.onwardTicket.notes}</dd>
+      </div>
+      <div>
+        <dt>Accommodation</dt>
+        <dd>{dest.accommodationProof}</dd>
+      </div>
+      <div>
+        <dt>Funds</dt>
+        <dd>{dest.proofOfFunds}</dd>
+      </div>
+    </dl>
+  </Card>
+
+  <!-- 5. Customs -->
+  <Card level={cardLevel} title="Customs and medicines" label="Customs">
+    <ul>
+      {dest.customs.map((note) => <li>{note}</li>)}
+    </ul>
+  </Card>
+
+  <!-- 6. Transit -->
+  <Card level={cardLevel} title="Changing planes here?" label="Transit">
+    <p>{dest.transit}</p>
+    <ToggleButton storeKey={`follow:${dest.id}`} label={`Follow ${dest.name} for rule changes`} />
+  </Card>
+</div>
+
+<p class="detail-foot">
+  {
+    showFullPageLink &&
+      passports.map((p) => (
+        <a href={pairPath(p, dest)} {...variant(p.id)}>
+          Full page: {dest.name} for {p.holderName} passports →
+        </a>
+      ))
+  }
+  <a href={`mailto:${REPORT_EMAIL}?subject=${encodeURIComponent(`Wrong rule: ${dest.name}`)}`}>
+    Report a wrong rule ({REPORT_EMAIL})
+  </a>
+</p>

@@ -1,0 +1,21 @@
+---
+/** Heading + optional intro for a band/section. Put extra content (e.g. a link) in the slot. */
+interface Props {
+  title: string;
+  intro?: string;
+  /** id for the heading, so the section can use aria-labelledby and #links. */
+  id?: string;
+  level?: 'h1' | 'h2';
+}
+const { title, intro, id, level = 'h2' } = Astro.props;
+const Heading = level;
+const hasSlot = Astro.slots.has('default');
+---
+
+<div class:list={['section-heading', { 'section-heading--split': hasSlot }]}>
+  <div>
+    <Heading id={id}>{title}</Heading>
+    {intro && <p>{intro}</p>}
+  </div>
+  {hasSlot && <slot />}
+</div>

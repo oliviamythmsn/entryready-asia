@@ -2,8 +2,10 @@
 /**
  * Shared page layout: <head> (SEO + social preview tags), header, footer.
  * Every page wraps its content in <Base title="…" description="…">.
+ * Pages decide their own bands/sections; use <div class="wrap"> for normal width.
  */
 import '../styles/global.css';
+import StampLogo from '../components/StampLogo.astro';
 import { SITE_NAME, REPORT_EMAIL } from '../config.ts';
 
 interface Props {
@@ -11,25 +13,25 @@ interface Props {
   title: string;
   /** 1–2 sentence summary for search engines and link previews (aim for under 160 characters). */
   description: string;
-  /** Set true on the home page so the title is not "X | EntryReady Asia | EntryReady Asia". */
+  /** Set true on the home page so the title is not repeated. */
   isHome?: boolean;
 }
 
 const { title, description, isHome = false } = Astro.props;
 const fullTitle = isHome ? title : `${title} | ${SITE_NAME}`;
-// Canonical address of this page, e.g. https://…/hong-kong-passport/japan/
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL('/og.png', Astro.site).href;
 const path = Astro.url.pathname;
 
-// Main navigation. aria-current marks the page you are on.
+// Main navigation. Home-page sections are linked with /#… so they work from every page.
 const nav = [
-  { href: '/', label: 'Destinations' },
+  { href: '/', label: 'Visa check' },
   { href: '/arrival-cards/', label: 'Arrival cards' },
   { href: '/trip-planner/', label: 'Trip planner' },
-  { href: '/about/', label: 'About' },
+  { href: '/#changes', label: 'Rule changes' },
 ];
-const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const isCurrent = (href: string) =>
+  href === '/' ? path === '/' || /-passport\//.test(path) : !href.includes('#') && path.startsWith(href);
 ---
 
 <!doctype html>
@@ -42,7 +44,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap.xml" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#c8341f" />
 
     <!-- Open Graph / social previews (WhatsApp, Facebook, LinkedIn, X…) -->
     <meta property="og:type" content="website" />
@@ -61,9 +63,8 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap"
     />
-    <slot name="head" />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -71,10 +72,7 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
     <header class="site-header">
       <div class="wrap">
         <a class="logo" href="/">
-          <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true">
-            <rect width="32" height="32" rx="7" fill="#c8341f"></rect>
-            <path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
-          </svg>
+          <StampLogo />
           {SITE_NAME}
         </a>
         <nav class="site-nav" aria-label="Main">
@@ -90,32 +88,45 @@ const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWi
             }
           </ul>
         </nav>
+        <div class="header-tools">
+          <label class="sr-only" for="lang-select">Language</label>
+          <!-- Only English exists today; other languages are planned (see CLAUDE.md). -->
+          <select id="lang-select" class="lang-select">
+            <option value="en" selected>English</option>
+            <option disabled>繁體中文 (soon)</option>
+            <option disabled>简体中文 (soon)</option>
+            <option disabled>한국어 (soon)</option>
+          </select>
+          <a class="btn btn--dark btn--small" href="/#app">Get the app</a>
+        </div>
       </div>
     </header>
 
     <main id="main">
-      <div class="wrap">
-        <slot />
-      </div>
+      <slot />
     </main>
 
     <footer class="site-footer">
       <div class="wrap">
-        <ul class="footer-links">
-          <li><a href="/">Destinations</a></li>
-          <li><a href="/arrival-cards/">Arrival cards</a></li>
-          <li><a href="/trip-planner/">Trip planner</a></li>
-          <li><a href="/about/">About &amp; how we verify</a></li>
-        </ul>
         <p class="disclaimer">
           <strong>{SITE_NAME} is an independent guide, not a government service.</strong> Entry rules
           change without notice. Always confirm with the official sources linked on each page and with
-          your airline before you travel. We are not responsible for decisions made at the border.
+          your airline before you travel. Rules marked "Not yet verified" have not been checked against
+          their source.
         </p>
-        <p class="muted small">
-          Spotted a wrong rule? Email <a href={`mailto:${REPORT_EMAIL}`}>{REPORT_EMAIL}</a>.
-        </p>
+        <ul class="footer-links">
+          <li><a href={`mailto:${REPORT_EMAIL}`}>Contact</a></li>
+          <li><a href="/about/">About &amp; how we verify</a></li>
+          <li><a href="/about/#privacy">Privacy</a></li>
+          <li><a href={`mailto:${REPORT_EMAIL}?subject=${encodeURIComponent('Wrong rule report')}`}>Report a wrong rule</a></li>
+        </ul>
+        <p class="footer-small">Reports: {REPORT_EMAIL}</p>
       </div>
     </footer>
+
+    <script>
+      import { initToggles } from '../scripts/toggles.ts';
+      initToggles();
+    </script>
   </body>
 </html>

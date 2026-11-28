@@ -1,0 +1,18 @@
+---
+/** Status chip: tinted colour + symbol + TEXT label (never colour alone). */
+import type { Status } from '../data/schema.ts';
+import { STATUS_INFO } from '../lib/status.ts';
+
+interface Props {
+  status: Status;
+  /** Larger version for the visa card. */
+  big?: boolean;
+}
+const { status, big = false } = Astro.props;
+const info = STATUS_INFO[status];
+---
+
+<span class:list={['chip', `chip--${info.tone}`, { 'chip--big': big }]}>
+  <span class="chip-icon" aria-hidden="true">{info.icon}</span>
+  <span>{info.label}</span>
+</span>

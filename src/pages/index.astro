@@ -1,118 +1,190 @@
 ---
 /**
- * HOME PAGE: passport picker + grid of destinations.
- * Every card contains one small block per passport; the script at the bottom
- * shows the block for the chosen passport. Without JavaScript, the first
- * passport is shown and the "Browse by passport" links still work.
+ * HOME PAGE, top to bottom:
+ *  1. Hero (red band): heading, passport pickers, destination tiles
+ *  2. Detail: six cards for the selected country
+ *  3. Arrival cards directory (grey band)
+ *  4. Trip planner preview (built in the browser from the saved trip or an example)
+ *  5. Rule changes + reports from the border (grey band, from data/updates.json)
+ *  6. App band (dark)
+ * Interactivity lives in src/scripts/home.ts. Without JavaScript, the first
+ * passport and first country are shown, and every tile links to its full page.
  */
 import Base from '../layouts/Base.astro';
-import StatusChip from '../components/StatusChip.astro';
-import VerifiedBadge from '../components/VerifiedBadge.astro';
+import Tile from '../components/Tile.astro';
+import DetailCards from '../components/DetailCards.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ArrivalCardsTable from '../components/ArrivalCardsTable.astro';
+import UpdatesList from '../components/UpdatesList.astro';
 import { loadData, getRule, pairPath } from '../data/load.ts';
-import { stayText } from '../lib/status.ts';
-import { SITE_NAME, TAGLINE } from '../config.ts';
+import { buildPlannerData, toScriptJson } from '../data/planner-data.ts';
+import {
+  SITE_NAME,
+  HERO_HEADING,
+  HERO_SUBHEADING,
+  REPORT_EMAIL,
+  APP_STORE_URL,
+  GOOGLE_PLAY_URL,
+} from '../config.ts';
 
-const { passports, destinations } = loadData();
+const data = loadData();
+const { passports, destinations, ruleChanges, borderReports } = data;
 const defaultPassport = passports[0]!;
+const defaultDest = destinations[0]!;
+const heading = HERO_HEADING.replace('{count}', String(destinations.length));
+
+/** Extra documents a traveller may hold. Not yet used to change the results (see the note shown). */
+const extraDocs = [
+  { id: '', label: 'Nothing else' },
+  { id: 'us-visa', label: 'A valid US visa' },
+  { id: 'uk-visa', label: 'A valid UK visa' },
+  { id: 'schengen-visa', label: 'A Schengen visa' },
+  { id: 'residence', label: 'A residence permit (another country)' },
+];
 ---
 
 <Base
   isHome
-  title={`${SITE_NAME}: entry requirements for travel in Asia`}
-  description={`Visa rules, arrival cards and passport validity for ${destinations.map((d) => d.name).join(', ')}, by passport, with official sources.`}
+  title={`${SITE_NAME}: visa rules, arrival cards and passport checks for Asia`}
+  description={`Visa rules by passport, official arrival-card links and passport validity checks for ${destinations.map((d) => d.name).join(', ')}, with the official source for every rule.`}
 >
-  <section class="hero">
-    <h1>Know what you need before you fly</h1>
-    <p>{TAGLINE}</p>
-  </section>
+  <!-- 1. HERO -->
+  <section class="band band--accent hero" aria-labelledby="hero-heading">
+    <div class="wrap">
+      <h1 id="hero-heading">{heading}</h1>
+      <p class="hero-sub">{HERO_SUBHEADING}</p>
 
-  <div class="picker field">
-    <label for="passport-picker">Your passport</label>
-    <select id="passport-picker" data-passport-picker>
+      <div class="hero-pickers">
+        <div class="field">
+          <label for="passport-picker">Passport I'm carrying</label>
+          <select id="passport-picker" data-passport-picker>
+            {passports.map((p) => <option value={p.id}>{p.name}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="extra-picker">I also hold</label>
+          <select id="extra-picker" data-extra-picker>
+            {extraDocs.map((d) => <option value={d.id}>{d.label}</option>)}
+          </select>
+        </div>
+      </div>
+      <p class="hero-note" data-extra-note hidden aria-live="polite">
+        Holding <span data-extra-name></span> can change visa or transit rules for some countries (for
+        example, visa-free transit). The results below don't account for it yet: check each country's
+        notes and official source.
+      </p>
+
+      <h2 class="sr-only">Destinations</h2>
       {
         passports.map((p) => (
-          <option value={p.id} selected={p.id === defaultPassport.id}>
-            {p.name}
-          </option>
+          <ul class="tile-grid" data-for-passport={p.id} hidden={p.id !== defaultPassport.id}>
+            {destinations.map((d) => (
+              <li>
+                <Tile dest={d} rule={getRule(d, p.id)} href={pairPath(p, d)} selected={d.id === defaultDest.id} />
+              </li>
+            ))}
+          </ul>
         ))
       }
-    </select>
-    <p class="field-hint">Your choice is remembered on this device only.</p>
-  </div>
-
-  <h2 id="destinations-heading">
-    Destinations for <span data-passport-name>{defaultPassport.name}</span> passport holders
-  </h2>
-  <ul class="dest-grid" aria-labelledby="destinations-heading">
-    {
-      destinations.map((dest) => (
-        <li>
-          {passports.map((p) => {
-            const rule = getRule(dest, p.id);
-            return (
-              <div class="dest-card" data-for-passport={p.id} hidden={p.id !== defaultPassport.id}>
-                <h3>
-                  <a href={pairPath(p, dest)}>{dest.name}</a>
-                </h3>
-                <div class="dest-meta">
-                  <StatusChip status={rule.status} />
-                  <span class="dest-stay">{stayText(rule.maxStayDays, rule.status)}</span>
-                </div>
-                <p class="small muted" style="margin:0">
-                  Arrival card:{' '}
-                  {dest.arrivalCard.required ? dest.arrivalCard.name : dest.arrivalCard.officialUrl ? 'optional' : 'not needed'}
-                </p>
-                <VerifiedBadge verified={rule.verified} lastVerified={rule.lastVerified} compact />
-                <span class="dest-arrow" aria-hidden="true">
-                  Full requirements →
-                </span>
-              </div>
-            );
-          })}
-        </li>
-      ))
-    }
-  </ul>
-
-  <section class="section">
-    <h2>Browse by passport</h2>
-    {
-      passports.map((p) => (
-        <p>
-          <strong>{p.name}:</strong>{' '}
-          {destinations.map((d, i) => (
-            <>
-              {i > 0 && ' · '}
-              <a href={pairPath(p, d)}>{d.name}</a>
-            </>
-          ))}
-        </p>
-      ))
-    }
+    </div>
   </section>
+
+  <!-- 2. DETAIL for the selected country -->
+  <section class="band" id="detail" aria-label="Entry requirements for the selected country">
+    <div class="wrap">
+      {
+        destinations.map((d) => (
+          <div data-detail={d.id} hidden={d.id !== defaultDest.id} tabindex="-1">
+            <DetailCards
+              dest={d}
+              passports={passports}
+              activePassportId={defaultPassport.id}
+              showHeading
+              showFullPageLink
+            />
+          </div>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- 3. ARRIVAL CARDS -->
+  <section class="band band--grey" aria-labelledby="cards-heading">
+    <div class="wrap">
+      <SectionHeading
+        id="cards-heading"
+        title="Official arrival cards, all free"
+        intro="Every link goes to a government website. Sites that charge for these forms are not official."
+      >
+        <a class="text-link" href="/arrival-cards/">All arrival cards →</a>
+      </SectionHeading>
+      <ArrivalCardsTable destinations={destinations} />
+    </div>
+  </section>
+
+  <!-- 4. TRIP PREVIEW (filled in by src/scripts/home.ts) -->
+  <section class="band" id="trip" aria-labelledby="trip-heading">
+    <div class="wrap">
+      <SectionHeading id="trip-heading" title="Your trip">
+        <a class="btn btn--outline" href="/trip-planner/">Open the trip planner</a>
+      </SectionHeading>
+      <p class="muted" data-trip-intro>Plan up to four stops and get a dated checklist for each one.</p>
+      <ul class="stop-cards" data-trip-cards></ul>
+      <noscript><p>The trip preview needs JavaScript. <a href="/trip-planner/">Open the trip planner</a>.</p></noscript>
+    </div>
+  </section>
+
+  <!-- 5. RULE CHANGES + BORDER REPORTS -->
+  <section class="band band--grey" id="changes" aria-label="Rule changes and reports">
+    <div class="wrap two-col">
+      <div>
+        <SectionHeading title="Rule changes this month" />
+        <UpdatesList
+          items={ruleChanges}
+          destinations={destinations}
+          empty="No rule changes recorded yet."
+          emptyMore="When an official source announces a change, it will be listed here with a link to that source."
+        />
+      </div>
+      <div>
+        <SectionHeading title="Reports from the border" />
+        <UpdatesList
+          items={borderReports}
+          destinations={destinations}
+          empty="No traveller reports yet."
+          emptyMore={`Were you asked for something unexpected at a border? Tell us at ${REPORT_EMAIL}. Reports are personal experiences, not official rules.`}
+        />
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. APP BAND -->
+  <section class="band band--dark" id="app" aria-labelledby="app-heading">
+    <div class="wrap app-band">
+      <div>
+        <h2 id="app-heading">Reminders on the day each card opens</h2>
+        <p>
+          An app is planned that reminds you when each arrival-card window opens and when to apply for a
+          visa. It isn't available yet. Until then, use the trip planner and copy your checklist.
+        </p>
+      </div>
+      <div class="store-buttons">
+        <a class="store-btn" href={APP_STORE_URL ?? '#app'} aria-disabled={APP_STORE_URL ? undefined : 'true'}>
+          <small>{APP_STORE_URL ? 'Download on the' : 'Coming soon to the'}</small>
+          <strong>App Store</strong>
+        </a>
+        <a class="store-btn" href={GOOGLE_PLAY_URL ?? '#app'} aria-disabled={GOOGLE_PLAY_URL ? undefined : 'true'}>
+          <small>{GOOGLE_PLAY_URL ? 'Get it on' : 'Coming soon to'}</small>
+          <strong>Google Play</strong>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Data for the trip preview (read with JSON.parse, never executed). -->
+  <script is:inline type="application/json" id="planner-data" set:html={toScriptJson(buildPlannerData(data))} />
 </Base>
 
 <script>
-  import { getSavedPassport, savePassport } from '../scripts/passport-store.ts';
-
-  const picker = document.querySelector<HTMLSelectElement>('[data-passport-picker]')!;
-  const nameEl = document.querySelector<HTMLElement>('[data-passport-name]')!;
-
-  /** Show the cards for one passport and hide the others. */
-  function apply(id: string) {
-    document.querySelectorAll<HTMLElement>('[data-for-passport]').forEach((el) => {
-      el.hidden = el.dataset.forPassport !== id;
-    });
-    nameEl.textContent = picker.selectedOptions[0]?.textContent?.trim() ?? '';
-  }
-
-  // Restore the saved passport (only if it still exists in the list).
-  const saved = getSavedPassport();
-  if (saved && [...picker.options].some((o) => o.value === saved)) picker.value = saved;
-  apply(picker.value);
-
-  picker.addEventListener('change', () => {
-    savePassport(picker.value);
-    apply(picker.value);
-  });
+  import '../scripts/home.ts';
 </script>

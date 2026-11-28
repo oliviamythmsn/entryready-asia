@@ -33,8 +33,13 @@ The owner is a beginner. Explain commands before running them, use plain languag
   No server, no paid database.
 - Mobile first. Accessible: real buttons/links/labels, visible focus, 44px tap targets, status chips
   always show text (never colour alone), good contrast.
-- Design: white background, near-black text, one accent vermilion `#c8341f`, Archivo headings,
-  Inter body (Google Fonts). Tokens are at the top of `src/styles/global.css`.
+- Design: white background, near-black text `#15171c`, one accent vermilion `#c8341f`, light warm grey
+  bands `#f4f2ee`, dark bands `#15171c`, thin borders `#e4e2de`. Headings Archivo 800 (line-height 1.05,
+  slight negative letter-spacing); body Inter 16–17px. Radius 12px cards, 8px buttons/inputs. No
+  gradients, no emoji, no heavy shadows. Tokens at the top of `src/styles/global.css`.
+  Must look right at 360px, 720px and 1280px; no horizontal page scroll (tables scroll inside `.table-wrap`).
+- Honesty in the UI: never claim features or checks that don't exist (no "checked daily", fake updates,
+  live alerts or app downloads). Unbuilt features show "Coming soon". Hero text lives in `src/config.ts`.
 
 ## Commands
 - `npm install`: install tools (first time only)
@@ -67,12 +72,21 @@ The owner is a beginner. Explain commands before running them, use plain languag
 - `src/data/load.ts`: reads and validates all JSON; cross-file checks; `pairPath()` builds URLs
 - `src/lib/`: pure logic, no DOM (reusable for email reminders, tests, a future API)
   - `dates.ts` (UTC calendar-day maths), `status.ts` (labels/tones), `validity.ts`, `checklist.ts`
-- `src/components/`: StatusChip, VerifiedBadge, ArrivalCardBox, ValidityChecker
+- `src/components/` (reuse these; don't copy markup):
+  - `Chip` (status chip), `Tile` (hero destination tile, a real link), `Card`, `SectionHeading`,
+    `VerifiedBadge`, `StampLogo`, `ToggleButton` (aria-pressed, saved locally)
+  - `DetailCards`: the six-card layout (Visa, Arrival card, Passport validity, Proof, Customs, Transit),
+    used on the home page and every country page
+  - `ValidityChecker`, `ArrivalCardsTable`, `UpdatesList`
 - `src/layouts/Base.astro`: head/SEO/Open Graph, header, footer disclaimer
 - `src/pages/`: `index`, `[passport]/[destination]` (generated pairs), `arrival-cards`, `trip-planner`,
   `about`, `404`, `sitemap.xml.ts`, `robots.txt.ts`
-- `src/scripts/`: browser code (`planner.ts`, `passport-store.ts`); localStorage keys
-  `entryready:passport`, `entryready:trip`
+- `src/scripts/`: browser code (`home.ts`, `planner.ts`, `toggles.ts`, `passport-store.ts`);
+  localStorage keys `entryready:passport`, `entryready:trip`, `entryready:destination`,
+  `entryready:extra`, `entryready:toggles`
+- `src/data/planner-data.ts`: slimmed data sent to the browser for the planner/trip preview
+- `data/updates.json`: `ruleChanges` (date, destinationId, text, sourceUrl) and `borderReports`
+  (date, destinationId, place, text). Only real entries: never invent examples.
 - `scripts/check-data.ts`, `scripts/make-json-schema.ts`: Node scripts run with tsx
 - `public/`: favicon, `og.png` (social image), `_headers` (Cloudflare security headers)
 - `wrangler.jsonc`: Cloudflare Worker settings (static assets from `dist/`, 404 page, trailing slashes)

@@ -23,7 +23,7 @@ export const STATUS_INFO: Record<Status, StatusInfo> = {
   online_permit: { label: 'Online permit', icon: '◷', tone: 'prep', help: 'Apply for an online travel permit before you fly.', applyNoun: 'online travel permit' },
   evisa: { label: 'eVisa', icon: '◷', tone: 'prep', help: 'Apply online for an electronic visa before you fly.', applyNoun: 'eVisa' },
   visa_required: { label: 'Visa required', icon: '!', tone: 'stop', help: 'Apply for a visa before you travel.', applyNoun: 'visa' },
-  citizen: { label: 'Citizen / resident', icon: '⌂', tone: 'home', help: 'You have the right to enter.', applyNoun: 'entry' },
+  citizen: { label: 'Your country', icon: '⌂', tone: 'home', help: 'You have the right to enter.', applyNoun: 'entry' },
 };
 
 /** Statuses that need an application BEFORE travel (used by the trip planner). */

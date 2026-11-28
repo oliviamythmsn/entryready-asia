@@ -8,7 +8,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { z } from 'zod';
-import { DestinationSchema, PassportsFileSchema } from '../src/data/schema.ts';
+import { DestinationSchema, PassportsFileSchema, UpdatesFileSchema } from '../src/data/schema.ts';
 
 const write = (file: string, schema: z.ZodType) => {
   const json = z.toJSONSchema(schema, { unrepresentable: 'any' });
@@ -18,3 +18,4 @@ const write = (file: string, schema: z.ZodType) => {
 
 write('data/destination.schema.json', DestinationSchema);
 write('data/passports.schema.json', PassportsFileSchema);
+write('data/updates.schema.json', UpdatesFileSchema);

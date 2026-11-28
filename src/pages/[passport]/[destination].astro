@@ -3,25 +3,22 @@
  * PASSPORT + DESTINATION PAGE, e.g. /hong-kong-passport/japan/
  *
  * Astro builds one static page for every passport × destination pair
- * (getStaticPaths below). Add a country file or a passport and the new
- * pages appear automatically on the next build.
+ * (getStaticPaths below). The content is the same six-card layout as the
+ * home page (src/components/DetailCards.astro).
  */
 import Base from '../../layouts/Base.astro';
-import StatusChip from '../../components/StatusChip.astro';
-import VerifiedBadge from '../../components/VerifiedBadge.astro';
-import ArrivalCardBox from '../../components/ArrivalCardBox.astro';
-import ValidityChecker from '../../components/ValidityChecker.astro';
+import DetailCards from '../../components/DetailCards.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
 import { loadData, getRule, pairPath } from '../../data/load.ts';
 import type { Destination, Passport } from '../../data/schema.ts';
 import { STATUS_INFO, stayText } from '../../lib/status.ts';
-import { REPORT_EMAIL } from '../../config.ts';
 
 export function getStaticPaths() {
   const { passports, destinations } = loadData();
   return passports.flatMap((passport) =>
     destinations.map((destination) => ({
       params: { passport: passport.slug, destination: destination.id },
-      props: { passport, destination, passports },
+      props: { passport, destination, passports, destinations },
     })),
   );
 }
@@ -30,178 +27,83 @@ interface Props {
   passport: Passport;
   destination: Destination;
   passports: Passport[];
+  destinations: Destination[];
 }
 
-const { passport, destination: dest, passports } = Astro.props;
+const { passport, destination: dest, passports, destinations } = Astro.props;
 const rule = getRule(dest, passport.id);
 const status = STATUS_INFO[rule.status];
 const stay = stayText(rule.maxStayDays, rule.status);
-// Country-level facts count as verified only once a human has set lastVerified.
-const countryVerified = dest.lastVerified !== null;
-const anythingUnverified = !rule.verified || !countryVerified;
+const anythingUnverified = !rule.verified || dest.lastVerified === null;
 
 const title = `${dest.name} entry requirements for ${passport.holderName} passport holders`;
 const description =
   `${dest.name} entry requirements for ${passport.holderName} passport holders: ` +
   `${status.label.toLowerCase()}, ${stay.toLowerCase()}. Arrival card, passport validity, onward ticket, customs and official sources.`;
-
-const onwardLabel = {
-  required: 'Required',
-  may_be_asked: 'May be asked for',
-  not_required: 'Not usually required',
-}[dest.onwardTicket.rule];
-
-// Pre-filled "Report a wrong rule" email.
-const pageUrl = new URL(pairPath(passport, dest), Astro.site).href;
-const reportHref =
-  `mailto:${REPORT_EMAIL}?subject=${encodeURIComponent(`Wrong rule: ${dest.name}, ${passport.name} passport`)}` +
-  `&body=${encodeURIComponent(`Page: ${pageUrl}\n\nWhat is wrong:\n\nOfficial source showing the correct rule (link):\n`)}`;
-
-const fieldId = `${passport.id}-${dest.id}`;
 ---
 
 <Base title={title} description={description}>
-  <nav class="breadcrumbs" aria-label="Breadcrumb">
-    <ol>
-      <li><a href="/">Destinations</a></li>
-      <li><span>{dest.name}</span></li>
-      <li><span aria-current="page">{passport.name} passport</span></li>
-    </ol>
-  </nav>
+  <div class="wrap page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Visa check</a></li>
+        <li><span>{dest.name}</span></li>
+        <li><span aria-current="page">{passport.name} passport</span></li>
+      </ol>
+    </nav>
 
-  <h1>{title}</h1>
+    <h1>{title}</h1>
 
-  {
-    anythingUnverified && (
-      <div class="notice notice--warn" role="note">
-        <span class="notice-icon" aria-hidden="true">⚠</span>
-        <p>
-          <strong>Not yet verified.</strong> Some information on this page has not been checked against
-          the official sources yet. Use the official links below to confirm before you travel.
-        </p>
-      </div>
-    )
-  }
+    {
+      anythingUnverified && (
+        <div class="notice notice--warn notice-block" role="note">
+          <span class="notice-icon" aria-hidden="true">⚠</span>
+          <p>
+            <strong>Not yet verified.</strong> Some information on this page has not been checked
+            against the official sources yet. Use the official links to confirm before you travel.
+          </p>
+        </div>
+      )
+    }
 
-  <!-- Summary: the answer first -->
-  <section class="summary" aria-labelledby="summary-heading">
-    <h2 id="summary-heading" class="sr-only">Summary</h2>
-    <div class="summary-top">
-      <StatusChip status={rule.status} />
-      <span class="summary-stay">{stay}</span>
-    </div>
-    <p class="action">{rule.actionText}</p>
-    {rule.notes && <p class="muted">{rule.notes}</p>}
-    <p class="small" style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0">
-      <VerifiedBadge verified={rule.verified} lastVerified={rule.lastVerified} />
-      <a href={rule.sourceUrl} rel="noopener" target="_blank">
-        Official source<span class="sr-only"> (opens in a new tab)</span>
-      </a>
-    </p>
-  </section>
+    <DetailCards dest={dest} passports={[passport]} activePassportId={passport.id} />
 
-  <section aria-labelledby="other-heading">
-    <h2 id="other-heading" class="h3" style="font-size:1rem">Other passports for {dest.name}</h2>
-    <ul class="other-passports">
-      {
-        passports
-          .filter((p) => p.id !== passport.id)
-          .map((p) => (
-            <li>
-              <a href={pairPath(p, dest)}>{p.name}</a>
-            </li>
-          ))
-      }
-    </ul>
-  </section>
-
-  <section class="section" aria-labelledby="card-heading">
-    <h2 id="card-heading">Arrival card</h2>
-    <ArrivalCardBox card={dest.arrivalCard} countryName={dest.name} />
-  </section>
-
-  <section class="section" aria-labelledby="validity-heading">
-    <h2 id="validity-heading">Passport validity</h2>
-    <ValidityChecker months={dest.passportValidityMonths} countryName={dest.name} id={fieldId} />
-  </section>
-
-  <section class="section" aria-labelledby="proof-heading">
-    <h2 id="proof-heading">Onward ticket and proof you may be asked for</h2>
-    <div class="facts">
-      <div class="panel">
-        <h3>Onward or return ticket: {onwardLabel}</h3>
-        <p style="margin:0">{dest.onwardTicket.notes}</p>
-      </div>
-      <div class="panel">
-        <h3>Proof of funds</h3>
-        <p style="margin:0">{dest.proofOfFunds}</p>
-      </div>
-      <div class="panel">
-        <h3>Accommodation</h3>
-        <p style="margin:0">{dest.accommodationProof}</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="customs-heading">
-    <h2 id="customs-heading">Customs and medicines</h2>
-    <div class="panel">
-      <ul class="clean">
-        {dest.customs.map((note) => <li>{note}</li>)}
-      </ul>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="transit-heading">
-    <h2 id="transit-heading">Transit</h2>
-    <div class="panel">
-      <p style="margin:0">{dest.transit}</p>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="sources-heading">
-    <h2 id="sources-heading">Official sources</h2>
-    <div class="panel">
-      <ul class="clean">
+    <section class="section" aria-labelledby="other-passports">
+      <SectionHeading id="other-passports" title={`${dest.name} with another passport`} />
+      <ul class="pill-list">
         {
-          dest.sources.map((s) => (
-            <li>
-              <a href={s.url} rel="noopener" target="_blank">
-                {s.title}
-                <span class="sr-only"> (opens in a new tab)</span>
-              </a>{' '}
-              <span class="domain small">{new URL(s.url).hostname}</span>
-            </li>
-          ))
+          passports
+            .filter((p) => p.id !== passport.id)
+            .map((p) => (
+              <li>
+                <a href={pairPath(p, dest)}>{p.name}</a>
+              </li>
+            ))
         }
       </ul>
-      <p class="small" style="margin:14px 0 0">
-        <span class="muted">Country information (arrival card, validity, customs, transit):</span>{' '}
-        <VerifiedBadge verified={countryVerified} lastVerified={dest.lastVerified} />
-      </p>
-      <p class="small" style="margin:8px 0 0">
-        <span class="muted">Visa rule for {passport.name} passports:</span>{' '}
-        <VerifiedBadge verified={rule.verified} lastVerified={rule.lastVerified} />
-      </p>
-    </div>
-  </section>
+    </section>
 
-  <section class="section" aria-labelledby="report-heading">
-    <h2 id="report-heading">Something wrong?</h2>
-    <p>
-      If a rule on this page is out of date, please tell us and include a link to the official source.
-    </p>
-    <p>
-      <a class="btn btn--ghost" href={reportHref}>Report a wrong rule</a>
-    </p>
-    <p class="small muted">Or email <strong>{REPORT_EMAIL}</strong> directly.</p>
-  </section>
+    <section class="section" aria-labelledby="other-countries">
+      <SectionHeading id="other-countries" title={`Other countries for ${passport.holderName} passports`} />
+      <ul class="pill-list">
+        {
+          destinations
+            .filter((d) => d.id !== dest.id)
+            .map((d) => (
+              <li>
+                <a href={pairPath(passport, d)}>{d.name}</a>
+              </li>
+            ))
+        }
+      </ul>
+    </section>
 
-  <section class="section">
-    <div class="panel panel--soft">
-      <h2>Visiting more than one country?</h2>
-      <p>Build a dated checklist for your whole trip: visas, arrival cards and passport checks.</p>
-      <a class="btn" href="/trip-planner/">Open the trip planner</a>
-    </div>
-  </section>
+    <section class="section">
+      <div class="panel panel--grey">
+        <h2>Visiting more than one country?</h2>
+        <p>Build a dated checklist for your whole trip: visas, arrival cards and passport checks.</p>
+        <a class="btn" href="/trip-planner/">Open the trip planner</a>
+      </div>
+    </section>
+  </div>
 </Base>

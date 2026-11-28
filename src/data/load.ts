@@ -11,9 +11,12 @@ import type { z } from 'zod';
 import {
   DestinationSchema,
   PassportsFileSchema,
+  UpdatesFileSchema,
+  type BorderReport,
   type Destination,
   type Passport,
   type Rule,
+  type RuleChange,
 } from './schema.ts';
 
 /** The /data folder. Commands are always run from the project folder. */
@@ -22,6 +25,10 @@ const DATA_DIR = join(process.cwd(), 'data');
 export interface SiteData {
   passports: Passport[];
   destinations: Destination[];
+  /** Newest first. */
+  ruleChanges: RuleChange[];
+  /** Newest first. */
+  borderReports: BorderReport[];
 }
 
 /** Turns Zod's error list into readable lines like "japan.json → rules.hk.status: ..." */
@@ -107,6 +114,29 @@ export function loadData(): SiteData {
     problems.push('data/destinations/ has no country files');
   }
 
+  // 3. updates.json (rule changes and traveller reports)
+  let ruleChanges: RuleChange[] = [];
+  let borderReports: BorderReport[] = [];
+  const updatesRaw = readJson('updates.json', problems);
+  if (updatesRaw !== undefined) {
+    const result = UpdatesFileSchema.safeParse(updatesRaw);
+    if (!result.success) {
+      problems.push(...describeIssues('updates.json', result.error));
+    } else {
+      const known = new Set(destinations.map((d) => d.id));
+      const all = [...result.data.ruleChanges, ...result.data.borderReports];
+      for (const item of all) {
+        if (!known.has(item.destinationId)) {
+          problems.push(`updates.json: "${item.destinationId}" is not a destination file in data/destinations/`);
+        }
+        if (item.date > today) problems.push(`updates.json: date ${item.date} is in the future`);
+      }
+      const newestFirst = <T extends { date: string }>(a: T, b: T) => b.date.localeCompare(a.date);
+      ruleChanges = [...result.data.ruleChanges].sort(newestFirst);
+      borderReports = [...result.data.borderReports].sort(newestFirst);
+    }
+  }
+
   if (problems.length > 0) {
     throw new Error(
       `\n\nDATA CHECK FAILED: ${problems.length} problem(s) in /data:\n\n  • ` +
@@ -116,7 +146,7 @@ export function loadData(): SiteData {
   }
 
   destinations.sort((a, b) => a.name.localeCompare(b.name));
-  return { passports, destinations };
+  return { passports, destinations, ruleChanges, borderReports };
 }
 
 /* ---------- Small helpers used by pages ---------- */

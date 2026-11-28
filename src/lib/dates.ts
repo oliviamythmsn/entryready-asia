@@ -57,3 +57,8 @@ export function formatDay(date: Date): string {
     timeZone: 'UTC',
   });
 }
+
+/** Short format for tight spaces: "5 Jan". */
+export function formatShort(date: Date): string {
+  return date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+}
