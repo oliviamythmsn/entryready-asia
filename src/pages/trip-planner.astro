@@ -1,0 +1,121 @@
+---
+/**
+ * TRIP PLANNER: 2–4 stops → dated checklist.
+ * The checklist logic is in src/lib/checklist.ts; the browser code is in
+ * src/scripts/planner.ts. The trip is saved in the visitor's browser only.
+ */
+import Base from '../layouts/Base.astro';
+import { loadData, pairPath } from '../data/load.ts';
+import type { PlannerDestination } from '../lib/checklist.ts';
+
+const { passports, destinations } = loadData();
+
+// Only the data the planner needs is sent to the browser.
+const plannerData: { passports: { id: string; name: string }[]; destinations: Record<string, PlannerDestination> } = {
+  passports: passports.map((p) => ({ id: p.id, name: p.name })),
+  destinations: Object.fromEntries(
+    destinations.map((d) => [
+      d.id,
+      {
+        id: d.id,
+        name: d.name,
+        arrivalCard: d.arrivalCard,
+        passportValidityMonths: d.passportValidityMonths,
+        onwardTicket: d.onwardTicket,
+        rules: d.rules,
+        paths: Object.fromEntries(passports.map((p) => [p.id, pairPath(p, d)])),
+        countryVerified: d.lastVerified !== null,
+      },
+    ]),
+  ),
+};
+---
+
+<Base
+  title="Asia trip planner: dated entry checklist"
+  description="Add up to four countries and your dates. Get a dated checklist of visas, eVisas, arrival cards and passport validity checks for your passport."
+>
+  <h1>Trip planner</h1>
+  <p>
+    Add 2 to 4 stops. You'll get a dated checklist of what to do before each arrival. Your trip is
+    saved on this device only.
+  </p>
+
+  <noscript>
+    <div class="notice notice--warn">
+      <p>The trip planner needs JavaScript. You can still open each country page from the home page.</p>
+    </div>
+  </noscript>
+
+  <form id="planner" class="panel" novalidate>
+    <div class="checker-grid">
+      <div class="field">
+        <label for="planner-passport">Your passport</label>
+        <select id="planner-passport" name="passport">
+          {passports.map((p) => <option value={p.id}>{p.name}</option>)}
+        </select>
+      </div>
+      <div class="field">
+        <label for="planner-expiry">Passport expiry date (optional)</label>
+        <input id="planner-expiry" name="expiry" type="date" />
+        <p class="field-hint">Used to check passport validity at every stop.</p>
+      </div>
+    </div>
+
+    <h2>Your stops</h2>
+    <ol class="stops" id="stops"></ol>
+
+    <div class="planner-actions">
+      <button type="button" class="btn btn--ghost" id="add-stop">+ Add a stop</button>
+      <button type="button" class="btn btn--plain" id="clear-trip">Start over</button>
+    </div>
+  </form>
+
+  <!-- One stop row. The script copies this for each stop. -->
+  <template id="stop-template">
+    <li class="stop">
+      <div class="stop-head">
+        <h3 data-stop-title>Stop</h3>
+        <button type="button" class="btn btn--plain" data-remove>Remove<span class="sr-only" data-remove-label></span></button>
+      </div>
+      <div class="stop-grid">
+        <div class="field">
+          <label data-for="country">Country</label>
+          <select data-field="destinationId">
+            <option value="">Choose a country</option>
+            {destinations.map((d) => <option value={d.id}>{d.name}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label data-for="arrival">Arrival date</label>
+          <input type="date" data-field="arrival" />
+        </div>
+        <div class="field">
+          <label data-for="nights">Nights</label>
+          <input type="number" inputmode="numeric" min="0" max="365" step="1" data-field="nights" />
+        </div>
+      </div>
+    </li>
+  </template>
+
+  <section class="section" aria-labelledby="checklist-heading">
+    <h2 id="checklist-heading">Your checklist</h2>
+    <div id="checklist-status" class="muted" aria-live="polite">Add a country and an arrival date to see your checklist.</div>
+    <ul class="tasks" id="tasks"></ul>
+    <div class="planner-actions">
+      <button type="button" class="btn" id="copy-checklist" disabled>Copy checklist</button>
+      <span id="copy-status" class="muted" aria-live="polite" style="align-self:center"></span>
+    </div>
+    <p class="small muted">
+      Dates are suggestions based on the rules shown on each country page. Items marked "Not yet
+      verified" have not been checked against the official source yet.
+    </p>
+  </section>
+
+  <!-- Data for the planner script (read with JSON.parse, never executed). -->
+  <script is:inline type="application/json" id="planner-data" set:html={JSON.stringify(plannerData).replace(/</g, '\\u003c')} />
+</Base>
+
+<script>
+  import '../scripts/planner.ts';
+</script>

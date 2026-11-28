@@ -1,0 +1,64 @@
+{
+  "$schema": "../destination.schema.json",
+  "id": "singapore",
+  "name": "Singapore",
+  "mainCity": "Singapore",
+  "arrivalCard": {
+    "required": true,
+    "name": "SG Arrival Card (SGAC)",
+    "officialUrl": "https://eservices.ica.gov.sg/sgarrivalcard/",
+    "fileWindowDays": 3,
+    "windowText": "Submit online within the 3 days before you arrive (the arrival day counts). Free on the ICA website or the MyICA app."
+  },
+  "passportValidityMonths": 6,
+  "onwardTicket": {
+    "rule": "required",
+    "notes": "Visitors need a confirmed onward or return ticket. Airlines usually check this before boarding."
+  },
+  "proofOfFunds": "You should have enough money for your stay. Officers may ask; no fixed amount is published.",
+  "accommodationProof": "Your accommodation address is entered on the SG Arrival Card. Keep a booking or host address ready.",
+  "customs": [
+    "Chewing gum may not be brought in for sale, and only small personal amounts are tolerated. Check before packing.",
+    "E-cigarettes and vapes are prohibited; possession is an offence.",
+    "There is no duty-free allowance for cigarettes: every pack must be declared and taxed.",
+    "Some medicines (for example sleeping pills and strong painkillers) need approval from the Health Sciences Authority before you travel.",
+    "Declare cash over SGD 20,000 (or equivalent)."
+  ],
+  "transit": "Transit passengers who stay in Changi's transit area generally do not need a visa. Indian passport holders who must enter Singapore may qualify for the 96-hour Visa-Free Transit Facility if they hold certain visas and an onward ticket. Check the ICA page.",
+  "sources": [
+    { "title": "ICA: visa requirements", "url": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/visa_requirements" },
+    { "title": "ICA: SG Arrival Card (official)", "url": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/sg-arrival-card" },
+    { "title": "Singapore Customs", "url": "https://www.customs.gov.sg/" },
+    { "title": "Health Sciences Authority: bringing personal medication", "url": "https://www.hsa.gov.sg/personal-medication" }
+  ],
+  "lastVerified": null,
+  "rules": {
+    "hk": {
+      "status": "visa_free",
+      "maxStayDays": 30,
+      "actionText": "No visa needed for short visits. File the SG Arrival Card within 3 days before arrival.",
+      "notes": "Length of stay is decided by the officer on arrival; up to 30 days is typical.",
+      "verified": false,
+      "lastVerified": null,
+      "sourceUrl": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/visa_requirements"
+    },
+    "gb": {
+      "status": "visa_free",
+      "maxStayDays": 90,
+      "actionText": "No visa needed for short visits. File the SG Arrival Card within 3 days before arrival.",
+      "notes": "Length of stay is decided by the officer on arrival; up to 90 days for UK citizens. Confirm the current figure.",
+      "verified": false,
+      "lastVerified": null,
+      "sourceUrl": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/visa_requirements"
+    },
+    "in": {
+      "status": "visa_required",
+      "maxStayDays": 30,
+      "actionText": "Apply for a Singapore visa before travel, through an ICA-authorised visa agent or a Singapore embassy. Then file the SG Arrival Card within 3 days before arrival.",
+      "notes": "Singapore visas for Indian nationals are often issued as e-Visas through authorised agents. Up to 30 days per visit is typical. See the transit note for the 96-hour visa-free transit option.",
+      "verified": false,
+      "lastVerified": null,
+      "sourceUrl": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/visa_requirements"
+    }
+  }
+}

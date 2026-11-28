@@ -1,0 +1,12 @@
+# Installed tools (recreated by "npm install")
+node_modules/
+# Built website (recreated by "npm run build")
+dist/
+.astro/
+# Editor / system clutter
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+*.log
+.env
+.env.*

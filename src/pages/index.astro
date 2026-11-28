@@ -1,0 +1,118 @@
+---
+/**
+ * HOME PAGE: passport picker + grid of destinations.
+ * Every card contains one small block per passport; the script at the bottom
+ * shows the block for the chosen passport. Without JavaScript, the first
+ * passport is shown and the "Browse by passport" links still work.
+ */
+import Base from '../layouts/Base.astro';
+import StatusChip from '../components/StatusChip.astro';
+import VerifiedBadge from '../components/VerifiedBadge.astro';
+import { loadData, getRule, pairPath } from '../data/load.ts';
+import { stayText } from '../lib/status.ts';
+import { SITE_NAME, TAGLINE } from '../config.ts';
+
+const { passports, destinations } = loadData();
+const defaultPassport = passports[0]!;
+---
+
+<Base
+  isHome
+  title={`${SITE_NAME}: entry requirements for travel in Asia`}
+  description={`Visa rules, arrival cards and passport validity for ${destinations.map((d) => d.name).join(', ')}, by passport, with official sources.`}
+>
+  <section class="hero">
+    <h1>Know what you need before you fly</h1>
+    <p>{TAGLINE}</p>
+  </section>
+
+  <div class="picker field">
+    <label for="passport-picker">Your passport</label>
+    <select id="passport-picker" data-passport-picker>
+      {
+        passports.map((p) => (
+          <option value={p.id} selected={p.id === defaultPassport.id}>
+            {p.name}
+          </option>
+        ))
+      }
+    </select>
+    <p class="field-hint">Your choice is remembered on this device only.</p>
+  </div>
+
+  <h2 id="destinations-heading">
+    Destinations for <span data-passport-name>{defaultPassport.name}</span> passport holders
+  </h2>
+  <ul class="dest-grid" aria-labelledby="destinations-heading">
+    {
+      destinations.map((dest) => (
+        <li>
+          {passports.map((p) => {
+            const rule = getRule(dest, p.id);
+            return (
+              <div class="dest-card" data-for-passport={p.id} hidden={p.id !== defaultPassport.id}>
+                <h3>
+                  <a href={pairPath(p, dest)}>{dest.name}</a>
+                </h3>
+                <div class="dest-meta">
+                  <StatusChip status={rule.status} />
+                  <span class="dest-stay">{stayText(rule.maxStayDays, rule.status)}</span>
+                </div>
+                <p class="small muted" style="margin:0">
+                  Arrival card:{' '}
+                  {dest.arrivalCard.required ? dest.arrivalCard.name : dest.arrivalCard.officialUrl ? 'optional' : 'not needed'}
+                </p>
+                <VerifiedBadge verified={rule.verified} lastVerified={rule.lastVerified} compact />
+                <span class="dest-arrow" aria-hidden="true">
+                  Full requirements →
+                </span>
+              </div>
+            );
+          })}
+        </li>
+      ))
+    }
+  </ul>
+
+  <section class="section">
+    <h2>Browse by passport</h2>
+    {
+      passports.map((p) => (
+        <p>
+          <strong>{p.name}:</strong>{' '}
+          {destinations.map((d, i) => (
+            <>
+              {i > 0 && ' · '}
+              <a href={pairPath(p, d)}>{d.name}</a>
+            </>
+          ))}
+        </p>
+      ))
+    }
+  </section>
+</Base>
+
+<script>
+  import { getSavedPassport, savePassport } from '../scripts/passport-store.ts';
+
+  const picker = document.querySelector<HTMLSelectElement>('[data-passport-picker]')!;
+  const nameEl = document.querySelector<HTMLElement>('[data-passport-name]')!;
+
+  /** Show the cards for one passport and hide the others. */
+  function apply(id: string) {
+    document.querySelectorAll<HTMLElement>('[data-for-passport]').forEach((el) => {
+      el.hidden = el.dataset.forPassport !== id;
+    });
+    nameEl.textContent = picker.selectedOptions[0]?.textContent?.trim() ?? '';
+  }
+
+  // Restore the saved passport (only if it still exists in the list).
+  const saved = getSavedPassport();
+  if (saved && [...picker.options].some((o) => o.value === saved)) picker.value = saved;
+  apply(picker.value);
+
+  picker.addEventListener('change', () => {
+    savePassport(picker.value);
+    apply(picker.value);
+  });
+</script>

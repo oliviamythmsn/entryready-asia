@@ -1,0 +1,28 @@
+{
+  "name": "entryready-asia",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Entry requirements for travel in Asia, with official sources and last-verified dates.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check-data": "tsx scripts/check-data.ts",
+    "typecheck": "astro check",
+    "schema": "tsx scripts/make-json-schema.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "astro": "^7.4.13",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.7",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  }
+}

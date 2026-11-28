@@ -1,0 +1,27 @@
+---
+/**
+ * Shows whether a human has checked this information against the official source.
+ * RULE: anything not explicitly verified shows the "Not yet verified" badge.
+ */
+interface Props {
+  verified: boolean;
+  lastVerified: string | null;
+  /** Short form for cards (no "check the official source" text). */
+  compact?: boolean;
+}
+const { verified, lastVerified, compact = false } = Astro.props;
+const isVerified = verified && Boolean(lastVerified);
+---
+
+{
+  isVerified ? (
+    <span class="badge badge--verified">
+      <span aria-hidden="true">✓</span> Verified <time datetime={lastVerified}>{lastVerified}</time>
+    </span>
+  ) : (
+    <span class="badge badge--unverified">
+      <span aria-hidden="true">⚠</span>
+      {compact ? 'Not yet verified' : 'Not yet verified, check the official source'}
+    </span>
+  )
+}

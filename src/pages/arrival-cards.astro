@@ -1,0 +1,74 @@
+---
+/** ARRIVAL CARDS DIRECTORY: every country's card, when to file it and the official link. */
+import Base from '../layouts/Base.astro';
+import VerifiedBadge from '../components/VerifiedBadge.astro';
+import { loadData } from '../data/load.ts';
+
+const { destinations } = loadData();
+---
+
+<Base
+  title="Arrival cards for Asia: official links and when to file"
+  description="Official government links for arrival cards in Asia, with when to file each one. Avoid look-alike sites that charge fees for free forms."
+>
+  <h1>Arrival cards</h1>
+  <p>
+    Digital arrival cards are <strong>free</strong> on official government websites. Every link below
+    goes only to an official government address.
+  </p>
+
+  <div class="notice notice--scam" role="note">
+    <span class="notice-icon" aria-hidden="true">!</span>
+    <p>
+      <strong>Beware of look-alike sites.</strong> Search results and ads often lead to unofficial
+      sites that copy the form and charge a "service fee". Check the website address before you enter
+      passport details.
+    </p>
+  </div>
+
+  <div class="table-wrap">
+    <table class="stack-table">
+      <caption class="sr-only">Arrival cards by country</caption>
+      <thead>
+        <tr>
+          <th scope="col">Country</th>
+          <th scope="col">Arrival card</th>
+          <th scope="col">When to file</th>
+          <th scope="col">Official link</th>
+          <th scope="col">Checked</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          destinations.map((d) => {
+            const c = d.arrivalCard;
+            return (
+              <tr>
+                <td data-label="Country">
+                  <strong>{d.name}</strong>
+                </td>
+                <td data-label="Arrival card">
+                  {c.required ? c.name : c.officialUrl ? `Not required (optional: ${c.name})` : 'Not needed'}
+                </td>
+                <td data-label="When to file">{c.windowText || '—'}</td>
+                <td data-label="Official link">
+                  {c.officialUrl ? (
+                    <a class="official-link" href={c.officialUrl} rel="noopener" target="_blank">
+                      {new URL(c.officialUrl).hostname}
+                      <span class="sr-only"> (official site, opens in a new tab)</span>
+                    </a>
+                  ) : (
+                    'Not needed'
+                  )}
+                </td>
+                <td data-label="Checked">
+                  <VerifiedBadge verified={d.lastVerified !== null} lastVerified={d.lastVerified} compact />
+                </td>
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+  </div>
+</Base>

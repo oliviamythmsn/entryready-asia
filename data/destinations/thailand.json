@@ -1,0 +1,63 @@
+{
+  "$schema": "../destination.schema.json",
+  "id": "thailand",
+  "name": "Thailand",
+  "mainCity": "Bangkok",
+  "arrivalCard": {
+    "required": true,
+    "name": "Thailand Digital Arrival Card (TDAC)",
+    "officialUrl": "https://tdac.immigration.go.th/",
+    "fileWindowDays": 3,
+    "windowText": "Submit online within the 3 days before you arrive (the arrival day counts). Free of charge on the official site."
+  },
+  "passportValidityMonths": 6,
+  "onwardTicket": {
+    "rule": "may_be_asked",
+    "notes": "Immigration officers and airlines may ask for a return or onward ticket leaving Thailand within your permitted stay."
+  },
+  "proofOfFunds": "Officers may ask for proof of funds: commonly cited as THB 20,000 per person or THB 40,000 per family (cash or equivalent). Rarely checked, but carry evidence.",
+  "accommodationProof": "Your accommodation address is entered on the TDAC. Keep a hotel booking or host address to hand.",
+  "customs": [
+    "E-cigarettes and vapes are illegal to bring into Thailand; fines and confiscation apply.",
+    "Declare cash over USD 20,000 (or equivalent) on arrival.",
+    "Some prescription medicines are controlled: carry a doctor's letter and the original packaging, and check the Thai FDA list before travel.",
+    "Do not carry cannabis products in or out of Thailand."
+  ],
+  "transit": "Staying airside at Bangkok (BKK) for a connection on one ticket usually needs no visa. If you must collect bags or change airports (BKK ↔ DMK), you enter Thailand and normal entry rules, including the TDAC, apply.",
+  "sources": [
+    { "title": "Thailand Ministry of Foreign Affairs: visa information", "url": "https://www.mfa.go.th/en/page/visa-information" },
+    { "title": "Thailand Digital Arrival Card (official)", "url": "https://tdac.immigration.go.th/" },
+    { "title": "Thai Immigration Bureau", "url": "https://www.immigration.go.th/" },
+    { "title": "Thai Customs Department", "url": "https://www.customs.go.th/" }
+  ],
+  "lastVerified": null,
+  "rules": {
+    "hk": {
+      "status": "visa_free",
+      "maxStayDays": 60,
+      "actionText": "No visa needed for tourism. File the TDAC within 3 days before arrival.",
+      "notes": "Visa exemption scheme (60 days since July 2024). Thailand has discussed shortening visa-free stays and launching an electronic travel authorisation (ETA). Check whether either now applies.",
+      "verified": false,
+      "lastVerified": null,
+      "sourceUrl": "https://www.mfa.go.th/en/page/visa-information"
+    },
+    "gb": {
+      "status": "visa_free",
+      "maxStayDays": 60,
+      "actionText": "No visa needed for tourism. File the TDAC within 3 days before arrival.",
+      "notes": "Visa exemption scheme (60 days since July 2024); may be extendable once at an immigration office. Thailand has discussed shortening visa-free stays and launching an ETA. Check whether either now applies.",
+      "verified": false,
+      "lastVerified": null,
+      "sourceUrl": "https://www.mfa.go.th/en/page/visa-information"
+    },
+    "in": {
+      "status": "visa_free",
+      "maxStayDays": 60,
+      "actionText": "No visa needed for tourism under the visa exemption scheme. File the TDAC within 3 days before arrival.",
+      "notes": "India was moved from visa-on-arrival to the visa exemption list in 2024. Confirm the current number of days and whether an ETA is now required.",
+      "verified": false,
+      "lastVerified": null,
+      "sourceUrl": "https://www.mfa.go.th/en/page/visa-information"
+    }
+  }
+}

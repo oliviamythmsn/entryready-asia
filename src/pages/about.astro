@@ -1,0 +1,57 @@
+---
+/** ABOUT: what the site is, how rules are verified, and the disclaimer. */
+import Base from '../layouts/Base.astro';
+import { REPORT_EMAIL, SITE_NAME } from '../config.ts';
+---
+
+<Base
+  title="About and how we verify"
+  description={`How ${SITE_NAME} collects entry requirements, what "verified" means, and how to report a wrong rule.`}
+>
+  <h1>About {SITE_NAME}</h1>
+  <p>
+    {SITE_NAME} collects entry requirements for travel in Asia in one place: visas by passport,
+    arrival cards, passport validity, onward tickets, customs and transit.
+  </p>
+
+  <section class="section">
+    <h2>How we verify rules</h2>
+    <ul class="clean">
+      <li>Every rule links to the official government source it comes from.</li>
+      <li>
+        A rule shows <span class="badge badge--verified"><span aria-hidden="true">✓</span> Verified</span>
+        with a date only after a person has checked it against that source on that date.
+      </li>
+      <li>
+        Anything not checked yet shows <span class="badge badge--unverified"><span aria-hidden="true">⚠</span> Not yet verified</span>.
+        Treat it as a starting point, and confirm with the official link.
+      </li>
+      <li>Arrival-card links go only to official government websites, never to paid services.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <h2>Your data</h2>
+    <p>
+      Your chosen passport and your trip plan are saved only in your own browser (localStorage). They are
+      not sent to us. No account is needed.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Disclaimer</h2>
+    <p>
+      {SITE_NAME} is an independent guide and is <strong>not a government service</strong>. Rules can
+      change without notice, and the final decision is always made by immigration officers and airlines.
+      Confirm with official sources and your airline before you travel.
+    </p>
+  </section>
+
+  <section class="section">
+    <h2>Report a wrong rule</h2>
+    <p>
+      Email <a href={`mailto:${REPORT_EMAIL}`}>{REPORT_EMAIL}</a> with the page address and a link to the
+      official source.
+    </p>
+  </section>
+</Base>

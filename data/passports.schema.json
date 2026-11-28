@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "passports": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 2
+          },
+          "slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "holderName": {
+            "type": "string",
+            "minLength": 2
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "holderName"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "passports"
+  ],
+  "additionalProperties": false
+}

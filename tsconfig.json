@@ -1,0 +1,9 @@
+{
+  // Astro's strict TypeScript settings: catches more mistakes before they reach users.
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", "node_modules"],
+  "compilerOptions": {
+    "resolveJsonModule": true
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "$schema": "./passports.schema.json",
+  "passports": [
+    { "id": "hk", "name": "Hong Kong SAR", "slug": "hong-kong-passport", "holderName": "Hong Kong" },
+    { "id": "gb", "name": "United Kingdom", "slug": "uk-passport", "holderName": "UK" },
+    { "id": "in", "name": "India", "slug": "indian-passport", "holderName": "Indian" }
+  ]
+}
