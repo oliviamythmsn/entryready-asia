@@ -6,19 +6,19 @@
  * - "I also hold": shows matching concessions in the Visa cards
  * - Trip preview: the saved trip from the planner, or an example trip
  */
-import { buildChecklist, type ChecklistTask, type TripStop } from '../lib/checklist.ts';
-import { addDays, formatDay, formatShort, parseDay, toDay, todayDay } from '../lib/dates.ts';
+import { buildChecklist, isCompleteStop, type TripStop } from '../lib/checklist.ts';
+import { addDays, toDay, todayDay } from '../lib/dates.ts';
 import { resolveRule, concessionsFor } from '../lib/policy.ts';
 import { EXTRA_DOCS } from '../lib/extra-docs.ts';
 import type { ClientData } from '../data/planner-data.ts';
 import { clientPairPath } from '../data/planner-data.ts';
 import { getSavedPassport, savePassport } from './passport-store.ts';
-import { initToggles } from './toggles.ts';
+import { loadTrip } from './trip-store.ts';
+import { renderStopCards } from './trip-render.ts';
 import { fillDetail, fillTile } from './rule-view.ts';
 
 const DEST_KEY = 'entryready:destination';
 const EXTRA_KEY = 'entryready:extra';
-const TRIP_KEY = 'entryready:trip';
 
 const data = JSON.parse(document.getElementById('planner-data')!.textContent!) as ClientData;
 const passportsById = new Map(data.passports.map((p) => [p.id, p]));
@@ -137,100 +137,47 @@ const tripCards = document.querySelector<HTMLUListElement>('[data-trip-cards]')!
 const tripHeading = document.getElementById('trip-heading')!;
 const tripIntro = document.querySelector<HTMLElement>('[data-trip-intro]')!;
 
-/** The saved trip from the planner, if it has at least one complete stop. */
-function savedTrip(): { stops: TripStop[]; expiry: string } | null {
-  try {
-    const trip = JSON.parse(store.get(TRIP_KEY) ?? 'null') as { stops: TripStop[]; expiry: string } | null;
-    const complete = trip?.stops?.filter((s) => data.destinations[s.destinationId] && parseDay(s.arrival)) ?? [];
-    return complete.length ? { stops: complete, expiry: trip!.expiry ?? '' } : null;
-  } catch {
-    return null;
-  }
-}
-
-/** An example trip starting about ten weeks from today (so no task is already overdue). */
+/** An example trip (Bangkok → Hanoi → Tokyo) starting about ten weeks from today, so nothing is overdue. */
 function exampleTrip(): TripStop[] {
-  const ids = Object.keys(data.destinations).slice(0, 3);
-  const nights = [3, 5, 6];
   let day = addDays(todayDay(), 70);
-  return ids.map((id, i) => {
-    const stop = { destinationId: id, arrival: toDay(day), nights: nights[i] ?? 4 };
-    day = addDays(day, stop.nights);
-    return stop;
-  });
+  return (
+    [
+      ['thailand', 4],
+      ['vietnam', 4],
+      ['japan', 5],
+    ] as const
+  )
+    .filter(([id]) => data.destinations[id])
+    .map(([destinationId, nights], i) => {
+      const stop = { id: `example-${i}`, destinationId, arrival: toDay(day), nights };
+      day = addDays(day, nights);
+      return stop;
+    });
 }
 
-function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text) node.textContent = text; // textContent: never injects HTML
-  return node;
-}
-
+/** The saved trip (same storage and cards as the trip planner), or an example. */
 function renderTrip() {
-  const saved = savedTrip();
-  const stops = saved?.stops ?? exampleTrip();
-  const ordered = [...stops].sort((a, b) => a.arrival.localeCompare(b.arrival));
-  const route = ordered.map((s) => data.destinations[s.destinationId]!.mainCity).join(' → ');
-  tripHeading.textContent = `${saved ? 'Your trip' : 'Example trip'}: ${route}`;
-  tripIntro.textContent = saved
+  const saved = loadTrip();
+  const complete = saved.stops.filter((s) => isCompleteStop(s, data.destinations));
+  const stops = complete.length ? complete : exampleTrip();
+  const route = stops.map((s) => data.destinations[s.destinationId]!.mainCity).join(' → ');
+  tripHeading.textContent = `${complete.length ? 'Your trip' : 'Example trip'}: ${route}`;
+  tripIntro.textContent = complete.length
     ? 'From the trip you saved in the trip planner, on this device.'
     : 'An example to show how it works. Open the trip planner to make your own; it is saved on this device only.';
 
+  const passport = currentPassport();
   const tasks = buildChecklist({
-    passport: currentPassport(),
-    stops: ordered,
+    passport,
+    extraDocId: extraPicker.value || null,
+    stops,
     destinations: data.destinations,
-    passportExpiry: saved?.expiry || null,
+    passportExpiry: complete.length ? saved.passportExpiry || null : null,
     today: todayDay(),
   });
-
-  tripCards.innerHTML = '';
-  for (const stop of ordered) {
-    const dest = data.destinations[stop.destinationId]!;
-    const arrival = parseDay(stop.arrival)!;
-    const leave = addDays(arrival, stop.nights);
-    const li = el('li', 'stop-card');
-
-    const head = el('div', 'stop-card-head');
-    head.append(
-      el('h3', '', dest.mainCity),
-      el('p', '', `${dest.name} · ${formatShort(arrival)} – ${formatDay(leave)} · ${stop.nights} nights`),
-    );
-
-    const body = el('div', 'stop-card-body');
-    const list = el('ul', 'check-list');
-    const mine = tasks.filter((t: ChecklistTask) => t.destinationId === dest.id);
-    for (const t of mine) {
-      const item = el('li', 'check-item');
-      const date = el('span', 'check-date', formatShort(parseDay(t.date)!));
-      const text = el('div');
-      const title = t.title.replace(`${dest.name}: `, '');
-      const capitalised = title.charAt(0).toUpperCase() + title.slice(1);
-      text.append(el('p', 'check-title', (t.kind === 'warning' ? '⚠ ' : '') + capitalised));
-      text.append(el('p', 'check-detail', t.detail));
-      if (t.overdue) text.append(el('span', 'tag tag--overdue', 'Overdue'));
-      if (!t.verified) text.append(el('span', 'badge badge--unverified', '⚠ Not yet verified'));
-      item.append(date, text);
-      list.append(item);
-    }
-    if (!mine.length) list.append(el('li', 'check-item', 'Nothing to do before arrival.'));
-    body.append(list);
-
-    // "Remind me" toggle (saved on this device; reminders are not live yet).
-    const wrap = el('div');
-    const btn = el('button', 'btn btn--outline btn--small toggle', 'Remind me');
-    btn.type = 'button';
-    btn.setAttribute('aria-pressed', 'false');
-    btn.dataset.toggle = `remind:${dest.id}:${stop.arrival}`;
-    btn.setAttribute('aria-label', `Remind me about ${dest.name}`);
-    wrap.append(btn, el('p', 'field-hint', 'Coming soon: reminders aren\'t live yet. Your choice is saved on this device.'));
-    body.append(wrap);
-
-    li.append(head, body);
-    tripCards.append(li);
-  }
-  initToggles(tripCards);
+  renderStopCards(tripCards, stops, tasks, data.destinations, {
+    pageHref: (destId) => clientPairPath(passport.slug, destId),
+  });
 }
 
 applyPassport();

@@ -1,0 +1,73 @@
+/**
+ * Saves the trip in the browser (localStorage key "entryready:trip").
+ * Version 2 format; older saved trips (version 1: { expiry, stops }) are upgraded.
+ * The passport is saved separately (passport-store.ts) because the home page shares it.
+ */
+import type { TripStop } from '../lib/checklist.ts';
+import { DEFAULT_REMINDERS, type ReminderSettings } from '../lib/reminders.ts';
+
+const KEY = 'entryready:trip';
+
+export interface SavedTrip {
+  version: 2;
+  stops: TripStop[];
+  passportExpiry: string;
+  /** "I also hold …" document id, or "" for none. */
+  extraDocId: string;
+  reminders: ReminderSettings;
+}
+
+export const emptyTrip = (): SavedTrip => ({
+  version: 2,
+  stops: [],
+  passportExpiry: '',
+  extraDocId: '',
+  reminders: { ...DEFAULT_REMINDERS },
+});
+
+/** Short random id for a stop. */
+export const newStopId = () => `s${Math.random().toString(36).slice(2, 8)}`;
+
+export function loadTrip(): SavedTrip {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+  } catch {
+    return emptyTrip();
+  }
+  if (!raw || typeof raw !== 'object') return emptyTrip();
+  const t = raw as Partial<SavedTrip> & { expiry?: string };
+  const stops = Array.isArray(t.stops) ? t.stops : [];
+  return {
+    version: 2,
+    stops: stops
+      .filter((s) => s && typeof s === 'object')
+      .slice(0, 6)
+      .map((s) => ({
+        id: typeof s.id === 'string' ? s.id : newStopId(),
+        destinationId: String(s.destinationId ?? ''),
+        arrival: String(s.arrival ?? ''),
+        nights: Number.isFinite(Number(s.nights)) ? Math.max(0, Math.round(Number(s.nights))) : 0,
+        remind: Boolean(s.remind),
+      })),
+    passportExpiry: String(t.passportExpiry ?? t.expiry ?? ''),
+    extraDocId: String(t.extraDocId ?? ''),
+    reminders: { ...DEFAULT_REMINDERS, ...(t.reminders ?? {}) },
+  };
+}
+
+export function saveTrip(trip: SavedTrip) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(trip));
+  } catch {
+    /* storage unavailable: the trip just isn't remembered */
+  }
+}
+
+export function clearTrip() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    /* ignore */
+  }
+}

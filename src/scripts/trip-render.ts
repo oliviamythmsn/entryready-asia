@@ -1,0 +1,115 @@
+/**
+ * Draws trip stop cards (dark header + dated checklist) and the combined
+ * "everything in date order" list. Shared by the trip planner and the home
+ * page preview so both look the same. All text is set with textContent
+ * (never innerHTML), so nothing typed or stored can inject HTML.
+ */
+import type { ChecklistTask, PlannerDestination, TripStop } from '../lib/checklist.ts';
+import { addDays, formatDay, formatShort, parseDay } from '../lib/dates.ts';
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+/** One checklist row: date (accent colour) on the left, title + detail + flags on the right. */
+function taskItem(t: ChecklistTask, place?: string): HTMLLIElement {
+  const item = el('li', `check-item check-item--${t.kind}`);
+  const date = el('span', 'check-date', formatShort(parseDay(t.date)!));
+  const body = el('div');
+  if (place) body.append(el('p', 'check-place', place));
+  body.append(el('p', 'check-title', (t.kind === 'warning' ? '⚠ ' : '') + t.title));
+  body.append(el('p', 'check-detail', t.detail));
+  const flags = el('p', 'check-flags');
+  if (t.overdue) flags.append(el('span', 'tag tag--overdue', 'Overdue'));
+  if (t.kind === 'warning') flags.append(el('span', 'tag tag--warning', 'Warning'));
+  if (!t.verified) flags.append(el('span', 'badge badge--unverified', '⚠ Not yet verified'));
+  if (t.url) {
+    const a = el('a', 'official-link', 'Official link');
+    a.href = t.url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.append(el('span', 'sr-only', ' (opens in a new tab)'));
+    flags.append(a);
+  }
+  if (flags.childElementCount) body.append(flags);
+  item.append(date, body);
+  return item;
+}
+
+export interface StopCardOptions {
+  /** If given, each card gets a "Remind me" toggle that calls this. */
+  onRemind?: (stopId: string, on: boolean) => void;
+  /** Link to the passport + country page for a destination. */
+  pageHref?: (destinationId: string) => string;
+}
+
+/** Stop cards in the traveller's own order. Incomplete stops are skipped. */
+export function renderStopCards(
+  list: HTMLElement,
+  stops: TripStop[],
+  tasks: ChecklistTask[],
+  destinations: Record<string, PlannerDestination>,
+  options: StopCardOptions = {},
+) {
+  list.innerHTML = '';
+  for (const stop of stops) {
+    const dest = destinations[stop.destinationId];
+    const arrival = parseDay(stop.arrival);
+    if (!dest || !arrival) continue;
+    const leave = addDays(arrival, stop.nights);
+    const card = el('li', 'stop-card');
+
+    const head = el('div', 'stop-card-head');
+    head.append(
+      el('h3', '', dest.mainCity),
+      el('p', '', `${dest.name} · ${formatShort(arrival)} – ${formatDay(leave)} · ${stop.nights} night${stop.nights === 1 ? '' : 's'}`),
+    );
+
+    const body = el('div', 'stop-card-body');
+    const items = el('ul', 'check-list');
+    const mine = tasks.filter((t) => t.stopId === stop.id);
+    for (const t of mine) items.append(taskItem(t));
+    if (!mine.length) items.append(el('li', 'check-item', 'Nothing to do before you arrive.'));
+    body.append(items);
+
+    const foot = el('div', 'stop-card-foot');
+    if (options.pageHref) {
+      const link = el('a', 'text-link', `All ${dest.name} rules →`);
+      link.href = options.pageHref(dest.id);
+      foot.append(link);
+    }
+    if (options.onRemind) {
+      const wrap = el('div');
+      const btn = el('button', 'btn btn--outline btn--small toggle', 'Remind me');
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(Boolean(stop.remind)));
+      btn.setAttribute('aria-label', `Remind me about ${dest.mainCity}`);
+      btn.addEventListener('click', () => {
+        const on = btn.getAttribute('aria-pressed') !== 'true';
+        btn.setAttribute('aria-pressed', String(on));
+        options.onRemind!(stop.id, on);
+      });
+      wrap.append(btn, el('p', 'field-hint', 'Email reminders coming soon. Your choice is saved on this device.'));
+      foot.append(wrap);
+    }
+    if (foot.childElementCount) body.append(foot);
+
+    card.append(head, body);
+    list.append(card);
+  }
+}
+
+/** The combined list for the whole trip, in date order, with the place on each row. */
+export function renderTimeline(
+  list: HTMLElement,
+  stops: TripStop[],
+  tasks: ChecklistTask[],
+  destinations: Record<string, PlannerDestination>,
+) {
+  list.innerHTML = '';
+  const place = new Map(stops.map((s) => [s.id, destinations[s.destinationId]?.mainCity ?? '']));
+  for (const t of tasks) list.append(taskItem(t, place.get(t.stopId)));
+}

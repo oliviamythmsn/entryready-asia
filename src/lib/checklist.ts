@@ -1,44 +1,63 @@
 /**
  * TRIP CHECKLIST BUILDER
  *
- * Turns a list of trip stops (country + arrival date + nights) into a dated
- * to-do list for one passport. It has no page code at all: it only takes data
- * in and gives tasks out. That is so it can be reused later for email
- * reminders (e.g. a scheduled job that reads saved trips and emails the
- * tasks due today).
+ * Turns a trip (1–6 stops: country + arrival date + nights) into a dated to-do
+ * list for one passport (and optional "I also hold" document). No page code:
+ * data in, tasks out. The same function feeds the trip planner, the home page
+ * preview, the copied text, the calendar file and (later) email reminders.
+ *
+ * Rules (each country's rule comes from the shared lookup in policy.ts):
+ *   eVisa / online permit → "Apply by" arrival − 14 days
+ *   visa required         → "Apply by" arrival − 28 days
+ *   visa on arrival       → "Buy e-VoA by" arrival − 3 days
+ *   check with embassy    → "Contact the embassy by" arrival − 45 days
+ *   arrival card          → "File … from" the first day of its filing window
+ *   passport validity     → warning if the passport expiry fails the country's rule
+ *   onward ticket         → on the arrival date, with the country's onward rule
+ *   stay too long         → warning if the nights exceed the allowed stay
  */
 import type { Destination } from '../data/schema.ts';
-import { resolveRule, type PolicyDestination, type PolicyPassport } from './policy.ts';
-import { addDays, daysBetween, formatDay, parseDay, toDay } from './dates.ts';
-import { NEEDS_APPLICATION, STATUS_INFO } from './status.ts';
+import { concessionsFor, resolveRule, type PolicyDestination, type PolicyPassport } from './policy.ts';
+import { addDays, daysBetween, formatShort, parseDay, toDay } from './dates.ts';
+import { STATUS_INFO } from './status.ts';
 import { checkValidity } from './validity.ts';
+import { EXTRA_DOCS } from './extra-docs.ts';
 
-/** How many days before arrival to START an application, by status. */
-export const APPLY_LEAD_DAYS = {
+/** How many days before arrival each application should be done. */
+export const LEAD_DAYS = {
   evisa: 14,
   online_permit: 14,
-  visa_required: 30,
+  visa_required: 28,
+  visa_on_arrival: 3,
   check_with_embassy: 45,
 } as const;
 
+export const MAX_STOPS = 6;
+
 /** One stop on the trip, as entered by the user. */
 export interface TripStop {
+  /** Stable id (survives reordering); used for reminders and calendar entries. */
+  id: string;
   destinationId: string;
   /** YYYY-MM-DD */
   arrival: string;
   nights: number;
+  /** "Remind me" for this stop. Saved now; used by email reminders later. */
+  remind?: boolean;
 }
 
-/** The slice of destination data the planner needs (kept small so it can be sent to the browser). */
+/** The slice of destination data the planner needs (sent to the browser). */
 export type PlannerDestination = PolicyDestination &
   Pick<Destination, 'id' | 'name' | 'mainCity' | 'arrivalCard' | 'passportValidityMonths' | 'onwardTicket'> & {
     /** true once a human has verified the country-level info (arrival card, validity, tickets). */
     countryVerified: boolean;
   };
 
-export type TaskKind = 'apply' | 'arrival_card' | 'document' | 'warning';
+export type TaskKind = 'apply' | 'arrival_card' | 'document' | 'warning' | 'info';
 
 export interface ChecklistTask {
+  /** Stable id, e.g. "s3f9k:apply". Used as the calendar UID and for reminders. */
+  id: string;
   /** YYYY-MM-DD the task is due (or the day it applies to). */
   date: string;
   kind: TaskKind;
@@ -46,8 +65,8 @@ export interface ChecklistTask {
   detail: string;
   /** Official link, if there is one. */
   url?: string;
-  /** Destination this task is about. */
   destinationId: string;
+  stopId: string;
   /** false if the underlying rule has not been verified by a human yet. */
   verified: boolean;
   /** true if the due date is already in the past. */
@@ -55,175 +74,235 @@ export interface ChecklistTask {
 }
 
 export interface ChecklistInput {
-  /** The traveller's passport (the rule for each stop is looked up from it). */
   passport: PolicyPassport;
+  /** "I also hold …" document id (src/lib/extra-docs.ts), or null. */
+  extraDocId?: string | null;
   stops: TripStop[];
   destinations: Record<string, PlannerDestination>;
-  /** Passport expiry YYYY-MM-DD, optional. */
+  /** Passport expiry YYYY-MM-DD, entered once for the trip. Optional. */
   passportExpiry?: string | null;
   /** Today's date (passed in so the function is easy to test). */
   today: Date;
 }
 
-/** Build the checklist. Tasks come back sorted by date. */
+/** A stop that has a known country and a valid date. */
+export function isCompleteStop(stop: TripStop, destinations: Record<string, unknown>): boolean {
+  return Boolean(destinations[stop.destinationId] && parseDay(stop.arrival) && stop.nights >= 0);
+}
+
+/** Build the checklist. Tasks come back sorted by date (then trip order). */
 export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
   const { passport, destinations, today } = input;
+  const todayIso = toDay(today);
   const tasks: ChecklistTask[] = [];
   const expiry = parseDay(input.passportExpiry ?? null);
+  const docLabel = EXTRA_DOCS.find((d) => d.id === input.extraDocId)?.label.replace(/^A /, 'a ');
 
-  // Only keep complete stops, in date order.
+  // Complete stops in date order (for "next stop" and overlap checks).
+  const order = new Map(input.stops.map((s, i) => [s.id, i]));
   const stops = input.stops
-    .map((s) => ({ ...s, arrivalDate: parseDay(s.arrival), dest: destinations[s.destinationId] }))
-    .filter((s): s is typeof s & { arrivalDate: Date; dest: PlannerDestination } =>
-      Boolean(s.arrivalDate && s.dest && s.nights >= 0),
-    )
-    .sort((a, b) => a.arrivalDate.getTime() - b.arrivalDate.getTime());
+    .filter((s) => isCompleteStop(s, destinations))
+    .map((s) => ({ ...s, arrivalDate: parseDay(s.arrival)!, dest: destinations[s.destinationId]! }))
+    .sort((a, b) => a.arrivalDate.getTime() - b.arrivalDate.getTime() || order.get(a.id)! - order.get(b.id)!);
 
-  const add = (task: Omit<ChecklistTask, 'overdue'>) => {
-    tasks.push({ ...task, overdue: daysBetween(today, parseDay(task.date)!) < 0 });
+  const add = (stopId: string, key: string, task: Omit<ChecklistTask, 'overdue' | 'id' | 'stopId'>) => {
+    tasks.push({ ...task, id: `${stopId}:${key}`, stopId, overdue: daysBetween(today, parseDay(task.date)!) < 0 });
   };
+  const by = (d: Date) => formatShort(d);
 
   stops.forEach((stop, index) => {
     const { dest, arrivalDate, nights } = stop;
-    const rule = resolveRule(dest, passport, toDay(today));
+    const rule = resolveRule(dest, passport, todayIso);
     const departureDate = addDays(arrivalDate, nights);
-    const verified = rule.verified;
     const arrival = toDay(arrivalDate);
-    const status = STATUS_INFO[rule.status];
+    const noun = STATUS_INFO[rule.status].applyNoun;
+    const countryVerified = dest.countryVerified;
 
-    // 0. Rule not confirmed yet for this passport.
+    // Not confirmed yet for this passport.
     if (rule.needsCheck) {
-      add({
+      add(stop.id, 'needs-check', {
         date: toDay(addDays(arrivalDate, -45)),
         kind: 'warning',
-        title: `${dest.name}: confirm the visa rule for your passport`,
-        detail: `We have not confirmed the rule for your passport yet. Check the official source before you book.`,
+        title: 'Confirm the visa rule for your passport',
+        detail: `We have not confirmed the ${dest.name} rule for your passport yet. Check the official source before you book.`,
         url: rule.sourceUrl,
         destinationId: dest.id,
         verified: false,
       });
     }
 
-    // 1. Visa / eVisa / online permit application (or contact the embassy).
-    if ((NEEDS_APPLICATION as string[]).includes(rule.status)) {
-      const lead = APPLY_LEAD_DAYS[rule.status as keyof typeof APPLY_LEAD_DAYS];
-      add({
-        date: toDay(addDays(arrivalDate, -lead)),
+    // Visa / eVisa / permit / e-VoA / embassy.
+    if (rule.status === 'evisa' || rule.status === 'online_permit' || rule.status === 'visa_required') {
+      const due = addDays(arrivalDate, -LEAD_DAYS[rule.status]);
+      add(stop.id, 'apply', {
+        date: toDay(due),
         kind: 'apply',
-        title: `${dest.name}: apply for your ${status.applyNoun}`,
-        detail: `${rule.actionText} Start at least ${lead} days before you arrive on ${formatDay(arrivalDate)}, since processing can take longer than expected.`,
+        title: `Apply for your ${noun} by ${by(due)}`,
+        detail: `${rule.actionText} Processing can take longer than expected, so don't leave it late.`,
         url: rule.sourceUrl,
         destinationId: dest.id,
-        verified,
+        verified: rule.verified,
+      });
+    } else if (rule.status === 'visa_on_arrival') {
+      const due = addDays(arrivalDate, -LEAD_DAYS.visa_on_arrival);
+      add(stop.id, 'apply', {
+        date: toDay(due),
+        kind: 'apply',
+        title: `Buy your e-VoA by ${by(due)}`,
+        detail: `${rule.actionText} Buying it online first saves queueing at the airport.`,
+        url: rule.sourceUrl,
+        destinationId: dest.id,
+        verified: rule.verified,
+      });
+    } else if (rule.status === 'check_with_embassy') {
+      const due = addDays(arrivalDate, -LEAD_DAYS.check_with_embassy);
+      add(stop.id, 'apply', {
+        date: toDay(due),
+        kind: 'apply',
+        title: `Contact the embassy by ${by(due)}`,
+        detail: rule.actionText,
+        url: rule.sourceUrl,
+        destinationId: dest.id,
+        verified: false,
       });
     }
 
-    // 2. Arrival card.
+    // Temporary rule ending before or during the stay.
+    if (rule.expiresOn && rule.expiresOn < toDay(departureDate)) {
+      add(stop.id, 'rule-ends', {
+        date: toDay(addDays(arrivalDate, -30)),
+        kind: 'warning',
+        title: `The rule for your passport ends on ${by(parseDay(rule.expiresOn)!)}`,
+        detail: `"${rule.matched.label}" ends before you leave ${dest.name}. Check whether it has been extended.`,
+        url: rule.sourceUrl,
+        destinationId: dest.id,
+        verified: rule.verified,
+      });
+    }
+
+    // "I also hold …" concessions for this passport and document.
+    if (input.extraDocId) {
+      for (const c of concessionsFor(dest, passport, todayIso, input.extraDocId)) {
+        add(stop.id, `concession-${c.id}`, {
+          date: toDay(addDays(arrivalDate, -30)),
+          kind: 'info',
+          title: `With ${docLabel}: check whether this applies to you`,
+          detail: `${c.actionText} ${c.notes}`.trim(),
+          url: c.sourceUrl,
+          destinationId: dest.id,
+          verified: c.verified,
+        });
+      }
+    }
+
+    // Arrival card.
     const card = dest.arrivalCard;
-    if (card.required && card.officialUrl) {
-      const windowDays = card.fileWindowDays ?? 3;
-      add({
-        date: toDay(addDays(arrivalDate, -(windowDays - 1))),
+    if (card.officialUrl) {
+      const window = card.fileWindowDays;
+      // "Within N days before arrival (the arrival day counts)" → the window opens on arrival − (N − 1).
+      const opens = window ? addDays(arrivalDate, -Math.max(0, window - 1)) : addDays(arrivalDate, -3);
+      add(stop.id, 'arrival-card', {
+        date: toDay(opens),
         kind: 'arrival_card',
-        title: `${dest.name}: file the ${card.name}`,
+        title: card.required
+          ? window
+            ? `File the ${card.name} from ${by(opens)}`
+            : `File the ${card.name} before you arrive`
+          : `Optional: register on ${card.name}`,
         detail: `${card.windowText} Use only the official site; look-alike sites charge fees.`,
         url: card.officialUrl,
         destinationId: dest.id,
-        verified: verified && dest.countryVerified,
-      });
-    } else if (card.officialUrl) {
-      add({
-        date: toDay(addDays(arrivalDate, -3)),
-        kind: 'arrival_card',
-        title: `${dest.name}: optional, register on ${card.name}`,
-        detail: card.windowText,
-        url: card.officialUrl,
-        destinationId: dest.id,
-        verified: verified && dest.countryVerified,
+        verified: countryVerified,
       });
     }
 
-    // 3. Onward ticket and documents to carry.
+    // Onward ticket, on the arrival date.
     if (dest.onwardTicket.rule !== 'not_required') {
       const next = stops[index + 1];
-      const onward = next ? `your ticket to ${next.dest.name}` : 'your return or onward ticket';
-      add({
+      const what = next ? `your ticket to ${next.dest.name}` : 'your return or onward ticket';
+      add(stop.id, 'onward', {
         date: arrival,
         kind: 'document',
-        title: `${dest.name}: carry ${onward}`,
-        detail: dest.onwardTicket.notes,
+        title: `Carry ${what}`,
+        detail: `${dest.onwardTicket.rule === 'required' ? 'Required: ' : 'You may be asked for it: '}${dest.onwardTicket.notes}`,
         destinationId: dest.id,
-        verified: verified && dest.countryVerified,
+        verified: countryVerified,
       });
     }
 
-    // 4. Stay too long?
-    // Counting the arrival day, N nights = N + 1 calendar days in the country.
+    // Stay longer than allowed? (N nights = N + 1 calendar days in the country.)
     if (rule.maxStayDays !== null && nights + 1 > rule.maxStayDays) {
-      add({
+      add(stop.id, 'too-long', {
         date: arrival,
         kind: 'warning',
-        title: `${dest.name}: stay is longer than allowed`,
-        detail: `You plan ${nights} nights (${nights + 1} days), but the limit is ${rule.maxStayDays} days. Shorten the stay or arrange a visa or extension.`,
+        title: `Stay is longer than the ${rule.maxStayDays} days allowed`,
+        detail: `You plan ${nights} nights (${nights + 1} days) in ${dest.name}, but the limit is ${rule.maxStayDays} days. Shorten the stay or arrange a visa or extension.`,
         url: rule.sourceUrl,
         destinationId: dest.id,
-        verified,
+        verified: rule.verified,
       });
     }
 
-    // 5. Overlapping stops (arrive at the next stop before leaving this one).
+    // Overlapping with the next stop.
     const next = stops[index + 1];
     if (next && next.arrivalDate.getTime() < departureDate.getTime()) {
-      add({
+      add(stop.id, 'overlap', {
         date: toDay(next.arrivalDate),
         kind: 'warning',
-        title: `Dates overlap: ${dest.name} and ${next.dest.name}`,
-        detail: `You leave ${dest.name} on ${formatDay(departureDate)} but arrive in ${next.dest.name} on ${formatDay(next.arrivalDate)}. Check your dates.`,
+        title: `Dates overlap with ${next.dest.name}`,
+        detail: `You leave ${dest.name} on ${by(departureDate)} but arrive in ${next.dest.name} on ${by(next.arrivalDate)}. Check your dates.`,
         destinationId: dest.id,
         verified: true,
       });
     }
 
-    // 6. Passport validity (only if the user gave an expiry date).
+    // Passport validity (only if the expiry date was entered).
     if (expiry) {
       const result = checkValidity(dest.passportValidityMonths, arrivalDate, expiry, departureDate);
       if (result.level !== 'pass') {
-        add({
+        add(stop.id, 'passport', {
           date: arrival,
           kind: 'warning',
-          title: `${dest.name}: ${result.title.toLowerCase()}`,
+          title: result.level === 'fail' ? 'Passport may not be accepted' : result.title,
           detail: result.detail,
           destinationId: dest.id,
-          verified: dest.countryVerified,
+          verified: countryVerified,
         });
       }
     }
   });
 
-  // No expiry entered: remind the user to check it well before the trip.
+  // No expiry entered: remind the traveller to check it well before the trip.
   if (!expiry && stops.length > 0) {
     const first = stops[0]!;
-    add({
-      date: toDay(addDays(first.arrivalDate, -60)),
+    // Something you can do right away, so it is never shown as overdue: today at the latest.
+    const due = addDays(first.arrivalDate, -60);
+    add(first.id, 'check-expiry', {
+      date: toDay(due < today ? today : due),
       kind: 'document',
       title: 'Check your passport expiry date',
-      detail:
-        'Some countries need 6 months of validity from arrival. Add your expiry date in the trip planner to check every stop.',
+      detail: 'Some countries need 6 months of validity from arrival. Add your expiry date to check every stop.',
       destinationId: first.dest.id,
       verified: true,
     });
   }
 
-  return tasks.sort((a, b) => a.date.localeCompare(b.date));
+  const stopRank = new Map(stops.map((s, i) => [s.id, i]));
+  return tasks.sort((a, b) => a.date.localeCompare(b.date) || stopRank.get(a.stopId)! - stopRank.get(b.stopId)!);
 }
 
 /** Plain-text version for the "Copy checklist" button. */
-export function checklistToText(tasks: ChecklistTask[], passportName: string): string {
+export function checklistToText(
+  tasks: ChecklistTask[],
+  stops: TripStop[],
+  destinations: Record<string, PlannerDestination>,
+  passportName: string,
+): string {
   const lines = [`Trip checklist (${passportName} passport), from EntryReady Asia`, ''];
+  const stopName = new Map(stops.map((s) => [s.id, destinations[s.destinationId]?.mainCity ?? '']));
   for (const t of tasks) {
-    const date = formatDay(parseDay(t.date)!);
     const flags = [t.overdue ? 'OVERDUE' : '', t.verified ? '' : 'NOT YET VERIFIED'].filter(Boolean);
-    lines.push(`☐ ${date}: ${t.title}${flags.length ? ` [${flags.join(', ')}]` : ''}`);
+    lines.push(`☐ ${formatShort(parseDay(t.date)!)} · ${stopName.get(t.stopId)}: ${t.title}${flags.length ? ` [${flags.join(', ')}]` : ''}`);
     lines.push(`   ${t.detail}`);
     if (t.url) lines.push(`   Official link: ${t.url}`);
     lines.push('');

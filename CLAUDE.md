@@ -83,7 +83,10 @@ The owner is a beginner. Explain commands before running them, use plain languag
 - `src/data/schema.ts`: Zod rules + TS types + official-domain list
 - `src/data/load.ts`: reads and validates all JSON; cross-file checks; `pairPath()` builds URLs
 - `src/lib/`: pure logic, no DOM (runs at build time AND in the browser)
-  - `policy.ts` (the lookup), `extra-docs.ts`, `search.ts`, `dates.ts`, `status.ts`, `validity.ts`, `checklist.ts`
+  - `policy.ts` (the lookup), `extra-docs.ts`, `search.ts`, `dates.ts`, `status.ts`, `validity.ts`
+  - `checklist.ts`: trip → dated tasks (apply 14/28 days before, e-VoA 3 days, arrival-card window,
+    passport validity, onward ticket, over-stay). Each task has a stable id (calendar UID, reminders).
+  - `ics.ts` (calendar file), `reminders.ts` (data structure for future email reminders; nothing is sent)
 - `src/components/` (reuse these; don't copy markup):
   - `Chip` (status chip), `Tile` (hero destination tile, a real link), `Card`, `SectionHeading`,
     `VerifiedBadge`, `StampLogo`, `ToggleButton` (aria-pressed, saved locally)
@@ -96,9 +99,11 @@ The owner is a beginner. Explain commands before running them, use plain languag
 - `src/pages/`: `index`, `[slug]/index` (both `/japan/` and `/<passport>-passport/` overviews),
   `[slug]/[destination]` (~2,000 generated pairs), `passports`, `arrival-cards`, `trip-planner`, `about`,
   `404`, `sitemap.xml.ts`, `robots.txt.ts`. The build takes a few seconds; keep pages generated from the lookup.
-- `src/scripts/`: browser code (`home.ts`, `planner.ts`, `toggles.ts`, `passport-store.ts`);
+- `src/scripts/`: browser code (`home.ts`, `planner.ts`, `toggles.ts`, `passport-store.ts`,
+  `trip-store.ts` (saved trip, version 2 format), `trip-render.ts` (stop cards + date-ordered list,
+  shared by the planner and the home preview));
   localStorage keys `entryready:passport`, `entryready:trip`, `entryready:destination`,
-  `entryready:extra`, `entryready:toggles`
+  `entryready:extra`, `entryready:toggles`. No browser alert()/confirm(): use in-page confirms.
 - `src/data/planner-data.ts`: compact passports + policies sent to the browser (home, planner)
 - `data/updates.json`: `ruleChanges` (date, destinationId, text, sourceUrl) and `borderReports`
   (date, destinationId, place, text). Only real entries: never invent examples.
@@ -110,7 +115,8 @@ The owner is a beginner. Explain commands before running them, use plain languag
 - More countries: add a destination JSON + government domain suffix; pages/sitemap update automatically.
 - Daily GitHub Action: fetch each source URL, diff, summarise with the Claude API, open a PR. Any data
   it proposes must keep `verified: false`. `check-data` already exits non-zero on invalid data.
-- Email reminders (Resend free plan): reuse `buildChecklist()` from `src/lib/checklist.ts`.
+- Email reminders (Resend free plan): saved trips already store `remind` per stop and `reminders`
+  settings; a job calls `buildChecklist()` then `reminderJobs()` (`src/lib/reminders.ts`).
 - PWA with offline support (manifest + service worker in `public/`).
 - Languages (en, zh-Hant, zh-Hans, ko): likely Astro i18n routing with UI strings in a dictionary;
   rule text would need per-language fields.

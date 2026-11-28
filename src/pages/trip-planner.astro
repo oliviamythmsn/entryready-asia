@@ -1,69 +1,126 @@
 ---
 /**
- * TRIP PLANNER: 2–4 stops → dated checklist.
- * The checklist logic is in src/lib/checklist.ts; the browser code is in
- * src/scripts/planner.ts. The trip is saved in the visitor's browser only.
+ * TRIP PLANNER: 1–6 stops → a stop card with a dated checklist for each, plus
+ * one combined list in date order. Copy as text, download as a calendar file.
+ * Logic: src/lib/checklist.ts (rules), src/lib/ics.ts (calendar),
+ * src/scripts/trip-render.ts (cards), src/scripts/planner.ts (this page).
+ * The trip is saved in the visitor's browser only.
  */
 import Base from '../layouts/Base.astro';
-import { loadData } from '../data/load.ts';
 import PassportPicker from '../components/PassportPicker.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { loadData } from '../data/load.ts';
 import { buildClientData, toScriptJson } from '../data/planner-data.ts';
+import { EXTRA_DOCS } from '../lib/extra-docs.ts';
+import { MAX_STOPS } from '../lib/checklist.ts';
 
 const data = loadData();
 const { passports, destinations } = data;
-// Only the data the planner needs is sent to the browser.
-const plannerData = buildClientData(data);
 ---
 
 <Base
   title="Asia trip planner: dated entry checklist"
-  description="Add up to four countries and your dates. Get a dated checklist of visas, eVisas, arrival cards and passport validity checks for your passport."
+  description="Add up to six stops in Asia. Get a dated checklist of visas, eVisas, arrival cards and passport checks for your passport, as text or a calendar file."
 >
   <div class="wrap page">
-  <h1>Trip planner</h1>
-  <p>
-    Add 2 to 4 stops. You'll get a dated checklist of what to do before each arrival. Your trip is
-    saved on this device only.
-  </p>
+    <h1>Trip planner</h1>
+    <p class="page-intro">
+      Add up to {MAX_STOPS} stops. Each stop gets a dated checklist: visas, arrival cards, passport checks
+      and tickets. Your trip is saved on this device only.
+    </p>
 
-  <noscript>
-    <div class="notice notice--warn">
-      <p>The trip planner needs JavaScript. You can still open each country page from the home page.</p>
-    </div>
-  </noscript>
-
-  <form id="planner" class="panel" novalidate>
-    <div class="checker-grid">
-      <PassportPicker id="planner-passport" label="Your passport" passports={passports} selected="hk" />
-      <div class="field">
-        <label for="planner-expiry">Passport expiry date (optional)</label>
-        <input id="planner-expiry" name="expiry" type="date" />
-        <p class="field-hint">Used to check passport validity at every stop.</p>
+    <noscript>
+      <div class="notice notice--warn notice-block">
+        <p>The trip planner needs JavaScript. You can still open each country page from the home page.</p>
       </div>
-    </div>
+    </noscript>
 
-    <h2>Your stops</h2>
-    <ol class="stops" id="stops"></ol>
+    <form id="planner" class="panel" novalidate aria-label="Traveller details">
+      <div class="trip-settings">
+        <PassportPicker id="planner-passport" label="Your passport" passports={passports} selected="hk" />
+        <div class="field">
+          <label for="planner-extra">I also hold</label>
+          <select id="planner-extra">
+            <option value="">Nothing else</option>
+            {EXTRA_DOCS.map((d) => <option value={d.id}>{d.label}</option>)}
+          </select>
+        </div>
+        <div class="field">
+          <label for="planner-expiry">Passport expiry date</label>
+          <input id="planner-expiry" type="date" />
+          <p class="field-hint">Optional. Checked against every country's rule.</p>
+        </div>
+      </div>
+    </form>
 
-    <div class="planner-actions">
-      <button type="button" class="btn btn--outline" id="add-stop">+ Add a stop</button>
-      <button type="button" class="btn btn--outline" id="clear-trip">Start over</button>
-    </div>
-  </form>
+    <section class="section" aria-labelledby="stops-heading">
+      <SectionHeading id="stops-heading" title="Your stops">
+        <p class="muted" data-stop-count></p>
+      </SectionHeading>
 
-  <!-- One stop row. The script copies this for each stop. -->
+      <div class="empty-trip" data-empty hidden>
+        <h2>No stops yet</h2>
+        <p>Add the countries you're visiting, with your arrival dates, and we'll build your checklist.</p>
+        <div class="planner-actions">
+          <button type="button" class="btn" data-add-first>Add your first stop</button>
+          <button type="button" class="btn btn--outline" data-example>Try Bangkok, Hanoi, Tokyo</button>
+        </div>
+      </div>
+
+      <ol class="stop-editor-list" data-stop-list></ol>
+
+      <div class="planner-actions" data-stop-actions hidden>
+        <button type="button" class="btn btn--outline" data-add>+ Add a stop</button>
+        <button type="button" class="btn btn--outline" data-clear>Clear trip</button>
+      </div>
+      <div class="confirm-box" data-confirm hidden role="group" aria-labelledby="confirm-text">
+        <p id="confirm-text">Clear all stops and dates? This can't be undone.</p>
+        <div class="planner-actions" style="margin:0">
+          <button type="button" class="btn btn--danger" data-confirm-yes>Yes, clear trip</button>
+          <button type="button" class="btn btn--outline" data-confirm-no>Cancel</button>
+        </div>
+      </div>
+      <p class="sr-only" aria-live="polite" data-announce></p>
+    </section>
+
+    <section class="section" data-results hidden aria-labelledby="checklist-heading">
+      <SectionHeading
+        id="checklist-heading"
+        title="Your checklist"
+        intro="Dates are suggestions based on each country's rules. Items marked 'Not yet verified' have not been checked against the official source yet."
+      />
+      <div class="result-actions">
+        <button type="button" class="btn" data-copy>Copy checklist</button>
+        <button type="button" class="btn btn--outline" data-ics>Download calendar file (.ics)</button>
+        <span class="muted small" aria-live="polite" data-action-status></span>
+      </div>
+      <ul class="stop-cards" data-stop-cards></ul>
+
+      <div class="section">
+        <SectionHeading id="timeline-heading" title="Everything in date order" />
+        <ol class="timeline" data-timeline aria-labelledby="timeline-heading"></ol>
+      </div>
+    </section>
+    <p class="muted" data-incomplete hidden>Choose a country and an arrival date to see your checklist.</p>
+  </div>
+
+  <!-- One stop editor. The script copies this for each stop. -->
   <template id="stop-template">
-    <li class="stop">
-      <div class="stop-head">
+    <li class="stop-editor">
+      <div class="stop-editor-head">
         <h3 data-stop-title>Stop</h3>
-        <button type="button" class="btn btn--outline btn--small" data-remove>Remove<span class="sr-only" data-remove-label></span></button>
+        <div class="stop-editor-tools">
+          <button type="button" class="icon-btn" data-move="-1"><span aria-hidden="true">↑</span>&nbsp;Up</button>
+          <button type="button" class="icon-btn" data-move="1"><span aria-hidden="true">↓</span>&nbsp;Down</button>
+          <button type="button" class="icon-btn icon-btn--danger" data-remove>Remove</button>
+        </div>
       </div>
       <div class="stop-grid">
         <div class="field">
-          <label data-for="country">Country</label>
+          <label data-for="destinationId">Country</label>
           <select data-field="destinationId">
             <option value="">Choose a country</option>
-            {destinations.map((d) => <option value={d.id}>{d.name}</option>)}
+            {destinations.map((d) => <option value={d.id}>{d.name} ({d.mainCity})</option>)}
           </select>
         </div>
         <div class="field">
@@ -78,23 +135,8 @@ const plannerData = buildClientData(data);
     </li>
   </template>
 
-  <section class="section" aria-labelledby="checklist-heading">
-    <h2 id="checklist-heading">Your checklist</h2>
-    <div id="checklist-status" class="muted" aria-live="polite">Add a country and an arrival date to see your checklist.</div>
-    <ul class="tasks" id="tasks"></ul>
-    <div class="planner-actions">
-      <button type="button" class="btn" id="copy-checklist" disabled>Copy checklist</button>
-      <span id="copy-status" class="muted" aria-live="polite" style="align-self:center"></span>
-    </div>
-    <p class="small muted">
-      Dates are suggestions based on the rules shown on each country page. Items marked "Not yet
-      verified" have not been checked against the official source yet.
-    </p>
-  </section>
-
   <!-- Data for the planner script (read with JSON.parse, never executed). -->
-  <script is:inline type="application/json" id="planner-data" set:html={toScriptJson(plannerData)} />
-  </div>
+  <script is:inline type="application/json" id="planner-data" set:html={toScriptJson(buildClientData(data))} />
 </Base>
 
 <script>
