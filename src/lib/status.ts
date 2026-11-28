@@ -38,6 +38,7 @@ export const NEEDS_APPLICATION: Status[] = ['evisa', 'online_permit', 'visa_requ
 export function stayText(maxStayDays: number | null, status: Status): string {
   if (status === 'citizen') return 'No limit';
   if (status === 'check_with_embassy') return 'Ask the embassy';
-  if (maxStayDays === null) return 'Depends on visa';
+  // Visa-free with no fixed length in the official source: the border officer sets it.
+  if (maxStayDays === null) return status === 'visa_free' ? 'Stay set on arrival' : 'Depends on visa';
   return `Up to ${maxStayDays} days`;
 }

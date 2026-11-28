@@ -50,8 +50,11 @@
     },
     {
       "title": "Ministry of Foreign Affairs and International Cooperation",
-      "url": "https://www.mfaic.gov.kh/",
-      "toConfirm": true
+      "url": "https://www.mfaic.gov.kh/"
+    },
+    {
+      "title": "Cambodian Embassy Berlin (MFAIC): visa exemption table",
+      "url": "https://recberlin.mfaic.gov.kh/en-us/visa-exemption"
     }
   ],
   "lastVerified": null,
@@ -74,19 +77,19 @@
         "id": "visa-free-30",
         "label": "Visa-free for up to 30 days",
         "passports": [
-          "th",
-          "vn",
+          "id",
           "la",
           "my",
+          "ph",
           "sg",
-          "id",
-          "ph"
+          "vn",
+          "mv"
         ],
         "status": "visa_free",
         "maxStayDays": 30,
         "actionText": "No visa needed for a visit of up to 30 days.",
-        "notes": "ASEAN visa exemption.",
-        "sourceUrl": "https://www.evisa.gov.kh/",
+        "notes": "Ordinary passports (visa exemption table, 25 September 2026).",
+        "sourceUrl": "https://recberlin.mfaic.gov.kh/en-us/visa-exemption",
         "verified": false,
         "lastVerified": null
       },
@@ -95,13 +98,28 @@
         "label": "Visa-free for up to 14 days",
         "passports": [
           "bn",
-          "mm"
+          "mm",
+          "th"
         ],
         "status": "visa_free",
         "maxStayDays": 14,
         "actionText": "No visa needed for a visit of up to 14 days.",
-        "notes": "ASEAN visa exemption.",
-        "sourceUrl": "https://www.evisa.gov.kh/",
+        "notes": "Ordinary passports (visa exemption table, 25 September 2026).",
+        "sourceUrl": "https://recberlin.mfaic.gov.kh/en-us/visa-exemption",
+        "verified": false,
+        "lastVerified": null
+      },
+      {
+        "id": "visa-free-15",
+        "label": "Visa-free for up to 15 days",
+        "passports": [
+          "sc"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 15,
+        "actionText": "No visa needed for a visit of up to 15 days.",
+        "notes": "Ordinary passports (visa exemption table, 25 September 2026).",
+        "sourceUrl": "https://recberlin.mfaic.gov.kh/en-us/visa-exemption",
         "verified": false,
         "lastVerified": null
       },
@@ -243,7 +261,6 @@
     "mo",
     "mr",
     "mu",
-    "mv",
     "mw",
     "mx",
     "mz",
@@ -263,7 +280,6 @@
     "rs",
     "rw",
     "sb",
-    "sc",
     "sl",
     "sm",
     "sn",

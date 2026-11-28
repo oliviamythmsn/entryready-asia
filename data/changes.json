@@ -2,30 +2,30 @@
   "$schema": "./changes.schema.json",
   "changes": [
     {
-      "id": "sample-1",
-      "date": "2026-11-20",
+      "id": "thailand-visa-exemption-2026-09",
+      "date": "2026-09-15",
       "country": "thailand",
-      "title": "SAMPLE entry: replace with a real rule change",
-      "detail": "SAMPLE, not a real rule change. This entry only shows how a rule change will look. Replace it with a real change and a link to the official page that announced it.",
-      "sourceUrl": "https://www.mfa.go.th/en/page/visa-information",
+      "title": "Thailand ends the 60-day visa exemption; 30 days for 60 countries",
+      "detail": "From 15 September 2026 the 60-day visa exemption is revoked. Nationals of 60 countries and territories can visit for tourism visa-free for up to 30 days, Seychelles and Mauritius for 15 days, and only Azerbaijan, Belarus and Serbia can get a visa on arrival. Bilateral agreements continue. Travellers already in Thailand keep the stay stamped in their passport.",
+      "sourceUrl": "https://www.mfa.go.th/en/content/pb-summary-03092026-en",
       "verified": false
     },
     {
-      "id": "sample-2",
-      "date": "2026-11-05",
-      "country": "japan",
-      "title": "SAMPLE entry: replace with a real rule change",
-      "detail": "SAMPLE, not a real rule change. Delete this entry once you add real ones.",
-      "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/index.html",
+      "id": "malaysia-china-visa-free-2026-09",
+      "date": "2026-09-01",
+      "country": "malaysia",
+      "title": "Malaysia: Chinese citizens visa-free for up to 30 days",
+      "detail": "From 1 September 2026, Chinese citizens with ordinary or public affairs passports (valid at least 6 months) can enter Malaysia visa-free for social visits of up to 30 days per entry. Multiple Entry Visas are no longer needed.",
+      "sourceUrl": "https://malaysiavisa.imi.gov.my/faq/",
       "verified": false
     },
     {
-      "id": "sample-3",
-      "date": "2026-10-12",
-      "country": "vietnam",
-      "title": "SAMPLE entry: replace with a real rule change",
-      "detail": "SAMPLE, not a real rule change. Delete this entry once you add real ones.",
-      "sourceUrl": "https://evisa.gov.vn/",
+      "id": "taiwan-trial-extension-2026-08",
+      "date": "2026-08-01",
+      "country": "taiwan",
+      "title": "Taiwan extends visa-free trial for Thailand, Brunei and the Philippines",
+      "detail": "The 14-day visa-free trial for nationals of Thailand, Brunei and the Philippines is extended from 1 August 2026 to 31 July 2027. The online Travel Authorization Certificate continues for India, Indonesia, Vietnam, Myanmar and Laos; Cambodian nationals are no longer eligible from 1 August 2026.",
+      "sourceUrl": "https://www.boca.gov.tw/cp-220-8253-ff790-2.html",
       "verified": false
     }
   ]

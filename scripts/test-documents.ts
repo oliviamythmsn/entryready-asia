@@ -39,7 +39,7 @@ const usVisa = doc('us', 'visa', '2028-01-01');
 /* ---------- getResult: a document changes the result ---------- */
 const tw = result('taiwan', 'in', [usVisa]);
 check('Taiwan, Indian passport alone: visa required', tw.baseResult.status === 'visa_required', tw.baseResult.status);
-check('…with a valid US visa: online permit, 14 days', tw.finalResult?.status === 'online_permit' && tw.finalResult.maxStayDays === 14, tw.finalResult);
+check('…with a valid US visa: online permit, 30 days', tw.finalResult?.status === 'online_permit' && tw.finalResult.maxStayDays === 30, tw.finalResult);
 check('…names the document that changed it', tw.changedBy?.label === 'US visa' && tw.changedBy.kind === 'special_rule', tw.changedBy);
 check('…lists the conditions', (tw.changedBy?.conditions.length ?? 0) > 0);
 check('…stays unverified', tw.finalResult?.verified === false);
@@ -51,8 +51,8 @@ check('without an arrival date, today is used', Boolean(result('taiwan', 'in', [
 /* ---------- getResult: reasons a document did NOT apply ---------- */
 const wrongIssuer = result('japan', 'in', [doc('gb', 'residence', '2030-01-01')]);
 check('wrong issuer: one plain line', wrongIssuer.notApplied[0]?.code === 'wrong_issuer' && wrongIssuer.notApplied[0].reason === "Your UK residence card doesn't change entry rules for Japan.", wrongIssuer.notApplied);
-const wrongType = result('taiwan', 'in', [doc('us', 'residence', '2030-01-01')]);
-check('wrong type: Taiwan needs a visa or permanent residence, not a residence card', !wrongType.changedBy && wrongType.notApplied[0]?.code === 'wrong_type', wrongType.notApplied);
+const wrongType = result('singapore', 'in', [doc('us', 'residence', '2030-01-01')]);
+check('wrong type: Singapore transit rule needs a visa, not a residence card', !wrongType.changedBy && wrongType.notApplied[0]?.code === 'wrong_type', wrongType.notApplied);
 const expired = result('taiwan', 'in', [doc('us', 'visa', '2027-02-01')]);
 check('expired before arrival', !expired.changedBy && expired.notApplied[0]?.code === 'expired' && /^Your US visa expires before you arrive/.test(expired.notApplied[0].reason) && /this rule won't apply/.test(expired.notApplied[0].reason), expired.notApplied);
 const strict = structuredClone(D('taiwan'));
@@ -80,7 +80,7 @@ check('a visa from the destination is not residence', !result('japan', 'in', [do
 const dests = Object.values(data.destinations);
 const noDocs = result('taiwan', 'in', []);
 const callout = calloutText(noDocs, 'Indian passport holders', names);
-check('callout: asked when a document could help', callout?.startsWith('Indian passport holders can get an online travel permit instead of a visa (up to 14 days) if they have a valid visa or permanent residence card from the US') ?? false, callout);
+check('callout: asked when a document could help', callout?.startsWith('Indian passport holders can get an online travel permit instead of a visa (up to 30 days) if they have a valid visa or residence card from the US') ?? false, callout);
 check('callout: not asked once a document changed the result', calloutText(tw, 'x', names) === null);
 check('callout: not asked when the passport result is already visa-free (Philippines)', calloutText(result('philippines', 'in', []), 'x', names) === null);
 const india = specialRuleIssuers(P('in'), dests, today);
@@ -104,7 +104,7 @@ const withJapanCard = plan(
   [doc('jp', 'residence', '2030-01-01'), doc('us', 'visa', '2027-12-31')],
 );
 check('checklist: Japan as returning resident (no visa task)', withJapanCard.has('a:resident') && !withJapanCard.has('a:apply'));
-check('checklist: Taiwan uses the US visa (the Japan residence card is the wrong type there), with its date', withJapanCard.get('b:carry-document')?.title === 'Carry your US visa (valid until 31 Dec 2027)' && withJapanCard.has('b:apply'), withJapanCard.get('b:carry-document')?.title);
+check('checklist: Taiwan uses a qualifying document, with its date', /^Carry your (Japan residence card \(valid until 1 Jan 2030\)|US visa \(valid until 31 Dec 2027\))$/.test(withJapanCard.get('b:carry-document')?.title ?? '') && withJapanCard.has('b:apply'), withJapanCard.get('b:carry-document')?.title);
 check('checklist: no "doesn\'t count" warning when another document worked', ![...withJapanCard.keys()].some((k) => k.startsWith('b:doc-problem')));
 const expiring = plan([{ id: 'c', destinationId: 'philippines', arrival: '2027-03-16', nights: 20 }], [doc('us', 'visa', '2027-03-25')]);
 check('checklist: warns when the document expires during the stop', expiring.get('c:doc-expires')?.kind === 'warning', [...expiring.keys()]);

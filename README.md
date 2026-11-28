@@ -24,6 +24,8 @@ days: …"), and a `default` for everyone else. Passports we are unsure about ar
 5. For the country information (arrival card, validity, customs…), set the top-level `"lastVerified"`.
 6. For each arrival card, copy the exact wording from the official site into `"officialWording"` and check the `"window"`: days or hours exactly as the site says, whether the arrival day counts (`includesArrivalDay`), and for countries with several time zones which zone the system counts in (`systemTimezone`). `npm run check-data` lists every open question.
 7. For each eVisa / online permit / e-VoA rule, check its `"applyUrl"` is the real application page, or add one where `npm run check-data` says it is missing (government sites only).
+Start with `verification/2026-11-28-official-sources.md`: it lists each official page Claude read, the exact quotes and what changed.
+
 8. Run `npm test` and `npm run build`. A typo, or a passport in two lists, stops the build with a clear message.
 
 ## Other visas or residence

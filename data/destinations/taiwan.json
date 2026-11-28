@@ -17,9 +17,15 @@
   "arrivalCard": {
     "required": true,
     "name": "Online Arrival Card",
-    "officialUrl": "https://niaspeedy.immigration.gov.tw/webacard/",
-    "window": null,
-    "officialWording": "",
+    "officialUrl": "https://twac.immigration.gov.tw/",
+    "window": {
+      "type": "calendar_days",
+      "days": 7,
+      "includesArrivalDay": null,
+      "anchor": "arrival",
+      "systemTimezone": null
+    },
+    "officialWording": "Within seven days prior to arriving in Taiwan (ROC), please complete an online immigration arrival card (https://twac.immigration.gov.tw) on the website of the National Immigration Agency.",
     "notes": "Fill in online before you arrive, or on paper at the airport.",
     "verified": false,
     "lastVerified": null
@@ -39,19 +45,22 @@
   "transit": "Transit passengers staying airside at Taoyuan usually need no visa. Some nationalities can take a short transit tour.",
   "sources": [
     {
-      "title": "Taiwan Online Arrival Card (official)",
-      "url": "https://niaspeedy.immigration.gov.tw/webacard/",
+      "title": "Taiwan online arrival card (official)",
+      "url": "https://twac.immigration.gov.tw/",
       "toConfirm": true
     },
     {
-      "title": "Bureau of Consular Affairs: visa-exempt entry",
-      "url": "https://www.boca.gov.tw/",
-      "toConfirm": true
+      "title": "BOCA: Visa-Exempt Entry (updated 17 Jul 2026)",
+      "url": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html"
     },
     {
       "title": "National Immigration Agency",
       "url": "https://www.immigration.gov.tw/",
       "toConfirm": true
+    },
+    {
+      "title": "BOCA: ROC Travel Authorization Certificate",
+      "url": "https://www.boca.gov.tw/cp-220-1885-b6ae7-2.html"
     }
   ],
   "lastVerified": null,
@@ -74,57 +83,133 @@
         "id": "visa-exempt-90",
         "label": "Visa-free for up to 90 days",
         "passports": [
-          "eu",
+          "al",
+          "ad",
+          "au",
+          "at",
+          "be",
+          "bg",
+          "ca",
+          "cl",
+          "hr",
+          "cy",
+          "cz",
+          "dk",
+          "ee",
+          "sz",
+          "fi",
+          "fr",
+          "de",
+          "gr",
+          "gt",
+          "va",
+          "hu",
+          "is",
+          "ie",
+          "il",
+          "it",
+          "jp",
+          "xk",
+          "kr",
+          "lv",
+          "li",
+          "lt",
+          "lu",
+          "mt",
+          "mh",
+          "mc",
+          "nl",
+          "nz",
+          "no",
+          "pw",
+          "py",
+          "pl",
+          "pt",
+          "ro",
+          "sm",
+          "sk",
+          "si",
+          "es",
+          "se",
+          "ch",
+          "tv",
           "gb",
           "us",
-          "ca",
-          "au",
-          "nz",
-          "ch",
-          "no",
-          "is",
-          "li",
-          "ad",
-          "mc",
-          "sm",
-          "va",
-          "jp",
-          "kr",
-          "il",
-          "bz",
-          "gt",
-          "ht",
-          "py",
-          "kn",
-          "lc",
-          "vc",
-          "mh",
-          "pw",
-          "tv",
-          "sz"
+          "hn"
         ],
         "status": "visa_free",
         "maxStayDays": 90,
         "actionText": "No visa needed for a visit of up to 90 days.",
-        "notes": "Your passport must be valid for at least 6 months on arrival.",
-        "sourceUrl": "https://www.boca.gov.tw/",
+        "notes": "Passport valid at least 6 months on entry; confirmed return or onward ticket. Not extendable (UK and Canada: extendable to 180 days). UK: British Citizens only. Belize, Eswatini, Saint Kitts and Nevis, Saint Lucia and Tuvalu passports with certain places of birth are excluded.",
+        "sourceUrl": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
         "verified": false,
         "lastVerified": null
+      },
+      {
+        "id": "visa-exempt-90-north-macedonia",
+        "label": "Visa-free for up to 90 days (until 31 March 2030)",
+        "passports": [
+          "mk"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 90,
+        "actionText": "No visa needed for a visit of up to 90 days.",
+        "notes": "Effective until 31 March 2030.",
+        "sourceUrl": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
+        "verified": false,
+        "lastVerified": null,
+        "expiresOn": "2030-03-31"
       },
       {
         "id": "visa-exempt-30",
         "label": "Visa-free for up to 30 days",
         "passports": [
+          "bz",
+          "my",
+          "kn",
+          "lc",
+          "vc",
           "sg",
-          "my"
+          "do"
         ],
         "status": "visa_free",
         "maxStayDays": 30,
         "actionText": "No visa needed for a visit of up to 30 days.",
-        "notes": "",
-        "sourceUrl": "https://www.boca.gov.tw/",
+        "notes": "Passport valid at least 6 months on entry; confirmed return or onward ticket. Not extendable (UK and Canada: extendable to 180 days). UK: British Citizens only. Belize, Eswatini, Saint Kitts and Nevis, Saint Lucia and Tuvalu passports with certain places of birth are excluded. Dominican Republic: not for diplomatic or official passports.",
+        "sourceUrl": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
         "verified": false,
         "lastVerified": null
+      },
+      {
+        "id": "visa-exempt-14",
+        "label": "Visa-free for up to 14 days",
+        "passports": [
+          "om"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 14,
+        "actionText": "No visa needed for a visit of up to 14 days.",
+        "notes": "For longer stays, Omani passport holders may apply for an eVisa.",
+        "sourceUrl": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
+        "verified": false,
+        "lastVerified": null
+      },
+      {
+        "id": "trial-visa-exempt-14",
+        "label": "Visa-free for up to 14 days (trial until 31 July 2027)",
+        "passports": [
+          "th",
+          "bn",
+          "ph"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 14,
+        "actionText": "No visa needed for a visit of up to 14 days. Have your hotel booking, a contact in Taiwan and enough travel funds ready.",
+        "notes": "Trial programme, extended until 31 July 2027. Not for diplomatic or official passports; crew members reporting for duty are excluded.",
+        "sourceUrl": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
+        "verified": false,
+        "lastVerified": null,
+        "expiresOn": "2027-07-31"
       }
     ],
     "default": {
@@ -188,9 +273,7 @@
           "in",
           "id",
           "vn",
-          "ph",
           "mm",
-          "kh",
           "la"
         ],
         "needsCheck": [],
@@ -199,6 +282,7 @@
             "issuer": "us",
             "types": [
               "visa",
+              "residence",
               "permanent_residence"
             ]
           },
@@ -206,6 +290,7 @@
             "issuer": "ca",
             "types": [
               "visa",
+              "residence",
               "permanent_residence"
             ]
           },
@@ -213,6 +298,7 @@
             "issuer": "jp",
             "types": [
               "visa",
+              "residence",
               "permanent_residence"
             ]
           },
@@ -220,6 +306,7 @@
             "issuer": "gb",
             "types": [
               "visa",
+              "residence",
               "permanent_residence"
             ]
           },
@@ -227,6 +314,7 @@
             "issuer": "schengen",
             "types": [
               "visa",
+              "residence",
               "permanent_residence"
             ]
           },
@@ -234,6 +322,7 @@
             "issuer": "au",
             "types": [
               "visa",
+              "residence",
               "permanent_residence"
             ]
           },
@@ -241,6 +330,7 @@
             "issuer": "nz",
             "types": [
               "visa",
+              "residence",
               "permanent_residence"
             ]
           },
@@ -248,38 +338,30 @@
             "issuer": "kr",
             "types": [
               "visa",
+              "residence",
               "permanent_residence"
             ]
           }
         ],
         "effect": {
           "status": "online_permit",
-          "maxStayDays": 14,
-          "actionText": "If you hold a valid visa or residence permit from an eligible country, you may be able to apply online for a Travel Authorization Certificate instead of a visa (up to 14 days)."
+          "maxStayDays": 30,
+          "actionText": "With a valid (or recently expired) visa or residence card from an eligible country, apply online for a free ROC Travel Authorization Certificate and stay up to 30 days."
         },
         "conditions": [
-          "Apply online for the Travel Authorization Certificate before you fly",
-          "Your visa or permanent residence must be from an eligible country",
-          "Some travellers are excluded (for example people who previously worked in Taiwan as blue-collar workers)"
+          "Apply online for the Travel Authorization Certificate before you fly; print it and carry it",
+          "Your visa or residence card must be from Australia, Canada, Japan, Korea, New Zealand, a Schengen country, the UK or the US",
+          "Visas and residence cards that expired less than 10 years before you arrive also count (not work permits)",
+          "Passport valid at least 6 months, with a return or onward ticket",
+          "Not for people who have worked in Taiwan as blue-collar workers"
         ],
-        "notes": "Conditions are strict (for example no previous work in Taiwan as a blue-collar worker). Check the Bureau of Consular Affairs.",
-        "sourceUrl": "https://www.boca.gov.tw/",
+        "notes": "The certificate is valid for 90 days, multiple entries, 30 days per stay. Cambodian nationals are no longer eligible from 1 August 2026.",
+        "sourceUrl": "https://www.boca.gov.tw/cp-220-1885-b6ae7-2.html",
         "verified": false,
-        "lastVerified": null
+        "lastVerified": null,
+        "applyUrl": "https://niaspeedy.immigration.gov.tw/nia_southeast"
       }
     ]
   },
-  "needsCheck": [
-    "bn",
-    "cl",
-    "do",
-    "ec",
-    "gb-bno",
-    "hn",
-    "ni",
-    "pa",
-    "ph",
-    "sv",
-    "th"
-  ]
+  "needsCheck": []
 }
