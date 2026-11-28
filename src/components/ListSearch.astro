@@ -1,0 +1,46 @@
+---
+/**
+ * Search box that filters any <li data-search="…"> on the page (and hides
+ * <… data-search-section> blocks with no matches). Without JavaScript the
+ * box is hidden and every list stays fully visible.
+ */
+interface Props {
+  label: string;
+  placeholder?: string;
+}
+const { label, placeholder } = Astro.props;
+---
+
+<div class="list-search field" data-list-search hidden>
+  <label for="list-search-input">{label}</label>
+  <input id="list-search-input" type="search" autocomplete="off" placeholder={placeholder} />
+  <p class="field-hint" aria-live="polite" data-list-search-status></p>
+</div>
+
+<script>
+  import { normalise } from '../lib/search.ts';
+
+  const box = document.querySelector<HTMLElement>('[data-list-search]');
+  if (box) {
+    box.hidden = false;
+    const input = box.querySelector('input')!;
+    const status = box.querySelector<HTMLElement>('[data-list-search-status]')!;
+    const items = [...document.querySelectorAll<HTMLElement>('li[data-search]')].map((el) => ({
+      el,
+      text: normalise(el.dataset.search ?? ''),
+    }));
+    const sections = [...document.querySelectorAll<HTMLElement>('[data-search-section]')];
+
+    input.addEventListener('input', () => {
+      const q = normalise(input.value);
+      let shown = 0;
+      for (const item of items) {
+        const match = !q || item.text.includes(q);
+        item.el.hidden = !match;
+        if (match) shown++;
+      }
+      for (const s of sections) s.hidden = Boolean(q) && !s.querySelector('li[data-search]:not([hidden])');
+      status.textContent = q ? (shown ? `${shown} match${shown === 1 ? '' : 'es'}` : 'No passports match. Try another spelling.') : '';
+    });
+  }
+</script>

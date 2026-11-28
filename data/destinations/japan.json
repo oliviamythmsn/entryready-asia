@@ -6,7 +6,7 @@
   "arrivalCard": {
     "required": false,
     "name": "Visit Japan Web",
-    "officialUrl": "https://www.vjw.digital.go.jp/",
+    "officialUrl": "https://vjw-lp.digital.go.jp/en/",
     "fileWindowDays": null,
     "windowText": "Optional. Register before your flight to get QR codes for immigration and customs. Paper forms are still handed out on the plane or at the airport."
   },
@@ -18,47 +18,151 @@
   "proofOfFunds": "Officers may ask how you will pay for your stay. No fixed amount is published; a bank card and a rough budget are usually enough.",
   "accommodationProof": "Have the address of your first night's accommodation ready; you enter it in Visit Japan Web or on the paper card.",
   "customs": [
-    "Many cold and allergy medicines containing pseudoephedrine, and ADHD stimulants such as Adderall, are banned or restricted. Check before packing.",
-    "Bringing more than one month's supply of prescription medicine (or two months of over-the-counter medicine) may need an import certificate (Yunyu Kakunin-sho) arranged before travel.",
+    "Many cold and allergy medicines containing pseudoephedrine are banned. Check before packing.",
+    "ADHD stimulants (for example Adderall) are banned; some other stimulant medicines need a permit arranged before travel.",
+    "Bringing more than one month's supply of prescription medicine may need an import certificate (Yunyu Kakunin-sho).",
     "Declare cash and similar instruments worth more than JPY 1,000,000.",
     "Meat products, including dried meat and sausages, are generally not allowed in."
   ],
   "transit": "Changing planes at a Japanese airport without passing immigration usually needs no visa. Leaving the airport during a layover means entering Japan, so normal entry rules apply.",
   "sources": [
-    { "title": "Ministry of Foreign Affairs of Japan: visa exemption arrangements", "url": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html" },
-    { "title": "Ministry of Foreign Affairs of Japan: visa information", "url": "https://www.mofa.go.jp/j_info/visit/visa/index.html" },
-    { "title": "Visit Japan Web (Digital Agency, official)", "url": "https://www.vjw.digital.go.jp/" },
-    { "title": "Japan Customs", "url": "https://www.customs.go.jp/english/" },
-    { "title": "Ministry of Health, Labour and Welfare: bringing medicines into Japan", "url": "https://www.mhlw.go.jp/english/policy/health-medical/pharmaceuticals/01.html" }
+    {
+      "title": "Visit Japan Web (Digital Agency)",
+      "url": "https://vjw-lp.digital.go.jp/en/",
+      "toConfirm": true
+    },
+    {
+      "title": "MOFA Japan: visa exemption arrangements",
+      "url": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+      "toConfirm": true
+    },
+    {
+      "title": "MOFA Japan: visa information and eVISA",
+      "url": "https://www.mofa.go.jp/j_info/visit/visa/index.html",
+      "toConfirm": true
+    },
+    {
+      "title": "Ministry of Health, Labour and Welfare: bringing medicines into Japan",
+      "url": "https://www.mhlw.go.jp/english/policy/health-medical/pharmaceuticals/01.html",
+      "toConfirm": true
+    },
+    {
+      "title": "Japan Customs",
+      "url": "https://www.customs.go.jp/english/",
+      "toConfirm": true
+    }
   ],
   "lastVerified": null,
-  "rules": {
-    "hk": {
-      "status": "visa_free",
-      "maxStayDays": 90,
-      "actionText": "No visa needed for tourism or business visits up to 90 days.",
-      "notes": "Applies to HKSAR passports. Japan plans a pre-travel authorisation (JESTA) for visa-free visitors; check whether it has started.",
-      "verified": false,
-      "lastVerified": null,
-      "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html"
-    },
-    "gb": {
-      "status": "visa_free",
-      "maxStayDays": 90,
-      "actionText": "No visa needed for tourism or business visits up to 90 days.",
-      "notes": "UK nationals may be able to extend to 6 months at an immigration office in Japan. Japan plans a pre-travel authorisation (JESTA); check whether it has started.",
-      "verified": false,
-      "lastVerified": null,
-      "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html"
-    },
-    "in": {
+  "visaPolicy": {
+    "groups": [
+      {
+        "id": "visa-free-90",
+        "label": "Visa-free for up to 90 days",
+        "passports": [
+          "eu",
+          "gb",
+          "us",
+          "ca",
+          "au",
+          "nz",
+          "is",
+          "li",
+          "no",
+          "ch",
+          "ad",
+          "mc",
+          "sm",
+          "mk",
+          "rs",
+          "kr",
+          "tw",
+          "hk",
+          "mo",
+          "sg",
+          "my",
+          "il",
+          "tr",
+          "mx",
+          "ar",
+          "bs",
+          "bb",
+          "br",
+          "cl",
+          "cr",
+          "do",
+          "sv",
+          "gt",
+          "hn",
+          "uy",
+          "sr",
+          "mu",
+          "ls",
+          "tn"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 90,
+        "actionText": "No visa needed for a visit of up to 90 days. Tourism, business meetings and visiting family count; work does not.",
+        "notes": "Some nationalities (for example UK, Ireland, Germany, Austria, Switzerland, Liechtenstein, Mexico) may be able to extend to 6 months in Japan. Some need an ePassport. Japan plans a pre-travel authorisation (JESTA).",
+        "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+        "verified": false,
+        "lastVerified": null
+      },
+      {
+        "id": "visa-free-15",
+        "label": "Visa-free for up to 15 days",
+        "passports": [
+          "bn",
+          "th",
+          "id"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 15,
+        "actionText": "No visa needed for a visit of up to 15 days.",
+        "notes": "Indonesian passport holders need an ePassport registered in advance with a Japanese embassy or consulate. Longer stays need a visa.",
+        "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+        "verified": false,
+        "lastVerified": null
+      }
+    ],
+    "default": {
       "status": "visa_required",
       "maxStayDays": null,
-      "actionText": "Apply for a short-term visa before you travel. Indian residents may be able to apply online through Japan's eVISA system.",
-      "notes": "Stay length depends on the visa issued (often 15, 30 or 90 days). Check which application route (eVISA or the embassy's appointed agency) applies to you.",
+      "actionText": "Apply for a visa at a Japanese embassy, consulate or visa centre before travel. Some nationalities can apply online through Japan's eVISA system.",
+      "notes": "Check the MOFA page for the documents you need and whether eVISA is available where you live.",
+      "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/index.html",
       "verified": false,
-      "lastVerified": null,
-      "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/index.html"
-    }
-  }
+      "lastVerified": null
+    },
+    "special": [
+      {
+        "id": "citizens",
+        "label": "Citizens of Japan",
+        "passports": [
+          "jp"
+        ],
+        "status": "citizen",
+        "maxStayDays": null,
+        "actionText": "You can enter Japan with your own passport.",
+        "notes": "",
+        "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+        "verified": false,
+        "lastVerified": null
+      }
+    ],
+    "concessions": []
+  },
+  "needsCheck": [
+    "ae",
+    "al",
+    "ba",
+    "gb-bno",
+    "ge",
+    "kz",
+    "md",
+    "me",
+    "qa",
+    "ua",
+    "va",
+    "xk"
+  ]
 }

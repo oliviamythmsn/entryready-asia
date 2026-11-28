@@ -1,0 +1,50 @@
+---
+/**
+ * Passport picker. The page ships a normal <select> (works without JavaScript),
+ * which src/scripts/combobox.ts upgrades into a searchable, accessible combobox.
+ * The <select> stays in the page (hidden) and keeps the chosen value, so other
+ * scripts just listen for its "change" event.
+ */
+import { POPULAR_PASSPORTS } from '../config.ts';
+
+interface Props {
+  id: string;
+  label: string;
+  passports: { id: string; name: string; commonAliases: string[] }[];
+  selected?: string;
+}
+const { id, label, passports, selected } = Astro.props;
+const popular = POPULAR_PASSPORTS.map((pid) => passports.find((p) => p.id === pid)).filter((p) => p !== undefined);
+---
+
+<div class="picker-field field" data-picker>
+  <label for={id}>{label}</label>
+  <select id={id} data-picker-select>
+    <optgroup label="Popular">
+      {
+        popular.map((p) => (
+          <option value={p.id} data-aliases={p.commonAliases.join('|')} selected={p.id === selected}>
+            {p.name}
+          </option>
+        ))
+      }
+    </optgroup>
+    <optgroup label="All passports and travel documents">
+      {
+        passports.map((p) => (
+          <option value={p.id} data-aliases={p.commonAliases.join('|')}>
+            {p.name}
+          </option>
+        ))
+      }
+    </optgroup>
+  </select>
+  <noscript>
+    <p class="field-hint"><a href="/passports/">Choose your passport from the full list →</a></p>
+  </noscript>
+</div>
+
+<script>
+  import { enhanceAll } from '../scripts/combobox.ts';
+  enhanceAll();
+</script>

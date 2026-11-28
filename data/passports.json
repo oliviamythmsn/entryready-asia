@@ -1,8 +1,2237 @@
 {
   "$schema": "./passports.schema.json",
   "passports": [
-    { "id": "hk", "name": "Hong Kong SAR", "slug": "hong-kong-passport", "holderName": "Hong Kong" },
-    { "id": "gb", "name": "United Kingdom", "slug": "uk-passport", "holderName": "UK" },
-    { "id": "in", "name": "India", "slug": "indian-passport", "holderName": "Indian" }
+    {
+      "id": "dz",
+      "name": "Algeria",
+      "slug": "algeria",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "ao",
+      "name": "Angola",
+      "slug": "angola",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "bj",
+      "name": "Benin",
+      "slug": "benin",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "bw",
+      "name": "Botswana",
+      "slug": "botswana",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "bf",
+      "name": "Burkina Faso",
+      "slug": "burkina-faso",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "bi",
+      "name": "Burundi",
+      "slug": "burundi",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "cv",
+      "name": "Cabo Verde",
+      "slug": "cabo-verde",
+      "commonAliases": [
+        "Cape Verde"
+      ],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "cm",
+      "name": "Cameroon",
+      "slug": "cameroon",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "cf",
+      "name": "Central African Republic",
+      "slug": "central-african-republic",
+      "commonAliases": [
+        "CAR"
+      ],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "td",
+      "name": "Chad",
+      "slug": "chad",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "km",
+      "name": "Comoros",
+      "slug": "comoros",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "cg",
+      "name": "Republic of the Congo",
+      "slug": "republic-of-the-congo",
+      "commonAliases": [
+        "Congo",
+        "Congo-Brazzaville"
+      ],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "cd",
+      "name": "Democratic Republic of the Congo",
+      "slug": "democratic-republic-of-the-congo",
+      "commonAliases": [
+        "DRC",
+        "DR Congo",
+        "Congo-Kinshasa"
+      ],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "ci",
+      "name": "Côte d'Ivoire",
+      "slug": "cote-d-ivoire",
+      "commonAliases": [
+        "Ivory Coast",
+        "Cote d'Ivoire"
+      ],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "dj",
+      "name": "Djibouti",
+      "slug": "djibouti",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "eg",
+      "name": "Egypt",
+      "slug": "egypt",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "gq",
+      "name": "Equatorial Guinea",
+      "slug": "equatorial-guinea",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "er",
+      "name": "Eritrea",
+      "slug": "eritrea",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "sz",
+      "name": "Eswatini",
+      "slug": "eswatini",
+      "commonAliases": [
+        "Swaziland"
+      ],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "et",
+      "name": "Ethiopia",
+      "slug": "ethiopia",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "ga",
+      "name": "Gabon",
+      "slug": "gabon",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "gm",
+      "name": "Gambia",
+      "slug": "gambia",
+      "commonAliases": [
+        "The Gambia"
+      ],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "gh",
+      "name": "Ghana",
+      "slug": "ghana",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "gn",
+      "name": "Guinea",
+      "slug": "guinea",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "gw",
+      "name": "Guinea-Bissau",
+      "slug": "guinea-bissau",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "ke",
+      "name": "Kenya",
+      "slug": "kenya",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ls",
+      "name": "Lesotho",
+      "slug": "lesotho",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "lr",
+      "name": "Liberia",
+      "slug": "liberia",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "ly",
+      "name": "Libya",
+      "slug": "libya",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "mg",
+      "name": "Madagascar",
+      "slug": "madagascar",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "mw",
+      "name": "Malawi",
+      "slug": "malawi",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ml",
+      "name": "Mali",
+      "slug": "mali",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "mr",
+      "name": "Mauritania",
+      "slug": "mauritania",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "mu",
+      "name": "Mauritius",
+      "slug": "mauritius",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ma",
+      "name": "Morocco",
+      "slug": "morocco",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "mz",
+      "name": "Mozambique",
+      "slug": "mozambique",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "na",
+      "name": "Namibia",
+      "slug": "namibia",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ne",
+      "name": "Niger",
+      "slug": "niger",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "ng",
+      "name": "Nigeria",
+      "slug": "nigeria",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "rw",
+      "name": "Rwanda",
+      "slug": "rwanda",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "st",
+      "name": "São Tomé and Príncipe",
+      "slug": "sao-tome-and-principe",
+      "commonAliases": [
+        "Sao Tome and Principe"
+      ],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "sn",
+      "name": "Senegal",
+      "slug": "senegal",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "sc",
+      "name": "Seychelles",
+      "slug": "seychelles",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "sl",
+      "name": "Sierra Leone",
+      "slug": "sierra-leone",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "so",
+      "name": "Somalia",
+      "slug": "somalia",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "za",
+      "name": "South Africa",
+      "slug": "south-africa",
+      "commonAliases": [
+        "RSA"
+      ],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ss",
+      "name": "South Sudan",
+      "slug": "south-sudan",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "sd",
+      "name": "Sudan",
+      "slug": "sudan",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "tz",
+      "name": "Tanzania",
+      "slug": "tanzania",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "tg",
+      "name": "Togo",
+      "slug": "togo",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "tn",
+      "name": "Tunisia",
+      "slug": "tunisia",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "ug",
+      "name": "Uganda",
+      "slug": "uganda",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "zm",
+      "name": "Zambia",
+      "slug": "zambia",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "zw",
+      "name": "Zimbabwe",
+      "slug": "zimbabwe",
+      "commonAliases": [],
+      "region": "africa",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "ag",
+      "name": "Antigua and Barbuda",
+      "slug": "antigua-and-barbuda",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ar",
+      "name": "Argentina",
+      "slug": "argentina",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "bs",
+      "name": "Bahamas",
+      "slug": "bahamas",
+      "commonAliases": [
+        "The Bahamas"
+      ],
+      "region": "americas",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "bb",
+      "name": "Barbados",
+      "slug": "barbados",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "bz",
+      "name": "Belize",
+      "slug": "belize",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "bo",
+      "name": "Bolivia",
+      "slug": "bolivia",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "br",
+      "name": "Brazil",
+      "slug": "brazil",
+      "commonAliases": [
+        "Brasil"
+      ],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "ca",
+      "name": "Canada",
+      "slug": "canada",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "cl",
+      "name": "Chile",
+      "slug": "chile",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "co",
+      "name": "Colombia",
+      "slug": "colombia",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "cr",
+      "name": "Costa Rica",
+      "slug": "costa-rica",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "cu",
+      "name": "Cuba",
+      "slug": "cuba",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "dm",
+      "name": "Dominica",
+      "slug": "dominica",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "do",
+      "name": "Dominican Republic",
+      "slug": "dominican-republic",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "ec",
+      "name": "Ecuador",
+      "slug": "ecuador",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "sv",
+      "name": "El Salvador",
+      "slug": "el-salvador",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "gd",
+      "name": "Grenada",
+      "slug": "grenada",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "gt",
+      "name": "Guatemala",
+      "slug": "guatemala",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "gy",
+      "name": "Guyana",
+      "slug": "guyana",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ht",
+      "name": "Haiti",
+      "slug": "haiti",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "hn",
+      "name": "Honduras",
+      "slug": "honduras",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "jm",
+      "name": "Jamaica",
+      "slug": "jamaica",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "mx",
+      "name": "Mexico",
+      "slug": "mexico",
+      "commonAliases": [
+        "México"
+      ],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "ni",
+      "name": "Nicaragua",
+      "slug": "nicaragua",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "pa",
+      "name": "Panama",
+      "slug": "panama",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "py",
+      "name": "Paraguay",
+      "slug": "paraguay",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "pe",
+      "name": "Peru",
+      "slug": "peru",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "kn",
+      "name": "Saint Kitts and Nevis",
+      "slug": "saint-kitts-and-nevis",
+      "commonAliases": [
+        "St Kitts and Nevis"
+      ],
+      "region": "americas",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "lc",
+      "name": "Saint Lucia",
+      "slug": "saint-lucia",
+      "commonAliases": [
+        "St Lucia"
+      ],
+      "region": "americas",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "vc",
+      "name": "Saint Vincent and the Grenadines",
+      "slug": "saint-vincent-and-the-grenadines",
+      "commonAliases": [
+        "St Vincent"
+      ],
+      "region": "americas",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "sr",
+      "name": "Suriname",
+      "slug": "suriname",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "tt",
+      "name": "Trinidad and Tobago",
+      "slug": "trinidad-and-tobago",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "us",
+      "name": "United States",
+      "slug": "united-states",
+      "commonAliases": [
+        "USA",
+        "US",
+        "America",
+        "United States of America"
+      ],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "uy",
+      "name": "Uruguay",
+      "slug": "uruguay",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "ve",
+      "name": "Venezuela",
+      "slug": "venezuela",
+      "commonAliases": [],
+      "region": "americas",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "af",
+      "name": "Afghanistan",
+      "slug": "afghanistan",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "am",
+      "name": "Armenia",
+      "slug": "armenia",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "az",
+      "name": "Azerbaijan",
+      "slug": "azerbaijan",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "bh",
+      "name": "Bahrain",
+      "slug": "bahrain",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [
+        "gcc"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "bd",
+      "name": "Bangladesh",
+      "slug": "bangladesh",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "bt",
+      "name": "Bhutan",
+      "slug": "bhutan",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "bn",
+      "name": "Brunei",
+      "slug": "brunei",
+      "commonAliases": [
+        "Brunei Darussalam"
+      ],
+      "region": "asia",
+      "groups": [
+        "asean",
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "kh",
+      "name": "Cambodia",
+      "slug": "cambodia",
+      "commonAliases": [
+        "Kampuchea"
+      ],
+      "region": "asia",
+      "groups": [
+        "asean"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "cn",
+      "name": "China",
+      "slug": "china",
+      "commonAliases": [
+        "Mainland China",
+        "PRC",
+        "People's Republic of China"
+      ],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "ge",
+      "name": "Georgia",
+      "slug": "georgia",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "in",
+      "name": "India",
+      "slug": "india",
+      "commonAliases": [
+        "Bharat"
+      ],
+      "region": "asia",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "id",
+      "name": "Indonesia",
+      "slug": "indonesia",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [
+        "asean"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ir",
+      "name": "Iran",
+      "slug": "iran",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "iq",
+      "name": "Iraq",
+      "slug": "iraq",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "il",
+      "name": "Israel",
+      "slug": "israel",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "jp",
+      "name": "Japan",
+      "slug": "japan",
+      "commonAliases": [
+        "Nippon"
+      ],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "jo",
+      "name": "Jordan",
+      "slug": "jordan",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "kz",
+      "name": "Kazakhstan",
+      "slug": "kazakhstan",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "kw",
+      "name": "Kuwait",
+      "slug": "kuwait",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [
+        "gcc"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "kg",
+      "name": "Kyrgyzstan",
+      "slug": "kyrgyzstan",
+      "commonAliases": [
+        "Kyrgyz Republic"
+      ],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "la",
+      "name": "Laos",
+      "slug": "laos",
+      "commonAliases": [
+        "Lao PDR"
+      ],
+      "region": "asia",
+      "groups": [
+        "asean"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "lb",
+      "name": "Lebanon",
+      "slug": "lebanon",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "my",
+      "name": "Malaysia",
+      "slug": "malaysia",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [
+        "asean",
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "mv",
+      "name": "Maldives",
+      "slug": "maldives",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "mn",
+      "name": "Mongolia",
+      "slug": "mongolia",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "mm",
+      "name": "Myanmar",
+      "slug": "myanmar",
+      "commonAliases": [
+        "Burma"
+      ],
+      "region": "asia",
+      "groups": [
+        "asean"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "np",
+      "name": "Nepal",
+      "slug": "nepal",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "kp",
+      "name": "North Korea",
+      "slug": "north-korea",
+      "commonAliases": [
+        "DPRK",
+        "Korea, North"
+      ],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "om",
+      "name": "Oman",
+      "slug": "oman",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [
+        "gcc"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "pk",
+      "name": "Pakistan",
+      "slug": "pakistan",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ph",
+      "name": "Philippines",
+      "slug": "philippines",
+      "commonAliases": [
+        "Pilipinas"
+      ],
+      "region": "asia",
+      "groups": [
+        "asean"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "qa",
+      "name": "Qatar",
+      "slug": "qatar",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [
+        "gcc"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "sa",
+      "name": "Saudi Arabia",
+      "slug": "saudi-arabia",
+      "commonAliases": [
+        "KSA"
+      ],
+      "region": "asia",
+      "groups": [
+        "gcc"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "sg",
+      "name": "Singapore",
+      "slug": "singapore",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [
+        "asean",
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "kr",
+      "name": "South Korea",
+      "slug": "south-korea",
+      "commonAliases": [
+        "Korea",
+        "Republic of Korea",
+        "Korea, South",
+        "ROK"
+      ],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "lk",
+      "name": "Sri Lanka",
+      "slug": "sri-lanka",
+      "commonAliases": [
+        "Ceylon"
+      ],
+      "region": "asia",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "sy",
+      "name": "Syria",
+      "slug": "syria",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "tj",
+      "name": "Tajikistan",
+      "slug": "tajikistan",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "th",
+      "name": "Thailand",
+      "slug": "thailand",
+      "commonAliases": [
+        "Siam"
+      ],
+      "region": "asia",
+      "groups": [
+        "asean"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "tl",
+      "name": "Timor-Leste",
+      "slug": "timor-leste",
+      "commonAliases": [
+        "East Timor"
+      ],
+      "region": "asia",
+      "groups": [
+        "asean"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "tr",
+      "name": "Türkiye",
+      "slug": "turkiye",
+      "commonAliases": [
+        "Turkey"
+      ],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "tm",
+      "name": "Turkmenistan",
+      "slug": "turkmenistan",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "ae",
+      "name": "United Arab Emirates",
+      "slug": "united-arab-emirates",
+      "commonAliases": [
+        "UAE",
+        "Emirates"
+      ],
+      "region": "asia",
+      "groups": [
+        "gcc"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "uz",
+      "name": "Uzbekistan",
+      "slug": "uzbekistan",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "vn",
+      "name": "Vietnam",
+      "slug": "vietnam",
+      "commonAliases": [
+        "Viet Nam"
+      ],
+      "region": "asia",
+      "groups": [
+        "asean"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ye",
+      "name": "Yemen",
+      "slug": "yemen",
+      "commonAliases": [],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "al",
+      "name": "Albania",
+      "slug": "albania",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "ad",
+      "name": "Andorra",
+      "slug": "andorra",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "at",
+      "name": "Austria",
+      "slug": "austria",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "by",
+      "name": "Belarus",
+      "slug": "belarus",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "be",
+      "name": "Belgium",
+      "slug": "belgium",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ba",
+      "name": "Bosnia and Herzegovina",
+      "slug": "bosnia-and-herzegovina",
+      "commonAliases": [
+        "Bosnia"
+      ],
+      "region": "europe",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "bg",
+      "name": "Bulgaria",
+      "slug": "bulgaria",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "hr",
+      "name": "Croatia",
+      "slug": "croatia",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "cy",
+      "name": "Cyprus",
+      "slug": "cyprus",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "eea",
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "cz",
+      "name": "Czechia",
+      "slug": "czechia",
+      "commonAliases": [
+        "Czech Republic"
+      ],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "dk",
+      "name": "Denmark",
+      "slug": "denmark",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ee",
+      "name": "Estonia",
+      "slug": "estonia",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "fi",
+      "name": "Finland",
+      "slug": "finland",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "fr",
+      "name": "France",
+      "slug": "france",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "de",
+      "name": "Germany",
+      "slug": "germany",
+      "commonAliases": [
+        "Deutschland"
+      ],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "gr",
+      "name": "Greece",
+      "slug": "greece",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "hu",
+      "name": "Hungary",
+      "slug": "hungary",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "is",
+      "name": "Iceland",
+      "slug": "iceland",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ie",
+      "name": "Ireland",
+      "slug": "ireland",
+      "commonAliases": [
+        "Eire"
+      ],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "it",
+      "name": "Italy",
+      "slug": "italy",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "lv",
+      "name": "Latvia",
+      "slug": "latvia",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "li",
+      "name": "Liechtenstein",
+      "slug": "liechtenstein",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "lt",
+      "name": "Lithuania",
+      "slug": "lithuania",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "lu",
+      "name": "Luxembourg",
+      "slug": "luxembourg",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "mt",
+      "name": "Malta",
+      "slug": "malta",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea",
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "md",
+      "name": "Moldova",
+      "slug": "moldova",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "mc",
+      "name": "Monaco",
+      "slug": "monaco",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "me",
+      "name": "Montenegro",
+      "slug": "montenegro",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "nl",
+      "name": "Netherlands",
+      "slug": "netherlands",
+      "commonAliases": [
+        "Holland"
+      ],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "mk",
+      "name": "North Macedonia",
+      "slug": "north-macedonia",
+      "commonAliases": [
+        "Macedonia"
+      ],
+      "region": "europe",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "no",
+      "name": "Norway",
+      "slug": "norway",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "pl",
+      "name": "Poland",
+      "slug": "poland",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "pt",
+      "name": "Portugal",
+      "slug": "portugal",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ro",
+      "name": "Romania",
+      "slug": "romania",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ru",
+      "name": "Russia",
+      "slug": "russia",
+      "commonAliases": [
+        "Russian Federation"
+      ],
+      "region": "europe",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "sm",
+      "name": "San Marino",
+      "slug": "san-marino",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "rs",
+      "name": "Serbia",
+      "slug": "serbia",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "sk",
+      "name": "Slovakia",
+      "slug": "slovakia",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "si",
+      "name": "Slovenia",
+      "slug": "slovenia",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "es",
+      "name": "Spain",
+      "slug": "spain",
+      "commonAliases": [
+        "España"
+      ],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "se",
+      "name": "Sweden",
+      "slug": "sweden",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [
+        "eu",
+        "schengen",
+        "eea"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ch",
+      "name": "Switzerland",
+      "slug": "switzerland",
+      "commonAliases": [
+        "Swiss"
+      ],
+      "region": "europe",
+      "groups": [
+        "schengen"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ua",
+      "name": "Ukraine",
+      "slug": "ukraine",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "gb",
+      "name": "United Kingdom",
+      "slug": "united-kingdom",
+      "commonAliases": [
+        "UK",
+        "Britain",
+        "Great Britain",
+        "British",
+        "England",
+        "Scotland",
+        "Wales",
+        "Northern Ireland"
+      ],
+      "region": "europe",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "au",
+      "name": "Australia",
+      "slug": "australia",
+      "commonAliases": [],
+      "region": "oceania",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "fj",
+      "name": "Fiji",
+      "slug": "fiji",
+      "commonAliases": [],
+      "region": "oceania",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ki",
+      "name": "Kiribati",
+      "slug": "kiribati",
+      "commonAliases": [],
+      "region": "oceania",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "mh",
+      "name": "Marshall Islands",
+      "slug": "marshall-islands",
+      "commonAliases": [],
+      "region": "oceania",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "fm",
+      "name": "Micronesia",
+      "slug": "micronesia",
+      "commonAliases": [
+        "Federated States of Micronesia"
+      ],
+      "region": "oceania",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "nr",
+      "name": "Nauru",
+      "slug": "nauru",
+      "commonAliases": [],
+      "region": "oceania",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "nz",
+      "name": "New Zealand",
+      "slug": "new-zealand",
+      "commonAliases": [
+        "Aotearoa"
+      ],
+      "region": "oceania",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "pw",
+      "name": "Palau",
+      "slug": "palau",
+      "commonAliases": [],
+      "region": "oceania",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "pg",
+      "name": "Papua New Guinea",
+      "slug": "papua-new-guinea",
+      "commonAliases": [
+        "PNG"
+      ],
+      "region": "oceania",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "ws",
+      "name": "Samoa",
+      "slug": "samoa",
+      "commonAliases": [],
+      "region": "oceania",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "sb",
+      "name": "Solomon Islands",
+      "slug": "solomon-islands",
+      "commonAliases": [],
+      "region": "oceania",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "to",
+      "name": "Tonga",
+      "slug": "tonga",
+      "commonAliases": [],
+      "region": "oceania",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "tv",
+      "name": "Tuvalu",
+      "slug": "tuvalu",
+      "commonAliases": [],
+      "region": "oceania",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "vu",
+      "name": "Vanuatu",
+      "slug": "vanuatu",
+      "commonAliases": [],
+      "region": "oceania",
+      "groups": [
+        "commonwealth"
+      ],
+      "kind": "national"
+    },
+    {
+      "id": "va",
+      "name": "Vatican City",
+      "slug": "vatican-city",
+      "commonAliases": [
+        "Holy See"
+      ],
+      "region": "europe",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "ps",
+      "name": "Palestine",
+      "slug": "palestine",
+      "commonAliases": [
+        "Palestinian Authority",
+        "State of Palestine"
+      ],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "hk",
+      "name": "Hong Kong SAR",
+      "slug": "hong-kong",
+      "commonAliases": [
+        "Hong Kong",
+        "HKSAR",
+        "HK"
+      ],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "mo",
+      "name": "Macao SAR",
+      "slug": "macao",
+      "commonAliases": [
+        "Macau",
+        "Macao",
+        "MSAR"
+      ],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "gb-bno",
+      "name": "British National (Overseas)",
+      "slug": "british-national-overseas",
+      "commonAliases": [
+        "BNO",
+        "BN(O)"
+      ],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "tw",
+      "name": "Taiwan",
+      "slug": "taiwan",
+      "commonAliases": [
+        "Republic of China",
+        "ROC",
+        "Chinese Taipei"
+      ],
+      "region": "asia",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "xk",
+      "name": "Kosovo",
+      "slug": "kosovo",
+      "commonAliases": [],
+      "region": "europe",
+      "groups": [],
+      "kind": "national"
+    },
+    {
+      "id": "refugee-td",
+      "name": "Refugee travel document",
+      "slug": "refugee-travel-document",
+      "commonAliases": [
+        "Convention travel document",
+        "1951 Convention"
+      ],
+      "region": "other",
+      "groups": [],
+      "kind": "special_document",
+      "holderLabel": "refugee travel document holders"
+    },
+    {
+      "id": "stateless-td",
+      "name": "Stateless person's travel document",
+      "slug": "stateless-person-s-travel-document",
+      "commonAliases": [
+        "Stateless",
+        "1954 Convention"
+      ],
+      "region": "other",
+      "groups": [],
+      "kind": "special_document",
+      "holderLabel": "stateless travel document holders"
+    },
+    {
+      "id": "un-lp",
+      "name": "UN laissez-passer",
+      "slug": "un-laissez-passer",
+      "commonAliases": [
+        "United Nations laissez-passer",
+        "UNLP"
+      ],
+      "region": "other",
+      "groups": [],
+      "kind": "special_document",
+      "holderLabel": "UN laissez-passer holders"
+    }
   ]
 }

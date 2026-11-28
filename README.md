@@ -12,21 +12,24 @@ Static site: Astro + TypeScript + plain CSS, data in JSON, hosted free on Cloudf
 4. Edit files; the page refreshes by itself. Stop the server with `npx astro dev stop`.
 
 ## Verifying the data (before launch)
-1. Run `npm run check-data`. It lists every unverified rule with its official source link.
-2. Open the source, compare it with the JSON file (e.g. `data/destinations/japan.json`).
-3. Fix anything wrong. When a rule is correct, set `"verified": true` and `"lastVerified": "YYYY-MM-DD"` (today).
-4. For the country information (arrival card, validity, customs…), set the top-level `"lastVerified"`.
-5. Run `npm run build`. If you made a typo, it stops and tells you the file and field.
+Each country file (e.g. `data/destinations/japan.json`) stores its visa rules as **lists**, the way
+governments publish them: `special` (own citizens, one-off schemes), `groups` (e.g. "visa-free for 90
+days: …"), and a `default` for everyone else. Passports we are unsure about are in `needsCheck`.
 
-Tip: open the folder in VS Code. The `$schema` line at the top of each JSON file makes it
-underline mistakes and suggest field names while you type.
+1. Run `npm run check-data -- --short` for the overview, or `npm run check-data` for every detail.
+2. For each list: open its `sourceUrl`, compare the passports and days. Fix anything wrong.
+   When a list is correct, set `"verified": true` and `"lastVerified": "YYYY-MM-DD"` (today) on it.
+3. For each `needsCheck` passport: find which list it belongs on, add it there, and remove it from `needsCheck`.
+4. Confirm each source link marked `"toConfirm": true`, then delete that line.
+5. For the country information (arrival card, validity, customs…), set the top-level `"lastVerified"`.
+6. Run `npm test` and `npm run build`. A typo, or a passport in two lists, stops the build with a clear message.
 
 ## Change settings
 `src/config.ts`: site name, public address, "report a wrong rule" email.
 
 ## Add a country
-Copy `data/destinations/japan.json` to e.g. `vietnam.json`, change every field (`id` must be `vietnam`),
-keep `"verified": false`, and add the government domain ending (e.g. `.gov.vn`) to
-`OFFICIAL_DOMAIN_SUFFIXES` in `src/data/schema.ts`. The pages, sitemap and planner update automatically.
+Copy an existing file in `data/destinations/`, change every field (the `id` must match the file name),
+keep every `"verified": false`, and add the government domain ending to `OFFICIAL_DOMAIN_SUFFIXES` in
+`src/data/schema.ts`. Pages for every passport, the overview page and the sitemap update automatically.
 
 More detail for developers (and Claude) is in `CLAUDE.md`.

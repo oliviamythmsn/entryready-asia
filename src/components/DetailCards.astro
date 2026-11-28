@@ -1,41 +1,33 @@
 ---
 /**
- * THE SIX-CARD DETAIL LAYOUT for one destination.
- * Used on the home page (one per country, the selected one is shown) and on
- * every /<passport>/<country>/ page.
- *
- * Only the Visa card and the "last verified" line depend on the passport.
- * Pass several passports and each passport's version is rendered with
- * data-for-passport; the home-page script shows the chosen one. Pass a single
- * passport (country pages) and nothing is hidden.
+ * THE SIX-CARD DETAIL LAYOUT for one destination and one passport.
+ * Used on the home page (one per country; the browser refills the passport-specific
+ * parts) and on every /<passport>-passport/<country>/ page.
  */
 import Card from './Card.astro';
-import Chip from './Chip.astro';
+import VisaCard from './VisaCard.astro';
 import VerifiedBadge from './VerifiedBadge.astro';
 import ValidityChecker from './ValidityChecker.astro';
 import ToggleButton from './ToggleButton.astro';
 import type { Destination, Passport } from '../data/schema.ts';
-import { stayText } from '../lib/status.ts';
-import { pairPath } from '../data/load.ts';
+import type { ResolvedRule, PolicyConcession } from '../lib/policy.ts';
+import { pairPath, destinationPath } from '../data/load.ts';
 import { REPORT_EMAIL } from '../config.ts';
 
 interface Props {
   dest: Destination;
-  passports: Passport[];
-  /** The passport shown when the page first loads. */
-  activePassportId: string;
+  passport: Pick<Passport, 'name' | 'slug'> & { holderLabel?: string };
+  rule: ResolvedRule;
+  concessions: PolicyConcession[];
   /** Show the "<Country> for <Passport> passport holders" heading (home page). */
   showHeading?: boolean;
-  /** Show a link to the full country page (home page). */
+  /** Show a link to the full passport + country page (home page). */
   showFullPageLink?: boolean;
 }
-const { dest, passports, activePassportId, showHeading = false, showFullPageLink = false } = Astro.props;
-const many = passports.length > 1;
+const { dest, passport, rule, concessions, showHeading = false, showFullPageLink = false } = Astro.props;
 // Card headings sit under the h2 on the home page, directly under the page h1 elsewhere.
 const cardLevel = showHeading ? 'h3' : 'h2';
-/** Attributes for a passport-specific element. */
-const variant = (pid: string) =>
-  many ? { 'data-for-passport': pid, hidden: pid !== activePassportId } : {};
+const holders = passport.holderLabel ?? `${passport.name} passport holders`;
 
 const card = dest.arrivalCard;
 const domain = card.officialUrl ? new URL(card.officialUrl).hostname : null;
@@ -47,61 +39,32 @@ const onwardLabel = {
 ---
 
 <div class="detail-head">
-  {
-    showHeading &&
-      passports.map((p) => (
-        <h2 {...variant(p.id)}>
-          {dest.name} for {p.holderName} passport holders
-        </h2>
-      ))
-  }
-  {
-    passports.map((p) => {
-      const rule = dest.rules[p.id]!;
-      return (
-        <p class="detail-meta" {...variant(p.id)}>
-          <span>Last verified:</span>
-          {rule.verified && rule.lastVerified ? (
-            <time datetime={rule.lastVerified}>{rule.lastVerified}</time>
-          ) : (
-            <VerifiedBadge verified={false} lastVerified={null} compact />
-          )}
-          <span aria-hidden="true">·</span>
-          <span>
-            Source:{' '}
-            <a href={rule.sourceUrl} rel="noopener" target="_blank">
-              {new URL(rule.sourceUrl).hostname}
-              <span class="sr-only"> (opens in a new tab)</span>
-            </a>
-          </span>
-        </p>
-      );
-    })
-  }
+  {showHeading && <h2 data-f="heading">{dest.name} for {holders}</h2>}
+  <p class="detail-meta">
+    <span>Last verified:</span>
+    <span data-f="meta-verified">
+      {
+        rule.verified && rule.lastVerified ? (
+          <time datetime={rule.lastVerified}>{rule.lastVerified}</time>
+        ) : (
+          <VerifiedBadge verified={false} lastVerified={null} compact />
+        )
+      }
+    </span>
+    <span aria-hidden="true">·</span>
+    <span>
+      Source:{' '}
+      <a href={rule.sourceUrl} rel="noopener" target="_blank" data-f="source">
+        <span data-f="source-host">{new URL(rule.sourceUrl).hostname}</span>
+        <span class="sr-only"> (opens in a new tab)</span>
+      </a>
+    </span>
+  </p>
 </div>
 
 <div class="detail-grid">
   <!-- 1. Visa (depends on passport) -->
-  {
-    passports.map((p) => {
-      const rule = dest.rules[p.id]!;
-      return (
-        <Card level={cardLevel} title={`Visa for ${p.holderName} passports`} label="Visa" {...variant(p.id)}>
-          <div class="visa-top">
-            <Chip status={rule.status} big />
-            <span class="visa-stay">{stayText(rule.maxStayDays, rule.status)}</span>
-          </div>
-          <p>
-            <strong>{rule.actionText}</strong>
-          </p>
-          {rule.notes && <p class="muted">{rule.notes}</p>}
-          <p>
-            <VerifiedBadge verified={rule.verified} lastVerified={rule.lastVerified} />
-          </p>
-        </Card>
-      );
-    })
-  }
+  <VisaCard rule={rule} passportName={passport.name} concessions={concessions} level={cardLevel} />
 
   <!-- 2. Arrival card -->
   <Card level={cardLevel} title={card.officialUrl ? card.name : 'No arrival card'} label="Arrival card">
@@ -168,13 +131,13 @@ const onwardLabel = {
 
 <p class="detail-foot">
   {
-    showFullPageLink &&
-      passports.map((p) => (
-        <a href={pairPath(p, dest)} {...variant(p.id)}>
-          Full page: {dest.name} for {p.holderName} passports →
-        </a>
-      ))
+    showFullPageLink && (
+      <a href={pairPath(passport, dest)} data-f="full-link">
+        Full page: <span data-f="full-link-text">{dest.name} for {holders}</span> →
+      </a>
+    )
   }
+  <a href={destinationPath(dest)}>{dest.name}: rules for every passport →</a>
   <a href={`mailto:${REPORT_EMAIL}?subject=${encodeURIComponent(`Wrong rule: ${dest.name}`)}`}>
     Report a wrong rule ({REPORT_EMAIL})
   </a>

@@ -9,11 +9,11 @@ import {
   buildChecklist,
   checklistToText,
   type ChecklistTask,
-  type PlannerDestination,
   type TripStop,
 } from '../lib/checklist.ts';
 import { formatDay, parseDay, todayDay } from '../lib/dates.ts';
 import { getSavedPassport, savePassport } from './passport-store.ts';
+import { clientPairPath, type ClientData } from '../data/planner-data.ts';
 
 const MIN_STOPS = 2;
 const MAX_STOPS = 4;
@@ -24,13 +24,13 @@ interface SavedTrip {
   stops: TripStop[];
 }
 
-const data = JSON.parse(document.getElementById('planner-data')!.textContent!) as {
-  passports: { id: string; name: string }[];
-  destinations: Record<string, PlannerDestination>;
-};
+const data = JSON.parse(document.getElementById('planner-data')!.textContent!) as ClientData;
+const passportsById = new Map(data.passports.map((p) => [p.id, p]));
 
 // Page elements
-const passportSelect = document.getElementById('planner-passport') as HTMLSelectElement;
+// The passport <select> (upgraded to a searchable combobox by PassportPicker).
+const passportSelect = document.querySelector<HTMLSelectElement>('#planner [data-picker] select')!;
+const currentPassport = () => passportsById.get(passportSelect.value) ?? data.passports[0]!;
 const expiryInput = document.getElementById('planner-expiry') as HTMLInputElement;
 const stopsList = document.getElementById('stops') as HTMLOListElement;
 const template = document.getElementById('stop-template') as HTMLTemplateElement;
@@ -155,7 +155,7 @@ function renderTasks(tasks: ChecklistTask[]) {
       a.rel = 'noopener';
       links.append(a);
     }
-    const pagePath = data.destinations[t.destinationId]?.paths[passportSelect.value];
+    const pagePath = data.destinations[t.destinationId] ? clientPairPath(currentPassport().slug, t.destinationId) : null;
     if (pagePath) {
       if (t.url) links.append(' · ');
       const a = el('a', '', 'Country page');
@@ -175,7 +175,7 @@ function update() {
   savePassport(passportSelect.value);
 
   currentTasks = buildChecklist({
-    passportId: passportSelect.value,
+    passport: currentPassport(),
     stops: trip.stops,
     destinations: data.destinations,
     passportExpiry: trip.expiry || null,
@@ -195,7 +195,7 @@ function update() {
 /* ---------- Copy ---------- */
 
 copyBtn.addEventListener('click', async () => {
-  const passportName = passportSelect.selectedOptions[0]?.textContent?.trim() ?? '';
+  const passportName = currentPassport().name;
   const text = checklistToText(currentTasks, passportName);
   try {
     await navigator.clipboard.writeText(text);
@@ -219,7 +219,10 @@ copyBtn.addEventListener('click', async () => {
 
 const saved = loadTrip();
 const savedPassport = getSavedPassport();
-if (savedPassport && data.passports.some((p) => p.id === savedPassport)) passportSelect.value = savedPassport;
+if (savedPassport && passportsById.has(savedPassport)) {
+  passportSelect.value = savedPassport;
+  passportSelect.dispatchEvent(new Event('change')); // the combobox shows the saved name
+}
 expiryInput.value = saved.expiry;
 renderStops(saved.stops);
 update();

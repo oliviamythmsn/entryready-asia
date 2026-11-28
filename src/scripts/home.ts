@@ -1,23 +1,28 @@
 /**
  * Browser code for the home page.
- * - Passport picker: shows the matching tiles / visa cards (data-for-passport), remembered on this device
+ * - Passport picker: re-resolves every destination for the chosen passport (src/lib/policy.ts)
+ *   and refills the tiles and Visa cards; remembered on this device
  * - Tiles: a click selects the country and shows its detail cards (the tile is still a real link)
- * - "I also hold": shows an honest note (results are not adjusted for extra visas yet)
+ * - "I also hold": shows matching concessions in the Visa cards
  * - Trip preview: the saved trip from the planner, or an example trip
  */
-import { buildChecklist, type ChecklistTask, type PlannerDestination, type TripStop } from '../lib/checklist.ts';
+import { buildChecklist, type ChecklistTask, type TripStop } from '../lib/checklist.ts';
 import { addDays, formatDay, formatShort, parseDay, toDay, todayDay } from '../lib/dates.ts';
+import { resolveRule, concessionsFor } from '../lib/policy.ts';
+import { EXTRA_DOCS } from '../lib/extra-docs.ts';
+import type { ClientData } from '../data/planner-data.ts';
+import { clientPairPath } from '../data/planner-data.ts';
 import { getSavedPassport, savePassport } from './passport-store.ts';
 import { initToggles } from './toggles.ts';
+import { fillDetail, fillTile } from './rule-view.ts';
 
 const DEST_KEY = 'entryready:destination';
 const EXTRA_KEY = 'entryready:extra';
 const TRIP_KEY = 'entryready:trip';
 
-const data = JSON.parse(document.getElementById('planner-data')!.textContent!) as {
-  passports: { id: string; name: string }[];
-  destinations: Record<string, PlannerDestination>;
-};
+const data = JSON.parse(document.getElementById('planner-data')!.textContent!) as ClientData;
+const passportsById = new Map(data.passports.map((p) => [p.id, p]));
+const today = toDay(todayDay());
 
 const store = {
   get(key: string): string | null {
@@ -36,22 +41,58 @@ const store = {
   },
 };
 
-/* ---------- Passport ---------- */
+/* ---------- Passport + "I also hold" ---------- */
 
-const picker = document.querySelector<HTMLSelectElement>('[data-passport-picker]')!;
+const picker = document.querySelector<HTMLSelectElement>('.hero [data-picker] select')!;
+const extraPicker = document.querySelector<HTMLSelectElement>('[data-extra-picker]')!;
+const extraNote = document.querySelector<HTMLElement>('[data-extra-note]')!;
+const extraResult = document.querySelector<HTMLElement>('[data-extra-result]')!;
 
-function applyPassport(id: string) {
-  document.querySelectorAll<HTMLElement>('[data-for-passport]').forEach((el) => {
-    el.hidden = el.dataset.forPassport !== id;
-  });
+const currentPassport = () => passportsById.get(picker.value) ?? data.passports[0]!;
+
+/** Re-resolve every destination for the chosen passport and extra document. */
+function applyPassport() {
+  const passport = currentPassport();
+  const extra = extraPicker.value;
+  let withConcession = 0;
+  for (const dest of Object.values(data.destinations)) {
+    const rule = resolveRule(dest, passport, today);
+    const href = clientPairPath(passport.slug, dest.id);
+    document.querySelectorAll<HTMLAnchorElement>(`a[data-tile="${CSS.escape(dest.id)}"]`).forEach((tile) => {
+      fillTile(tile, rule);
+      tile.href = href;
+    });
+    const concessions = extra ? concessionsFor(dest, passport, today, extra) : [];
+    if (concessions.length) withConcession++;
+    const detail = document.querySelector<HTMLElement>(`[data-detail="${CSS.escape(dest.id)}"]`);
+    if (detail) fillDetail(detail, rule, passport, dest.name, href, concessions);
+  }
+  // "I also hold" note
+  extraNote.hidden = !extra;
+  if (extra) {
+    const label = EXTRA_DOCS.find((d) => d.id === extra)?.label.replace(/^A /, 'a ') ?? '';
+    extraResult.textContent = withConcession
+      ? `Holding ${label} changes the rules for ${withConcession} countr${withConcession === 1 ? 'y' : 'ies'} with your passport: see the Visa card.`
+      : `We have no special rules recorded for ${passport.name} passports with ${label}.`;
+  }
   renderTrip();
 }
 
 const savedPassport = getSavedPassport();
-if (savedPassport && [...picker.options].some((o) => o.value === savedPassport)) picker.value = savedPassport;
+if (savedPassport && passportsById.has(savedPassport)) {
+  picker.value = savedPassport;
+  picker.dispatchEvent(new Event('change')); // lets the combobox show the saved name
+}
 picker.addEventListener('change', () => {
   savePassport(picker.value);
-  applyPassport(picker.value);
+  applyPassport();
+});
+
+const savedExtra = store.get(EXTRA_KEY);
+if (savedExtra && [...extraPicker.options].some((o) => o.value === savedExtra)) extraPicker.value = savedExtra;
+extraPicker.addEventListener('change', () => {
+  store.set(EXTRA_KEY, extraPicker.value);
+  applyPassport();
 });
 
 /* ---------- Destination tiles ---------- */
@@ -89,25 +130,6 @@ document.querySelectorAll<HTMLAnchorElement>('a[data-tile]').forEach((tile) => {
 
 const savedDest = store.get(DEST_KEY);
 if (savedDest) selectDestination(savedDest);
-
-/* ---------- I also hold ---------- */
-
-const extraPicker = document.querySelector<HTMLSelectElement>('[data-extra-picker]')!;
-const extraNote = document.querySelector<HTMLElement>('[data-extra-note]')!;
-const extraName = document.querySelector<HTMLElement>('[data-extra-name]')!;
-
-function applyExtra() {
-  const option = extraPicker.selectedOptions[0];
-  extraNote.hidden = !extraPicker.value;
-  extraName.textContent = option ? option.textContent!.replace(/^A /, 'a ') : '';
-}
-const savedExtra = store.get(EXTRA_KEY);
-if (savedExtra && [...extraPicker.options].some((o) => o.value === savedExtra)) extraPicker.value = savedExtra;
-extraPicker.addEventListener('change', () => {
-  store.set(EXTRA_KEY, extraPicker.value);
-  applyExtra();
-});
-applyExtra();
 
 /* ---------- Trip preview ---------- */
 
@@ -156,7 +178,7 @@ function renderTrip() {
     : 'An example to show how it works. Open the trip planner to make your own; it is saved on this device only.';
 
   const tasks = buildChecklist({
-    passportId: picker.value,
+    passport: currentPassport(),
     stops: ordered,
     destinations: data.destinations,
     passportExpiry: saved?.expiry || null,
@@ -211,4 +233,4 @@ function renderTrip() {
   initToggles(tripCards);
 }
 
-applyPassport(picker.value);
+applyPassport();

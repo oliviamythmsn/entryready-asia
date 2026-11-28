@@ -1150,3 +1150,131 @@ ul.clean li + li {
     transition: none !important;
   }
 }
+
+/* ---------- Overview pages ---------- */
+.overview-rule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+}
+.passport-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 0 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.passport-list a {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.passport-list a:hover {
+  color: var(--accent);
+}
+.list-search {
+  max-width: 28rem;
+}
+.tile-grid--page .tile {
+  border-color: var(--line);
+}
+.tile-grid--page .tile:hover {
+  border-color: var(--ink);
+}
+.tile-check {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--warn-ink);
+  background: var(--warn-bg);
+  border-radius: 4px;
+  padding: 1px 6px;
+  align-self: flex-start;
+}
+
+/* ---------- Passport combobox ---------- */
+.combo {
+  position: relative;
+}
+.combo-input {
+  padding-right: 48px;
+}
+.combo-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--tap);
+  height: var(--tap);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 1rem;
+  cursor: pointer;
+}
+.combo-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  background: #fff;
+  color: var(--ink);
+  border: 1px solid #b9b6b0;
+  border-radius: var(--radius-ctl);
+  box-shadow: 0 6px 16px rgba(21, 23, 28, 0.12);
+}
+.combo-list [role="group"] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.combo-group {
+  padding: 10px 14px 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.combo-option {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 6px 14px;
+  cursor: pointer;
+}
+.combo-option[aria-selected='true'] {
+  font-weight: 700;
+}
+.combo-option[aria-selected='true']::after {
+  content: '✓';
+  margin-left: auto;
+  color: var(--accent);
+}
+.combo-option.is-active,
+.combo-option:hover {
+  background: var(--band);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.combo-alias {
+  color: var(--muted);
+  font-weight: 400;
+}
+.combo-empty {
+  padding: 12px 14px;
+  color: var(--muted);
+}
+.band--accent .combo-input {
+  border-color: #fff;
+}

@@ -1,0 +1,47 @@
+---
+/**
+ * OVERVIEW PAGES at the first level of the site:
+ *   /japan/                    → every group for one destination, with a passport search box
+ *   /united-kingdom-passport/  → the 10-country grid for one passport
+ * Both live in this one file because Astro needs a single route for /<something>/.
+ */
+import Base from '../../layouts/Base.astro';
+import DestinationOverview from '../../components/DestinationOverview.astro';
+import PassportOverview from '../../components/PassportOverview.astro';
+import { loadData } from '../../data/load.ts';
+import type { Destination, Passport } from '../../data/schema.ts';
+import { holderLabel } from '../../data/load.ts';
+
+export function getStaticPaths() {
+  const { passports, destinations } = loadData();
+  return [
+    ...destinations.map((dest) => ({ params: { slug: dest.id }, props: { kind: 'destination' as const, dest } })),
+    ...passports.map((passport) => ({
+      params: { slug: `${passport.slug}-passport` },
+      props: { kind: 'passport' as const, passport },
+    })),
+  ];
+}
+
+type Props = { kind: 'destination'; dest: Destination } | { kind: 'passport'; passport: Passport };
+const props = Astro.props;
+const { passports, destinations } = loadData();
+---
+
+{
+  props.kind === 'destination' ? (
+    <Base
+      title={`${props.dest.name} entry requirements by passport`}
+      description={`Who needs a visa for ${props.dest.name}? Visa-free, eVisa and visa-required lists for every passport, with official sources.`}
+    >
+      <DestinationOverview dest={props.dest} passports={passports} />
+    </Base>
+  ) : (
+    <Base
+      title={`Entry requirements for ${holderLabel(props.passport)} in Asia`}
+      description={`Visa rules, arrival cards and passport checks for ${holderLabel(props.passport)} visiting ${destinations.map((d) => d.name).join(', ')}.`}
+    >
+      <PassportOverview passport={props.passport} destinations={destinations} />
+    </Base>
+  )
+}

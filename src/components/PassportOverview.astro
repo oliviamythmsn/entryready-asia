@@ -1,0 +1,39 @@
+---
+/** Passport overview: the destination grid for one passport, linking to each detail page. */
+import Tile from './Tile.astro';
+import type { Destination, Passport } from '../data/schema.ts';
+import { getRule, holderLabel, pairPath } from '../data/load.ts';
+
+interface Props {
+  passport: Passport;
+  destinations: Destination[];
+}
+const { passport, destinations } = Astro.props;
+---
+
+<div class="wrap page">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="/passports/">Passports</a></li>
+      <li><span aria-current="page">{passport.name}</span></li>
+    </ol>
+  </nav>
+  <h1>Entry requirements for {holderLabel(passport)} in Asia</h1>
+  <div class="notice notice--warn notice-block" role="note">
+    <span class="notice-icon" aria-hidden="true">⚠</span>
+    <p>
+      <strong>Not yet verified.</strong> These rules are a first draft and have not been checked against the
+      official sources yet. Open a country to see the official links.
+    </p>
+  </div>
+  <ul class="tile-grid tile-grid--page">
+    {
+      destinations.map((d) => (
+        <li>
+          <Tile dest={d} rule={getRule(d, passport)} href={pairPath(passport, d)} />
+        </li>
+      ))
+    }
+  </ul>
+  <p class="section"><a class="text-link" href="/passports/">Choose a different passport →</a></p>
+</div>

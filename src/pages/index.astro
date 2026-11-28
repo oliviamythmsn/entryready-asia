@@ -12,12 +12,14 @@
  */
 import Base from '../layouts/Base.astro';
 import Tile from '../components/Tile.astro';
+import PassportPicker from '../components/PassportPicker.astro';
 import DetailCards from '../components/DetailCards.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import ArrivalCardsTable from '../components/ArrivalCardsTable.astro';
 import UpdatesList from '../components/UpdatesList.astro';
-import { loadData, getRule, pairPath } from '../data/load.ts';
-import { buildPlannerData, toScriptJson } from '../data/planner-data.ts';
+import { loadData, getRule, getConcessions, pairPath } from '../data/load.ts';
+import { buildClientData, toScriptJson } from '../data/planner-data.ts';
+import { EXTRA_DOCS } from '../lib/extra-docs.ts';
 import {
   SITE_NAME,
   HERO_HEADING,
@@ -29,18 +31,13 @@ import {
 
 const data = loadData();
 const { passports, destinations, ruleChanges, borderReports } = data;
-const defaultPassport = passports[0]!;
+// The page is built for Hong Kong SAR; the browser switches to the visitor's passport.
+const defaultPassport = passports.find((p) => p.id === 'hk') ?? passports[0]!;
 const defaultDest = destinations[0]!;
 const heading = HERO_HEADING.replace('{count}', String(destinations.length));
 
-/** Extra documents a traveller may hold. Not yet used to change the results (see the note shown). */
-const extraDocs = [
-  { id: '', label: 'Nothing else' },
-  { id: 'us-visa', label: 'A valid US visa' },
-  { id: 'uk-visa', label: 'A valid UK visa' },
-  { id: 'schengen-visa', label: 'A Schengen visa' },
-  { id: 'residence', label: 'A residence permit (another country)' },
-];
+/** "I also hold" options (src/lib/extra-docs.ts). Matching concessions appear in the Visa cards. */
+const extraDocs = [{ id: '', label: 'Nothing else' }, ...EXTRA_DOCS];
 ---
 
 <Base
@@ -55,12 +52,7 @@ const extraDocs = [
       <p class="hero-sub">{HERO_SUBHEADING}</p>
 
       <div class="hero-pickers">
-        <div class="field">
-          <label for="passport-picker">Passport I'm carrying</label>
-          <select id="passport-picker" data-passport-picker>
-            {passports.map((p) => <option value={p.id}>{p.name}</option>)}
-          </select>
-        </div>
+        <PassportPicker id="passport-picker" label="Passport I'm carrying" passports={passports} selected={defaultPassport.id} />
         <div class="field">
           <label for="extra-picker">I also hold</label>
           <select id="extra-picker" data-extra-picker>
@@ -69,23 +61,20 @@ const extraDocs = [
         </div>
       </div>
       <p class="hero-note" data-extra-note hidden aria-live="polite">
-        Holding <span data-extra-name></span> can change visa or transit rules for some countries (for
-        example, visa-free transit). The results below don't account for it yet: check each country's
-        notes and official source.
+        <span data-extra-result></span> Other rules that depend on extra visas may not be listed yet: check
+        each country's notes and official source.
       </p>
 
       <h2 class="sr-only">Destinations</h2>
-      {
-        passports.map((p) => (
-          <ul class="tile-grid" data-for-passport={p.id} hidden={p.id !== defaultPassport.id}>
-            {destinations.map((d) => (
-              <li>
-                <Tile dest={d} rule={getRule(d, p.id)} href={pairPath(p, d)} selected={d.id === defaultDest.id} />
-              </li>
-            ))}
-          </ul>
-        ))
-      }
+      <ul class="tile-grid">
+        {
+          destinations.map((d) => (
+            <li>
+              <Tile dest={d} rule={getRule(d, defaultPassport)} href={pairPath(defaultPassport, d)} selected={d.id === defaultDest.id} />
+            </li>
+          ))
+        }
+      </ul>
     </div>
   </section>
 
@@ -97,8 +86,9 @@ const extraDocs = [
           <div data-detail={d.id} hidden={d.id !== defaultDest.id} tabindex="-1">
             <DetailCards
               dest={d}
-              passports={passports}
-              activePassportId={defaultPassport.id}
+              passport={defaultPassport}
+              rule={getRule(d, defaultPassport)}
+              concessions={[]}
               showHeading
               showFullPageLink
             />
@@ -182,7 +172,7 @@ const extraDocs = [
   </section>
 
   <!-- Data for the trip preview (read with JSON.parse, never executed). -->
-  <script is:inline type="application/json" id="planner-data" set:html={toScriptJson(buildPlannerData(data))} />
+  <script is:inline type="application/json" id="planner-data" set:html={toScriptJson(buildClientData(data))} />
 </Base>
 
 <script>

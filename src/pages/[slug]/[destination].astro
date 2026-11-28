@@ -1,0 +1,110 @@
+---
+/**
+ * PASSPORT + DESTINATION PAGE, e.g. /united-kingdom-passport/japan/
+ *
+ * One static page per passport × destination (about 2,000). Each page's rule is
+ * worked out by the lookup (src/lib/policy.ts) from the destination's policy lists,
+ * so no rule is stored twice. The content is the shared six-card layout.
+ */
+import Base from '../../layouts/Base.astro';
+import DetailCards from '../../components/DetailCards.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import {
+  loadData,
+  getRule,
+  getConcessions,
+  holderLabel,
+  pairPath,
+  passportPath,
+  destinationPath,
+} from '../../data/load.ts';
+import type { Destination, Passport } from '../../data/schema.ts';
+import type { ResolvedRule, PolicyConcession } from '../../lib/policy.ts';
+import { STATUS_INFO, stayText } from '../../lib/status.ts';
+
+export function getStaticPaths() {
+  const { passports, destinations } = loadData();
+  return passports.flatMap((passport) =>
+    destinations.map((dest) => ({
+      params: { slug: `${passport.slug}-passport`, destination: dest.id },
+      props: {
+        passport,
+        dest,
+        rule: getRule(dest, passport),
+        concessions: getConcessions(dest, passport),
+        others: destinations.filter((d) => d.id !== dest.id).map((d) => ({ id: d.id, name: d.name })),
+      },
+    })),
+  );
+}
+
+interface Props {
+  passport: Passport;
+  dest: Destination;
+  rule: ResolvedRule;
+  concessions: PolicyConcession[];
+  others: { id: string; name: string }[];
+}
+
+const { passport, dest, rule, concessions, others } = Astro.props;
+const status = STATUS_INFO[rule.status];
+const stay = stayText(rule.maxStayDays, rule.status);
+const holders = holderLabel(passport);
+const anythingUnverified = !rule.verified || dest.lastVerified === null;
+
+const title = `${dest.name} entry requirements for ${holders}`;
+const description =
+  `${dest.name} entry requirements for ${holders}: ${status.label.toLowerCase()}, ${stay.toLowerCase()}. ` +
+  'Arrival card, passport validity, onward ticket, customs and official sources.';
+---
+
+<Base title={title} description={description}>
+  <div class="wrap page">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Visa check</a></li>
+        <li><a href={destinationPath(dest)}>{dest.name}</a></li>
+        <li><span aria-current="page">{passport.name}</span></li>
+      </ol>
+    </nav>
+
+    <h1>{title}</h1>
+
+    {
+      anythingUnverified && (
+        <div class="notice notice--warn notice-block" role="note">
+          <span class="notice-icon" aria-hidden="true">⚠</span>
+          <p>
+            <strong>Not yet verified.</strong> Some information on this page has not been checked
+            against the official sources yet. Use the official links to confirm before you travel.
+          </p>
+        </div>
+      )
+    }
+
+    <DetailCards dest={dest} passport={passport} rule={rule} concessions={concessions} />
+
+    <section class="section" aria-labelledby="more-heading">
+      <SectionHeading id="more-heading" title="More for this trip" />
+      <ul class="pill-list">
+        <li><a href={destinationPath(dest)}>{dest.name}: rules for every passport</a></li>
+        <li><a href={passportPath(passport)}>All countries for {passport.name}</a></li>
+        {
+          others.map((d) => (
+            <li>
+              <a href={pairPath(passport, d)}>{d.name}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="section">
+      <div class="panel panel--grey">
+        <h2>Visiting more than one country?</h2>
+        <p>Build a dated checklist for your whole trip: visas, arrival cards and passport checks.</p>
+        <a class="btn" href="/trip-planner/">Open the trip planner</a>
+      </div>
+    </section>
+  </div>
+</Base>

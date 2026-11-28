@@ -1,21 +1,25 @@
 /**
  * npm run check-data
  *
- * Your verification to-do list:
- *   1. Checks all data files (same checks as the build).
- *   2. Lists every rule and country that is NOT yet verified, with its source link.
- *   3. Lists every source link, and flags any that are not government websites.
+ * Your verification to-do list. For each destination:
+ *   - number of rule lists (groups + special rules + default + concessions) and how many are verified
+ *   - every "needsCheck" passport (we don't know which list it belongs on)
+ *   - every source link still to confirm
+ *   - temporary rules ending within 60 days (or already ended)
+ * Then all source links, and a summary.
  *
- * Optional: npm run check-data -- --ping
- *   Also visits every link and reports any that fail to load (moved pages, typos).
+ * Optional: npm run check-data -- --ping   also visits every link and reports any that fail to load.
+ * Optional: npm run check-data -- --short  hides the long needsCheck lists.
  *
  * Exit code is 1 if the data is invalid, so this can run in GitHub Actions later.
  */
-import { loadData } from '../src/data/load.ts';
+import { loadData, todayIso } from '../src/data/load.ts';
 import { isOfficialGovUrl } from '../src/data/schema.ts';
 import { STATUS_INFO } from '../src/lib/status.ts';
+import { addDays, parseDay, toDay } from '../src/lib/dates.ts';
 
 const ping = process.argv.includes('--ping');
+const short = process.argv.includes('--short');
 
 // Simple terminal colours (ignored if the terminal doesn't support them).
 const bold = (s: string) => `\x1b[1m${s}\x1b[0m`;
@@ -32,86 +36,100 @@ try {
   process.exit(1);
 }
 const { passports, destinations } = data;
+const nameOf = new Map(passports.map((p) => [p.id, p.name]));
+const today = todayIso();
+const soon = toDay(addDays(parseDay(today)!, 60));
+
 console.log(green(`✓ Data is valid: ${passports.length} passports, ${destinations.length} destinations.\n`));
+console.log(bold('PER DESTINATION'));
+console.log(dim('When a list is correct: set "verified": true and "lastVerified": "YYYY-MM-DD" on it.\n'));
 
-/* ---------- 1. Unverified items ---------- */
-let unverifiedRules = 0;
-let totalRules = 0;
+let totalLists = 0;
+let verifiedLists = 0;
+let totalNeedsCheck = 0;
 let unverifiedCountries = 0;
-
-console.log(bold('UNVERIFIED ITEMS (check each one against the official source)'));
-console.log(dim('When a rule is correct: set "verified": true and "lastVerified": "YYYY-MM-DD" in its JSON file.\n'));
+const endingSoon: string[] = [];
+const toConfirm: { dest: string; title: string; url: string }[] = [];
 
 for (const dest of destinations) {
-  console.log(bold(`${dest.name}`) + dim(`  (data/destinations/${dest.id}.json)`));
+  const pol = dest.visaPolicy;
+  const lists = [
+    ...pol.special.map((r) => ({ kind: 'special', ...r })),
+    ...pol.groups.map((r) => ({ kind: 'group', ...r })),
+    { kind: 'default', id: 'default', label: 'Everyone else', ...pol.default },
+    ...(pol.concessions ?? []).map((r) => ({ kind: 'concession', label: `If you also hold ${r.requiresAny.join('/')}`, ...r })),
+  ];
+  const verified = lists.filter((l) => l.verified).length;
+  totalLists += lists.length;
+  verifiedLists += verified;
+  totalNeedsCheck += dest.needsCheck.length;
+
+  console.log(
+    bold(dest.name) +
+      dim(`  (data/destinations/${dest.id}.json)`) +
+      `  ${pol.groups.length} groups, ${pol.special.length} special, ${(pol.concessions ?? []).length} concessions + default · ` +
+      (verified === lists.length ? green(`${verified}/${lists.length} verified`) : yellow(`${verified}/${lists.length} verified`)),
+  );
   if (dest.lastVerified === null) {
     unverifiedCountries++;
-    console.log(
-      yellow('  ⚠ Country info') +
-        ' (arrival card, passport validity, onward ticket, proof, customs, transit): not verified',
-    );
-    console.log(dim('    Check against the sources listed below, then set the top-level "lastVerified".'));
-  } else {
-    console.log(green(`  ✓ Country info verified ${dest.lastVerified}`));
+    console.log(yellow('  ⚠ Country info') + ' (arrival card, validity, onward ticket, proof, customs, transit): not verified');
   }
-  for (const p of passports) {
-    const rule = dest.rules[p.id]!;
-    totalRules++;
-    const label = `${p.name}: ${STATUS_INFO[rule.status].label}, ${rule.maxStayDays === null ? 'stay depends on visa' : `${rule.maxStayDays} days`}`;
-    if (rule.verified) {
-      console.log(green(`  ✓ ${label}`) + dim(` (verified ${rule.lastVerified})`));
-    } else {
-      unverifiedRules++;
-      console.log(yellow(`  ⚠ ${label}`) + `  → rules.${p.id}`);
-      console.log(dim(`    Source: ${rule.sourceUrl}`));
+  for (const l of lists) {
+    const count = 'passports' in l ? ` · ${l.passports.length} ${l.passports.length === 1 ? 'entry' : 'entries'}` : '';
+    const line = `${l.kind}: ${l.label} → ${STATUS_INFO[l.status].label}, ${l.maxStayDays ?? '–'} days${count}`;
+    console.log(l.verified ? green(`  ✓ ${line}`) : yellow(`  ⚠ ${line}`) + dim(`  [${l.id}]`));
+    if (l.expiresOn) {
+      const msg = `${dest.name} · ${l.label}: ends ${l.expiresOn}`;
+      if (l.expiresOn < today) {
+        console.log(red(`      ✕ ENDED on ${l.expiresOn} (the site no longer applies it)`));
+        endingSoon.push(red(`${msg} (already ended)`));
+      } else if (l.expiresOn <= soon) {
+        console.log(red(`      ⏰ ends on ${l.expiresOn} (within 60 days)`));
+        endingSoon.push(msg);
+      }
     }
+  }
+  if (dest.needsCheck.length) {
+    console.log(yellow(`  ? needsCheck: ${dest.needsCheck.length} passports not yet placed in a list`));
+    if (!short) console.log(dim(`    ${dest.needsCheck.map((id) => `${nameOf.get(id)} (${id})`).join(', ')}`));
+  }
+  for (const s of dest.sources.filter((s) => s.toConfirm)) {
+    toConfirm.push({ dest: dest.name, title: s.title, url: s.url });
   }
   console.log('');
 }
 
-/* ---------- 2. All source links ---------- */
-const links = new Map<string, string[]>(); // url -> where it is used
-const addLink = (url: string, where: string) => links.set(url, [...(links.get(url) ?? []), where]);
-for (const dest of destinations) {
-  dest.sources.forEach((s) => addLink(s.url, `${dest.id}: ${s.title}`));
-  if (dest.arrivalCard.officialUrl) addLink(dest.arrivalCard.officialUrl, `${dest.id}: arrival card`);
-  for (const [pid, rule] of Object.entries(dest.rules)) addLink(rule.sourceUrl, `${dest.id}: rules.${pid}`);
-}
-
-console.log(bold(`ALL SOURCE LINKS (${links.size})`));
-const results: { url: string; ok: boolean; note: string }[] = [];
-for (const [url, usedIn] of links) {
-  const gov = isOfficialGovUrl(url);
-  let note = gov ? '' : yellow(' [not a recognised government domain: double-check it is official]');
+/* ---------- Sources to confirm ---------- */
+console.log(bold(`SOURCE LINKS TO CONFIRM (${toConfirm.length})`));
+console.log(dim('These were starting points. Open each one, confirm it is the right official page, then remove "toConfirm".'));
+const results: { ok: boolean }[] = [];
+for (const s of toConfirm) {
+  let note = isOfficialGovUrl(s.url) ? '' : yellow(' [not a recognised government domain]');
   if (ping) {
-    const r = await checkLink(url);
-    results.push({ url, ...r });
+    const r = await checkLink(s.url);
+    results.push(r);
     note += r.ok ? green(` [${r.note}]`) : red(` [${r.note}]`);
   }
-  console.log(`  • ${url}${note}`);
-  console.log(dim(`      used by: ${[...new Set(usedIn)].join('; ')}`));
+  console.log(`  • ${s.dest}: ${s.title}\n    ${s.url}${note}`);
 }
 
-/* ---------- 3. Summary ---------- */
+/* ---------- Summary ---------- */
 console.log('');
 console.log(bold('SUMMARY'));
-console.log(`  Visa rules verified:   ${totalRules - unverifiedRules} / ${totalRules}`);
-console.log(`  Countries verified:    ${destinations.length - unverifiedCountries} / ${destinations.length}`);
-if (ping) {
-  const broken = results.filter((r) => !r.ok);
-  console.log(`  Links loading OK:      ${results.length - broken.length} / ${results.length}`);
-}
-if (!ping) console.log(dim('\n  Tip: run "npm run check-data -- --ping" to also test that every link loads.'));
-if (unverifiedRules + unverifiedCountries > 0) {
-  console.log(yellow(`\n  ${unverifiedRules + unverifiedCountries} item(s) still need verification before launch.`));
-}
+console.log(`  Rule lists verified:        ${verifiedLists} / ${totalLists}`);
+console.log(`  Countries verified:         ${destinations.length - unverifiedCountries} / ${destinations.length}`);
+console.log(`  needsCheck entries:         ${totalNeedsCheck} (passport × destination pairs not yet placed)`);
+console.log(`  Source links to confirm:    ${toConfirm.length}`);
+if (ping) console.log(`  Links loading OK:           ${results.filter((r) => r.ok).length} / ${results.length}`);
+console.log(`  Temporary rules ending ≤60 days: ${endingSoon.length ? '' : 'none'}`);
+for (const e of endingSoon) console.log(`    ⏰ ${e}`);
+if (!ping) console.log(dim('\n  Tip: "npm run check-data -- --ping" tests every link; "-- --short" hides needsCheck lists.'));
 
 /** Visits a link and reports whether it loads. Some government sites block automated
  *  visits, so a failure here means "open it in your browser to check", not "definitely broken". */
 async function checkLink(url: string): Promise<{ ok: boolean; note: string }> {
   try {
     const res = await fetch(url, {
-      method: 'GET',
       redirect: 'follow',
       signal: AbortSignal.timeout(15_000),
       headers: { 'User-Agent': 'Mozilla/5.0 (compatible; EntryReadyLinkCheck/1.0)' },

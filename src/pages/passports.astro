@@ -1,0 +1,42 @@
+---
+/** Every passport and travel document, by region. Also the no-JavaScript fallback for the passport picker. */
+import Base from '../layouts/Base.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import ListSearch from '../components/ListSearch.astro';
+import { loadData, passportPath } from '../data/load.ts';
+import { REGIONS } from '../data/schema.ts';
+
+const { passports } = loadData();
+const regionName: Record<(typeof REGIONS)[number], string> = {
+  africa: 'Africa',
+  americas: 'Americas',
+  asia: 'Asia and the Middle East',
+  europe: 'Europe',
+  oceania: 'Oceania',
+  other: 'Other travel documents',
+};
+---
+
+<Base title="Choose your passport" description="Entry requirements for Asia for every passport and travel document. Pick yours to see visas, arrival cards and passport checks.">
+  <div class="wrap page">
+    <h1>Choose your passport</h1>
+    <p class="page-intro">Pick the passport you will travel on to see the rules for every destination.</p>
+    <ListSearch label="Find your passport" placeholder="e.g. UK, Korea, Hong Kong" />
+    {
+      REGIONS.map((r) => (
+        <section class="section" data-search-section aria-labelledby={`region-${r}`}>
+          <SectionHeading id={`region-${r}`} title={regionName[r]} />
+          <ul class="passport-list">
+            {passports
+              .filter((p) => p.region === r)
+              .map((p) => (
+                <li data-search={[p.name, ...p.commonAliases].join(' ')}>
+                  <a href={passportPath(p)}>{p.name}</a>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</Base>

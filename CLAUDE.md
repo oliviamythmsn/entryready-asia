@@ -48,51 +48,66 @@ The owner is a beginner. Explain commands before running them, use plain languag
 - `npm run check-data`: verification to-do list; `-- --ping` also tests that each link loads
 - `npm run schema`: regenerate `data/*.schema.json` (editor autocomplete) after changing `schema.ts`
 - `npx astro check`: TypeScript check
+- `npm test`: every passport resolves to exactly one rule at every destination; prints the summary table
+- `npm run check-data -- --short`: per-destination report without the long needsCheck lists
 - `npm run deploy`: build + `wrangler deploy` (manual deploy; needs Cloudflare login/token)
 
 ## Data model
-- `data/passports.json`: `{ passports: [{ id, name, slug, holderName }] }`
-  - `id` short code used in rules ("hk"); `slug` used in URLs ("hong-kong-passport", must end in `-passport`);
-    `holderName` used in sentences ("Hong Kong passport holders").
-- `data/destinations/<id>.json`: one file per country; file name must equal `id`; `id` is the URL segment.
-  - `id, name, mainCity`
-  - `arrivalCard: { required, name, officialUrl (gov domain or null), fileWindowDays (or null), windowText }`
-  - `passportValidityMonths` (0 = valid for whole stay)
-  - `onwardTicket: { rule: "required" | "may_be_asked" | "not_required", notes }`
-  - `proofOfFunds`, `accommodationProof`, `customs: string[]`, `transit`
-  - `sources: [{ title, url }]`, `lastVerified` (YYYY-MM-DD or null, country-level facts)
-  - `rules: { <passportId>: { status, maxStayDays (or null), actionText, notes, verified, lastVerified, sourceUrl } }`
-  - `status` ∈ `visa_free | evisa | visa_on_arrival | online_permit | visa_required | citizen`
-- Every destination must have a rule for every passport (checked in `src/data/load.ts`).
-- Field rules: `src/data/schema.ts`. Strict objects: unknown/misspelled keys fail the build.
+- `data/passports.json`: 203 entries: every UN member (ISO 3166-1 alpha-2 ids), observers (va, ps), and
+  separate documents (hk, mo, gb-bno, tw, xk). Fields: `id, name, slug, commonAliases, region, groups, kind`.
+  - `slug` is used in links WITHOUT "-passport": `/united-kingdom-passport/japan/`.
+  - `groups`: tags reused in policy lists: `eu, schengen, eea, asean, gcc, commonwealth` (see `GROUP_TAGS`).
+    A wrong tag changes the answer at every destination that uses it.
+  - `kind: "special_document"` (refugee-td, stateless-td, un-lp) always resolves to "check with embassy".
+- `data/destinations/<id>.json`: one file per country (file name = `id` = URL `/japan/`). Country fields:
+  `arrivalCard, passportValidityMonths, onwardTicket, proofOfFunds, accommodationProof, customs, transit,
+  sources[{title, url, toConfirm?}], lastVerified`, plus:
+  - `visaPolicy.special[]`: one-off arrangements (own citizens, HK/Macao/China/Taiwan permits, trial schemes)
+  - `visaPolicy.groups[]`: the published lists `{id, label, passports: [ids or tags], status, maxStayDays,
+    actionText, notes, sourceUrl, verified, lastVerified, expiresOn?}`
+  - `visaPolicy.default`: everyone else
+  - `visaPolicy.concessions[]`: "I also hold …" `{requiresAny: [extra-doc ids], appliesTo: [ids or tags], …}`;
+    shown as extra information, never replacing the main rule. Extra-doc ids: `src/lib/extra-docs.ts`.
+  - `needsCheck[]`: passports we are NOT sure about. They are left out of every list (so they get the
+    default) and the site shows "Not yet confirmed for your passport".
+- LOOKUP ORDER (`src/lib/policy.ts`, used everywhere): special document → special → groups → default.
+  A passport may be in at most ONE group per destination (the build fails on duplicates).
+  Rules past `expiresOn` are skipped; the UI shows "This rule ends on <date>" before that.
+- NEVER guess a passport into a visa-free list. If unsure, leave it out and add it to `needsCheck`.
+- `status` ∈ `visa_free | evisa | visa_on_arrival | online_permit | visa_required | citizen | check_with_embassy`
+- Field rules: `src/data/schema.ts` (strict objects: unknown/misspelled keys fail the build). Cross-file
+  checks (unknown ids/tags, duplicates, needsCheck conflicts): `src/data/load.ts`.
 
 ## Code map
 - `src/config.ts`: site name, public URL, report email (one place)
 - `src/data/schema.ts`: Zod rules + TS types + official-domain list
 - `src/data/load.ts`: reads and validates all JSON; cross-file checks; `pairPath()` builds URLs
-- `src/lib/`: pure logic, no DOM (reusable for email reminders, tests, a future API)
-  - `dates.ts` (UTC calendar-day maths), `status.ts` (labels/tones), `validity.ts`, `checklist.ts`
+- `src/lib/`: pure logic, no DOM (runs at build time AND in the browser)
+  - `policy.ts` (the lookup), `extra-docs.ts`, `search.ts`, `dates.ts`, `status.ts`, `validity.ts`, `checklist.ts`
 - `src/components/` (reuse these; don't copy markup):
   - `Chip` (status chip), `Tile` (hero destination tile, a real link), `Card`, `SectionHeading`,
     `VerifiedBadge`, `StampLogo`, `ToggleButton` (aria-pressed, saved locally)
   - `DetailCards`: the six-card layout (Visa, Arrival card, Passport validity, Proof, Customs, Transit),
     used on the home page and every country page
-  - `ValidityChecker`, `ArrivalCardsTable`, `UpdatesList`
+  - `VisaCard` (data-f fields refilled in the browser by `src/scripts/rule-view.ts`; keep in step)
+  - `PassportPicker` (native select, upgraded by `src/scripts/combobox.ts` to an ARIA combobox)
+  - `DestinationOverview`, `PassportOverview`, `ListSearch`, `ValidityChecker`, `ArrivalCardsTable`, `UpdatesList`
 - `src/layouts/Base.astro`: head/SEO/Open Graph, header, footer disclaimer
-- `src/pages/`: `index`, `[passport]/[destination]` (generated pairs), `arrival-cards`, `trip-planner`,
-  `about`, `404`, `sitemap.xml.ts`, `robots.txt.ts`
+- `src/pages/`: `index`, `[slug]/index` (both `/japan/` and `/<passport>-passport/` overviews),
+  `[slug]/[destination]` (~2,000 generated pairs), `passports`, `arrival-cards`, `trip-planner`, `about`,
+  `404`, `sitemap.xml.ts`, `robots.txt.ts`. The build takes a few seconds; keep pages generated from the lookup.
 - `src/scripts/`: browser code (`home.ts`, `planner.ts`, `toggles.ts`, `passport-store.ts`);
   localStorage keys `entryready:passport`, `entryready:trip`, `entryready:destination`,
   `entryready:extra`, `entryready:toggles`
-- `src/data/planner-data.ts`: slimmed data sent to the browser for the planner/trip preview
+- `src/data/planner-data.ts`: compact passports + policies sent to the browser (home, planner)
 - `data/updates.json`: `ruleChanges` (date, destinationId, text, sourceUrl) and `borderReports`
   (date, destinationId, place, text). Only real entries: never invent examples.
 - `scripts/check-data.ts`, `scripts/make-json-schema.ts`: Node scripts run with tsx
-- `public/`: favicon, `og.png` (social image), `_headers` (Cloudflare security headers)
+- `public/`: favicon, `og.png` (social image), `_headers` (security headers), `_redirects` (old URLs)
 - `wrangler.jsonc`: Cloudflare Worker settings (static assets from `dist/`, 404 page, trailing slashes)
 
 ## Planned (not built yet): keep the structure ready
-- More countries/passports: add JSON files + government domain suffix; pages/sitemap update automatically.
+- More countries: add a destination JSON + government domain suffix; pages/sitemap update automatically.
 - Daily GitHub Action: fetch each source URL, diff, summarise with the Claude API, open a PR. Any data
   it proposes must keep `verified: false`. `check-data` already exits non-zero on invalid data.
 - Email reminders (Resend free plan): reuse `buildChecklist()` from `src/lib/checklist.ts`.

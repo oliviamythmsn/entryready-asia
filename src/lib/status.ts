@@ -23,15 +23,17 @@ export const STATUS_INFO: Record<Status, StatusInfo> = {
   online_permit: { label: 'Online permit', icon: '◷', tone: 'prep', help: 'Apply for an online travel permit before you fly.', applyNoun: 'online travel permit' },
   evisa: { label: 'eVisa', icon: '◷', tone: 'prep', help: 'Apply online for an electronic visa before you fly.', applyNoun: 'eVisa' },
   visa_required: { label: 'Visa required', icon: '!', tone: 'stop', help: 'Apply for a visa before you travel.', applyNoun: 'visa' },
+  check_with_embassy: { label: 'Check with embassy', icon: '?', tone: 'prep', help: 'Rules for this document are decided case by case.', applyNoun: 'entry permission' },
   citizen: { label: 'Your country', icon: '⌂', tone: 'home', help: 'You have the right to enter.', applyNoun: 'entry' },
 };
 
 /** Statuses that need an application BEFORE travel (used by the trip planner). */
-export const NEEDS_APPLICATION: Status[] = ['evisa', 'online_permit', 'visa_required'];
+export const NEEDS_APPLICATION: Status[] = ['evisa', 'online_permit', 'visa_required', 'check_with_embassy'];
 
 /** "Up to 60 days" / "Depends on visa" */
 export function stayText(maxStayDays: number | null, status: Status): string {
   if (status === 'citizen') return 'No limit';
+  if (status === 'check_with_embassy') return 'Ask the embassy';
   if (maxStayDays === null) return 'Depends on visa';
   return `Up to ${maxStayDays} days`;
 }

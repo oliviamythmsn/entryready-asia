@@ -1,0 +1,62 @@
+---
+/**
+ * The Visa card (first of the six detail cards) for one passport at one destination.
+ * Elements marked data-f="…" are filled in again by the browser on the home page
+ * when the visitor picks another passport (src/scripts/rule-view.ts). Keep the two in step.
+ */
+import Card from './Card.astro';
+import Chip from './Chip.astro';
+import VerifiedBadge from './VerifiedBadge.astro';
+import type { ResolvedRule, PolicyConcession } from '../lib/policy.ts';
+import { stayText } from '../lib/status.ts';
+import { formatDay, parseDay } from '../lib/dates.ts';
+import { EXTRA_DOCS } from '../lib/extra-docs.ts';
+
+interface Props {
+  rule: ResolvedRule;
+  passportName: string;
+  /** "If you also hold …" concessions that apply to this passport. */
+  concessions: PolicyConcession[];
+  level: 'h2' | 'h3';
+}
+const { rule, passportName, concessions, level } = Astro.props;
+const docLabel = (id: string) => EXTRA_DOCS.find((d) => d.id === id)?.label.replace(/^A /, 'a ') ?? id;
+const day = (iso: string) => formatDay(parseDay(iso)!);
+---
+
+<Card title={`Visa for ${passportName} passports`} label="Visa" level={level} data-visa-card>
+  <div class="visa-top">
+    <span data-f="chip"><Chip status={rule.status} big /></span>
+    <span class="visa-stay" data-f="stay">{stayText(rule.maxStayDays, rule.status)}</span>
+  </div>
+  <div class="notice notice--warn" role="note" data-f="needs-check" hidden={!rule.needsCheck}>
+    <span class="notice-icon" aria-hidden="true">⚠</span>
+    <p>
+      <strong>Not yet confirmed for your passport.</strong> We haven't checked which list your passport is on
+      for this country, so this shows the general rule. Check the official source before you book.
+    </p>
+  </div>
+  <p data-f="expires" hidden={!rule.expiresOn}>
+    <strong>This rule ends on <span data-f="expires-date">{rule.expiresOn ? day(rule.expiresOn) : ''}</span>.</strong>
+    Check whether it has been extended.
+  </p>
+  <p data-f="ended" hidden={rule.ended.length === 0}>
+    {rule.ended.map((e) => `A temporary rule ("${e.label}") ended on ${day(e.expiresOn)}. `)}
+  </p>
+  <p><strong data-f="action">{rule.actionText}</strong></p>
+  <p class="muted" data-f="notes" hidden={!rule.notes}>{rule.notes}</p>
+  <p data-f="badge"><VerifiedBadge verified={rule.verified} lastVerified={rule.lastVerified} /></p>
+  <div data-f="concessions" hidden={concessions.length === 0}>
+    {
+      concessions.map((c) => (
+        <div class="notice notice--ok">
+          <span class="notice-icon" aria-hidden="true">+</span>
+          <p>
+            <strong>If you also hold {c.requiresAny.map(docLabel).join(' or ')}:</strong> {c.actionText}{' '}
+            <span class="small">{c.notes}</span>
+          </p>
+        </div>
+      ))
+    }
+  </div>
+</Card>

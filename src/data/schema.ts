@@ -36,11 +36,16 @@ export const OFFICIAL_DOMAIN_SUFFIXES = [
   '.go.th', // Thailand
   '.go.jp', // Japan
   '.gov.sg', // Singapore
+  '.gov.vn', // Vietnam
+  '.go.kr', // South Korea
+  '.gov.my', // Malaysia
+  '.go.id', // Indonesia
+  '.gov.ph', // Philippines
+  '.gov.kh', // Cambodia
+  '.gov.tw', // Taiwan
   '.gov.hk', // Hong Kong SAR
   '.gov.uk', // United Kingdom
   '.gov.in', // India
-  // Later: '.gov.vn' (Vietnam), '.go.kr' (South Korea), '.gov.my' (Malaysia),
-  // '.go.id' (Indonesia), '.gov.ph' (Philippines), '.gov.kh' (Cambodia), '.gov.tw' (Taiwan)
 ] as const;
 
 /** True if a link points to a website on the official list above. */
@@ -57,15 +62,35 @@ export function isOfficialGovUrl(url: string): boolean {
 /* passports.json                                                      */
 /* ------------------------------------------------------------------ */
 
+export const REGIONS = ['africa', 'americas', 'asia', 'europe', 'oceania', 'other'] as const;
+
+/**
+ * Group tags a passport can belong to. Visa policies can list a tag (e.g. "eu")
+ * instead of every member. Keep memberships accurate: a wrong tag changes
+ * the answer for every destination that uses it.
+ */
+export const GROUP_TAGS = ['eu', 'schengen', 'eea', 'asean', 'gcc', 'commonwealth'] as const;
+
 export const PassportSchema = z.strictObject({
-  /** Short id used inside the destination files, e.g. "hk". */
+  /** Short id used in the policy lists: ISO 3166-1 alpha-2 where possible ("gb"), or e.g. "gb-bno". */
   id: slugId,
-  /** Full name, e.g. "Hong Kong SAR". */
+  /** English name, e.g. "United Kingdom". */
   name: z.string().min(2),
-  /** Used in links: /hong-kong-passport/japan/ */
-  slug: slugId.refine((s) => s.endsWith('-passport'), 'Passport slugs must end with "-passport"'),
-  /** Used in sentences: "for Hong Kong passport holders". */
-  holderName: z.string().min(2),
+  /** Used in links: /<slug>-passport/japan/ (e.g. "united-kingdom"). Must NOT end in "-passport". */
+  slug: slugId.refine((s) => !s.endsWith('-passport'), 'Write the slug without "-passport" (it is added to links)'),
+  /** Other names people search for: "UK", "Britain". Used by the passport search box. */
+  commonAliases: z.array(z.string().min(1)),
+  region: z.enum(REGIONS),
+  /** Group tags this passport belongs to (see GROUP_TAGS). */
+  groups: z.array(z.enum(GROUP_TAGS)),
+  /**
+   * "national" = an ordinary passport. "special_document" = refugee travel documents,
+   * stateless persons' documents, UN laissez-passer… These always get the honest
+   * answer "check with the embassy" for every destination.
+   */
+  kind: z.enum(['national', 'special_document']),
+  /** Optional wording for titles, e.g. "refugee travel document holders". Default: "<name> passport holders". */
+  holderLabel: z.string().min(2).optional(),
 });
 
 export const PassportsFileSchema = z.strictObject({
@@ -85,43 +110,94 @@ export const STATUSES = [
   'online_permit',
   'visa_required',
   'citizen',
+  'check_with_embassy',
 ] as const;
 
-/** One visa rule: what holders of ONE passport need for ONE destination. */
-export const RuleSchema = z
+/** Fields every visa rule has (groups, special cases, the default, concessions). */
+const ruleFields = {
+  status: z.enum(STATUSES),
+  /** Longest stay allowed, in days. null = depends on the visa you are given. */
+  maxStayDays: z.number().int().positive().nullable(),
+  /** One or two sentences: what the traveller must do. */
+  actionText: z.string().min(5),
+  /** Extra details, exceptions and caveats (can be empty ""). */
+  notes: z.string(),
+  /** The official page this rule comes from. */
+  sourceUrl: httpsUrl,
+  /**
+   * IMPORTANT: true ONLY after a human has checked this rule against the
+   * official source. Claude must never set this to true.
+   */
+  verified: z.boolean(),
+  /** Date a human last checked the rule (YYYY-MM-DD), or null if never. */
+  lastVerified: isoDate.nullable(),
+  /** For temporary rules: the last day the rule applies (YYYY-MM-DD). Shown as "This rule ends on …". */
+  expiresOn: isoDate.nullable().optional(),
+};
+
+/** A verified rule must have a check date. */
+function verifiedNeedsDate(rule: { verified: boolean; lastVerified: string | null }, ctx: z.RefinementCtx) {
+  if (rule.verified && !rule.lastVerified) {
+    ctx.addIssue({ code: 'custom', path: ['lastVerified'], message: 'A verified rule needs a lastVerified date (YYYY-MM-DD)' });
+  }
+}
+
+/** A list of passports: passport ids ("gb") and/or group tags ("eu"). */
+const passportList = z.array(slugId).min(1);
+
+/** The rule for everyone not listed anywhere else. */
+export const DefaultRuleSchema = z.strictObject(ruleFields).superRefine(verifiedNeedsDate);
+
+/** One published list, e.g. "visa-free for 30 days: …". A passport may appear in only ONE group. */
+export const PolicyGroupSchema = z
   .strictObject({
-    status: z.enum(STATUSES),
-    /** Longest stay allowed, in days. null = depends on the visa you are given. */
-    maxStayDays: z.number().int().positive().nullable(),
-    /** One or two sentences: what the traveller must do. */
-    actionText: z.string().min(5),
-    /** Extra details, exceptions and caveats (can be empty ""). */
-    notes: z.string(),
-    /**
-     * IMPORTANT: true ONLY after a human has checked this rule against the
-     * official source. Claude must never set this to true.
-     */
-    verified: z.boolean(),
-    /** Date a human last checked the rule (YYYY-MM-DD), or null if never. */
-    lastVerified: isoDate.nullable(),
-    /** The official page this rule comes from. */
-    sourceUrl: httpsUrl,
+    id: slugId,
+    /** Heading on the country overview page, e.g. "Visa-free for up to 30 days". */
+    label: z.string().min(3),
+    passports: passportList,
+    ...ruleFields,
   })
-  .superRefine((rule, ctx) => {
-    // A rule cannot be "verified" without a check date.
-    if (rule.verified && !rule.lastVerified) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['lastVerified'],
-        message: 'A verified rule needs a lastVerified date (YYYY-MM-DD)',
-      });
-    }
-  });
+  .superRefine(verifiedNeedsDate);
+
+/**
+ * One-off arrangements checked BEFORE the groups: the destination's own citizens,
+ * Hong Kong / Macao / mainland China / Taiwan entry permits, temporary trial schemes.
+ */
+export const SpecialRuleSchema = z
+  .strictObject({
+    id: slugId,
+    label: z.string().min(3),
+    passports: passportList,
+    ...ruleFields,
+  })
+  .superRefine(verifiedNeedsDate);
+
+/**
+ * "I also hold …" concessions: e.g. Indian nationals holding a valid US visa may
+ * enter visa-free. Shown as extra information; they never replace the main rule.
+ */
+export const ConcessionSchema = z
+  .strictObject({
+    id: slugId,
+    /** Extra documents that unlock it (any one is enough): ids from src/lib/extra-docs.ts. */
+    requiresAny: z.array(slugId).min(1),
+    /** Who it applies to: passport ids and/or group tags. */
+    appliesTo: passportList,
+    ...ruleFields,
+  })
+  .superRefine(verifiedNeedsDate);
+
+export const VisaPolicySchema = z.strictObject({
+  groups: z.array(PolicyGroupSchema),
+  default: DefaultRuleSchema,
+  special: z.array(SpecialRuleSchema),
+  concessions: z.array(ConcessionSchema).optional(),
+});
 
 export const DestinationSchema = z
   .strictObject({
     $schema: z.string().optional(),
-    /** Must match the file name: thailand.json -> "thailand". Also used in links. */
+    /** Must match the file name: thailand.json -> "thailand". Also used in links (/thailand/). */
     id: slugId,
     name: z.string().min(2),
     mainCity: z.string().min(2),
@@ -152,11 +228,26 @@ export const DestinationSchema = z
     accommodationProof: z.string(),
     customs: z.array(z.string().min(3)),
     transit: z.string(),
-    sources: z.array(z.strictObject({ title: z.string().min(2), url: httpsUrl })).min(1),
+    sources: z
+      .array(
+        z.strictObject({
+          title: z.string().min(2),
+          url: httpsUrl,
+          /** true = this link was a starting point and still needs confirming by a human. */
+          toConfirm: z.boolean().optional(),
+        }),
+      )
+      .min(1),
     /** Date a human last checked the country-level info, or null. */
     lastVerified: isoDate.nullable(),
-    /** Visa rules, one per passport id from passports.json: { "hk": {...}, "gb": {...} } */
-    rules: z.record(slugId, RuleSchema),
+
+    /** Visa rules, stored the way governments publish them. Lookup: special → groups → default. */
+    visaPolicy: VisaPolicySchema,
+    /**
+     * Passports we are NOT sure about for this destination. They are left out of every
+     * group (so they get the default rule) and the site shows a clear "not yet confirmed" warning.
+     */
+    needsCheck: z.array(slugId),
   })
   .superRefine((dest, ctx) => {
     const card = dest.arrivalCard;
@@ -178,6 +269,9 @@ export const DestinationSchema = z
           `Arrival-card links must end in one of: ${OFFICIAL_DOMAIN_SUFFIXES.join(', ')} ` +
           '(add the country to OFFICIAL_DOMAIN_SUFFIXES in src/data/schema.ts if it is genuinely official).',
       });
+    }
+    if (dest.id.endsWith('-passport')) {
+      ctx.addIssue({ code: 'custom', path: ['id'], message: 'A destination id must not end in "-passport"' });
     }
   });
 
@@ -216,7 +310,12 @@ export const UpdatesFileSchema = z.strictObject({
 
 export type Passport = z.infer<typeof PassportSchema>;
 export type Destination = z.infer<typeof DestinationSchema>;
-export type Rule = z.infer<typeof RuleSchema>;
+export type VisaPolicy = z.infer<typeof VisaPolicySchema>;
+export type PolicyGroup = z.infer<typeof PolicyGroupSchema>;
+export type SpecialRule = z.infer<typeof SpecialRuleSchema>;
+export type DefaultRule = z.infer<typeof DefaultRuleSchema>;
+export type Concession = z.infer<typeof ConcessionSchema>;
+export type GroupTag = (typeof GROUP_TAGS)[number];
 export type Status = (typeof STATUSES)[number];
 export type ArrivalCard = Destination['arrivalCard'];
 export type RuleChange = z.infer<typeof RuleChangeSchema>;

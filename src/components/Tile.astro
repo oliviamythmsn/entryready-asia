@@ -1,16 +1,17 @@
 ---
 /**
- * Destination tile for the hero grid. It is a real link to the country page
- * (works without JavaScript and for search engines). On the home page, a small
- * script turns a click into "select this country" and marks it aria-current.
+ * Destination tile. It is a real link to the passport + country page (works without
+ * JavaScript and for search engines). On the home page a script turns a click into
+ * "select this country", and refills the data-f fields when the passport changes.
  */
 import Chip from './Chip.astro';
-import type { Destination, Rule } from '../data/schema.ts';
+import type { Destination } from '../data/schema.ts';
+import type { ResolvedRule } from '../lib/policy.ts';
 import { stayText } from '../lib/status.ts';
 
 interface Props {
   dest: Destination;
-  rule: Rule;
+  rule: ResolvedRule;
   href: string;
   selected?: boolean;
 }
@@ -22,7 +23,8 @@ const cardLine = card.required ? card.name : card.officialUrl ? `${card.name} (o
 
 <a class="tile" href={href} data-tile={dest.id} aria-current={selected ? 'true' : undefined}>
   <span class="tile-name">{dest.name}</span>
-  <span class="tile-stay">{stay}</span>
-  <Chip status={rule.status} />
+  <span class="tile-stay" data-f="stay">{stay}</span>
+  <span data-f="chip"><Chip status={rule.status} /></span>
   <span class="tile-card">{cardLine}</span>
+  <span class="tile-check" data-f="needs-check" hidden={!rule.needsCheck}>Not yet confirmed for this passport</span>
 </a>

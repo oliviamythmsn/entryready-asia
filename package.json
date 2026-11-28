@@ -11,7 +11,8 @@
     "check-data": "tsx scripts/check-data.ts",
     "typecheck": "astro check",
     "schema": "tsx scripts/make-json-schema.ts",
-    "deploy": "npm run build && wrangler deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "test": "tsx scripts/test-policies.ts"
   },
   "engines": {
     "node": ">=22"

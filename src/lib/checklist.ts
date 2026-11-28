@@ -7,7 +7,8 @@
  * reminders (e.g. a scheduled job that reads saved trips and emails the
  * tasks due today).
  */
-import type { Destination, Rule } from '../data/schema.ts';
+import type { Destination } from '../data/schema.ts';
+import { resolveRule, type PolicyDestination, type PolicyPassport } from './policy.ts';
 import { addDays, daysBetween, formatDay, parseDay, toDay } from './dates.ts';
 import { NEEDS_APPLICATION, STATUS_INFO } from './status.ts';
 import { checkValidity } from './validity.ts';
@@ -17,6 +18,7 @@ export const APPLY_LEAD_DAYS = {
   evisa: 14,
   online_permit: 14,
   visa_required: 30,
+  check_with_embassy: 45,
 } as const;
 
 /** One stop on the trip, as entered by the user. */
@@ -28,16 +30,11 @@ export interface TripStop {
 }
 
 /** The slice of destination data the planner needs (kept small so it can be sent to the browser). */
-export type PlannerDestination = Pick<
-  Destination,
-  'id' | 'name' | 'mainCity' | 'arrivalCard' | 'passportValidityMonths' | 'onwardTicket'
-> & {
-  rules: Record<string, Rule>;
-  /** Link to the passport+country page, per passport id. */
-  paths: Record<string, string>;
-  /** true once a human has verified the country-level info (arrival card, validity, tickets). */
-  countryVerified: boolean;
-};
+export type PlannerDestination = PolicyDestination &
+  Pick<Destination, 'id' | 'name' | 'mainCity' | 'arrivalCard' | 'passportValidityMonths' | 'onwardTicket'> & {
+    /** true once a human has verified the country-level info (arrival card, validity, tickets). */
+    countryVerified: boolean;
+  };
 
 export type TaskKind = 'apply' | 'arrival_card' | 'document' | 'warning';
 
@@ -58,7 +55,8 @@ export interface ChecklistTask {
 }
 
 export interface ChecklistInput {
-  passportId: string;
+  /** The traveller's passport (the rule for each stop is looked up from it). */
+  passport: PolicyPassport;
   stops: TripStop[];
   destinations: Record<string, PlannerDestination>;
   /** Passport expiry YYYY-MM-DD, optional. */
@@ -69,7 +67,7 @@ export interface ChecklistInput {
 
 /** Build the checklist. Tasks come back sorted by date. */
 export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
-  const { passportId, destinations, today } = input;
+  const { passport, destinations, today } = input;
   const tasks: ChecklistTask[] = [];
   const expiry = parseDay(input.passportExpiry ?? null);
 
@@ -87,14 +85,26 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
 
   stops.forEach((stop, index) => {
     const { dest, arrivalDate, nights } = stop;
-    const rule = dest.rules[passportId];
-    if (!rule) return;
+    const rule = resolveRule(dest, passport, toDay(today));
     const departureDate = addDays(arrivalDate, nights);
     const verified = rule.verified;
     const arrival = toDay(arrivalDate);
     const status = STATUS_INFO[rule.status];
 
-    // 1. Visa / eVisa / online permit application.
+    // 0. Rule not confirmed yet for this passport.
+    if (rule.needsCheck) {
+      add({
+        date: toDay(addDays(arrivalDate, -45)),
+        kind: 'warning',
+        title: `${dest.name}: confirm the visa rule for your passport`,
+        detail: `We have not confirmed the rule for your passport yet. Check the official source before you book.`,
+        url: rule.sourceUrl,
+        destinationId: dest.id,
+        verified: false,
+      });
+    }
+
+    // 1. Visa / eVisa / online permit application (or contact the embassy).
     if ((NEEDS_APPLICATION as string[]).includes(rule.status)) {
       const lead = APPLY_LEAD_DAYS[rule.status as keyof typeof APPLY_LEAD_DAYS];
       add({

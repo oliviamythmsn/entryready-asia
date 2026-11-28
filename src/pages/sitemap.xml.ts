@@ -3,11 +3,13 @@
  * Generated at build time from the data, so new countries/passports are added automatically.
  */
 import type { APIRoute } from 'astro';
-import { loadData, pairPath } from '../data/load.ts';
+import { loadData, pairPath, passportPath, destinationPath } from '../data/load.ts';
 
 export const GET: APIRoute = ({ site }) => {
   const { passports, destinations } = loadData();
-  const paths = ['/', '/arrival-cards/', '/trip-planner/', '/about/'];
+  const paths = ['/', '/arrival-cards/', '/trip-planner/', '/passports/', '/about/'];
+  for (const d of destinations) paths.push(destinationPath(d));
+  for (const p of passports) paths.push(passportPath(p));
   for (const p of passports) for (const d of destinations) paths.push(pairPath(p, d));
 
   const urls = paths

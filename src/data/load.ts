@@ -5,7 +5,7 @@
  * If anything is wrong, it throws one error listing every problem found,
  * which stops the build. Nothing half-broken is ever published.
  */
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import type { z } from 'zod';
 import {
@@ -15,9 +15,11 @@ import {
   type BorderReport,
   type Destination,
   type Passport,
-  type Rule,
   type RuleChange,
+  GROUP_TAGS,
 } from './schema.ts';
+import { groupMembership, resolveRule, concessionsFor, type ResolvedRule } from '../lib/policy.ts';
+import { EXTRA_DOC_IDS } from '../lib/extra-docs.ts';
 
 /** The /data folder. Commands are always run from the project folder. */
 const DATA_DIR = join(process.cwd(), 'data');
@@ -48,8 +50,40 @@ function readJson(file: string, problems: string[]): unknown {
   }
 }
 
+/** Today's date as YYYY-MM-DD (the build date). Temporary rules that ended before this are skipped. */
+export function todayIso(): string {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * Cache: 2,000+ pages call loadData(), so the files are read and checked once.
+ * The cache is refreshed when any data file changes (useful while "npm run dev" runs).
+ */
+let cache: { stamp: string; data: SiteData } | null = null;
+
+function dataStamp(): string {
+  const files = ['passports.json', 'updates.json', ...readdirSync(join(DATA_DIR, 'destinations')).map((f) => `destinations/${f}`)];
+  return files
+    .map((f) => {
+      try {
+        return `${f}:${statSync(join(DATA_DIR, f)).mtimeMs}`;
+      } catch {
+        return `${f}:missing`;
+      }
+    })
+    .join('|');
+}
+
 /** Load everything, check everything. Throws if anything is wrong. */
 export function loadData(): SiteData {
+  const stamp = dataStamp();
+  if (cache && cache.stamp === stamp) return cache.data;
+  const data = loadDataUncached();
+  cache = { stamp, data };
+  return data;
+}
+
+function loadDataUncached(): SiteData {
   const problems: string[] = [];
   const today = new Date().toISOString().slice(0, 10);
 
@@ -65,6 +99,9 @@ export function loadData(): SiteData {
   for (const p of passports) {
     if (passportIds.has(p.id)) problems.push(`passports.json: passport id "${p.id}" is listed twice`);
     if (passportSlugs.has(p.slug)) problems.push(`passports.json: slug "${p.slug}" is listed twice`);
+    if ((GROUP_TAGS as readonly string[]).includes(p.id)) {
+      problems.push(`passports.json: passport id "${p.id}" clashes with a group tag of the same name`);
+    }
     passportIds.add(p.id);
     passportSlugs.add(p.slug);
   }
@@ -92,18 +129,7 @@ export function loadData(): SiteData {
       problems.push(`${file} → id: is "${dest.id}" but the file name says "${expectedId}"`);
     }
 
-    // Every passport needs a rule, and every rule must be for a known passport.
-    for (const id of passportIds) {
-      if (!dest.rules[id]) problems.push(`${file} → rules: missing a rule for passport "${id}"`);
-    }
-    for (const [id, rule] of Object.entries(dest.rules)) {
-      if (!passportIds.has(id)) {
-        problems.push(`${file} → rules.${id}: "${id}" is not a passport id in passports.json`);
-      }
-      if (rule.lastVerified && rule.lastVerified > today) {
-        problems.push(`${file} → rules.${id}.lastVerified: ${rule.lastVerified} is in the future`);
-      }
-    }
+    checkPolicy(file, dest, passports, passportIds, today, problems);
     if (dest.lastVerified && dest.lastVerified > today) {
       problems.push(`${file} → lastVerified: ${dest.lastVerified} is in the future`);
     }
@@ -137,28 +163,127 @@ export function loadData(): SiteData {
     }
   }
 
-  if (problems.length > 0) {
-    throw new Error(
-      `\n\nDATA CHECK FAILED: ${problems.length} problem(s) in /data:\n\n  • ` +
-        problems.join('\n  • ') +
-        '\n\nFix these in the JSON files and run the command again.\n',
-    );
+  if (problems.length > 0) throw dataError(problems);
+
+  const slugs = new Set(passports.map((p) => `${p.slug}-passport`));
+  for (const d of destinations) {
+    if (slugs.has(d.id)) problems.push(`destination id "${d.id}" clashes with a passport page address`);
   }
+  if (problems.length > 0) throw dataError(problems);
 
   destinations.sort((a, b) => a.name.localeCompare(b.name));
+  passports.sort((a, b) => a.name.localeCompare(b.name));
   return { passports, destinations, ruleChanges, borderReports };
+}
+
+function dataError(problems: string[]): Error {
+  return new Error(
+    `\n\nDATA CHECK FAILED: ${problems.length} problem(s) in /data:\n\n  • ` +
+      problems.join('\n  • ') +
+      '\n\nFix these in the JSON files and run the command again.\n',
+  );
+}
+
+/**
+ * Checks one destination's visaPolicy:
+ * - every id/tag in every list exists
+ * - no passport is in more than one group (the build fails on duplicates)
+ * - group/special ids are unique; needsCheck passports are not also listed
+ * - concessions use known "I also hold" documents
+ * - dates are not in the future (lastVerified)
+ */
+function checkPolicy(
+  file: string,
+  dest: Destination,
+  passports: Passport[],
+  passportIds: Set<string>,
+  today: string,
+  problems: string[],
+) {
+  const policy = dest.visaPolicy;
+  const tags = new Set<string>(GROUP_TAGS);
+  const known = (entry: string) => passportIds.has(entry) || tags.has(entry);
+  const where = `${file} → visaPolicy`;
+
+  const ids = new Set<string>();
+  const lists: [string, { id: string; passports?: readonly string[]; appliesTo?: readonly string[]; lastVerified: string | null }[]][] = [
+    ['groups', policy.groups],
+    ['special', policy.special],
+    ['concessions', policy.concessions ?? []],
+  ];
+  for (const [kind, rules] of lists) {
+    for (const rule of rules) {
+      if (ids.has(rule.id)) problems.push(`${where}.${kind}: id "${rule.id}" is used twice`);
+      ids.add(rule.id);
+      for (const entry of rule.passports ?? rule.appliesTo ?? []) {
+        if (!known(entry)) problems.push(`${where}.${kind}.${rule.id}: "${entry}" is not a passport id or group tag`);
+      }
+      if (rule.lastVerified && rule.lastVerified > today) {
+        problems.push(`${where}.${kind}.${rule.id}.lastVerified: ${rule.lastVerified} is in the future`);
+      }
+    }
+  }
+  for (const c of policy.concessions ?? []) {
+    for (const doc of c.requiresAny) {
+      if (!EXTRA_DOC_IDS.has(doc)) problems.push(`${where}.concessions.${c.id}: unknown document "${doc}" (see src/lib/extra-docs.ts)`);
+    }
+  }
+
+  // A passport may appear in at most one group per destination.
+  for (const [pid, groups] of groupMembership(dest, passports)) {
+    if (groups.length > 1) {
+      problems.push(`${where}.groups: passport "${pid}" is in more than one group (${groups.join(', ')}). Each passport may be in only one.`);
+    }
+  }
+
+  // needsCheck: known ids, no duplicates, and not also listed in a group or special rule.
+  const seen = new Set<string>();
+  for (const pid of dest.needsCheck) {
+    if (!passportIds.has(pid)) problems.push(`${file} → needsCheck: "${pid}" is not a passport id`);
+    if (seen.has(pid)) problems.push(`${file} → needsCheck: "${pid}" is listed twice`);
+    seen.add(pid);
+    const p = passports.find((x) => x.id === pid);
+    if (!p) continue;
+    const listed = [...policy.groups, ...policy.special].filter((r) =>
+      r.passports.some((e) => e === p.id || (p.groups as string[]).includes(e)),
+    );
+    if (listed.length) {
+      problems.push(`${file} → needsCheck: "${pid}" is also listed in ${listed.map((r) => r.id).join(', ')}. Remove it from one of them.`);
+    }
+  }
+  if (policy.default.lastVerified && policy.default.lastVerified > today) {
+    problems.push(`${where}.default.lastVerified: ${policy.default.lastVerified} is in the future`);
+  }
 }
 
 /* ---------- Small helpers used by pages ---------- */
 
-export function getRule(dest: Destination, passportId: string): Rule {
-  const rule = dest.rules[passportId];
-  // loadData() already guarantees every rule exists, so this never happens.
-  if (!rule) throw new Error(`No rule for ${passportId} in ${dest.id}`);
-  return rule;
+/** The rule for one passport at one destination (special → groups → default). */
+export function getRule(dest: Destination, passport: Passport): ResolvedRule {
+  return resolveRule(dest, passport, todayIso());
 }
 
-/** Link to a passport + destination page, e.g. /hong-kong-passport/japan/ */
-export function pairPath(passport: Passport, dest: Destination): string {
-  return `/${passport.slug}/${dest.id}/`;
+/** "I also hold …" concessions for this passport at this destination. */
+export function getConcessions(dest: Destination, passport: Passport) {
+  return concessionsFor(dest, passport, todayIso());
+}
+
+/** "United Kingdom passport holders" (or a document's own label). */
+export function holderLabel(passport: Pick<Passport, 'name' | 'holderLabel'>): string {
+  return passport.holderLabel ?? `${passport.name} passport holders`;
+}
+
+/** Passport overview page: /united-kingdom-passport/ */
+export function passportPath(passport: Pick<Passport, 'slug'>): string {
+  return `/${passport.slug}-passport/`;
+}
+
+/** Destination overview page: /japan/ */
+export function destinationPath(dest: Pick<Destination, 'id'>): string {
+  return `/${dest.id}/`;
+}
+
+/** Passport + destination page: /united-kingdom-passport/japan/ */
+export function pairPath(passport: Pick<Passport, 'slug'>, dest: Pick<Destination, 'id'>): string {
+  return `/${passport.slug}-passport/${dest.id}/`;
 }

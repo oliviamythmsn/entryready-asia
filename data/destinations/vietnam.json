@@ -1,0 +1,180 @@
+{
+  "$schema": "../destination.schema.json",
+  "id": "vietnam",
+  "name": "Vietnam",
+  "mainCity": "Hanoi",
+  "arrivalCard": {
+    "required": false,
+    "name": "",
+    "officialUrl": null,
+    "fileWindowDays": null,
+    "windowText": "No digital arrival card is currently required, as far as we know (to verify)."
+  },
+  "passportValidityMonths": 6,
+  "onwardTicket": {
+    "rule": "may_be_asked",
+    "notes": "Airlines and officers may ask for a return or onward ticket, especially for visa-free visitors."
+  },
+  "proofOfFunds": "No fixed amount is published. Officers may ask how you will support yourself.",
+  "accommodationProof": "Keep your hotel booking or host address ready; it is asked for in the eVisa application.",
+  "customs": [
+    "Declare foreign currency over USD 5,000 (or equivalent) or VND 15,000,000 in cash.",
+    "Vietnam has banned e-cigarettes and heated tobacco products (from 2025; to verify). Leave them at home.",
+    "Penalties for drug offences are severe, including the death penalty."
+  ],
+  "transit": "Staying airside in Hanoi or Ho Chi Minh City for a connection usually needs no visa. Leaving the airport needs a visa, eVisa or visa exemption. Phu Quoc island has its own visa-free rule for short stays.",
+  "sources": [
+    {
+      "title": "Vietnam eVisa (official)",
+      "url": "https://evisa.gov.vn/",
+      "toConfirm": true
+    },
+    {
+      "title": "Vietnam Immigration Department",
+      "url": "https://xuatnhapcanh.gov.vn/",
+      "toConfirm": true
+    },
+    {
+      "title": "Vietnam Customs",
+      "url": "https://www.customs.gov.vn/",
+      "toConfirm": true
+    }
+  ],
+  "lastVerified": null,
+  "visaPolicy": {
+    "groups": [
+      {
+        "id": "visa-free-90",
+        "label": "Visa-free for up to 90 days",
+        "passports": [
+          "cl",
+          "pa"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 90,
+        "actionText": "No visa needed for a visit of up to 90 days.",
+        "notes": "Bilateral agreements.",
+        "sourceUrl": "https://xuatnhapcanh.gov.vn/",
+        "verified": false,
+        "lastVerified": null
+      },
+      {
+        "id": "visa-free-45",
+        "label": "Visa-free for up to 45 days",
+        "passports": [
+          "de",
+          "fr",
+          "it",
+          "es",
+          "gb",
+          "ru",
+          "jp",
+          "kr",
+          "dk",
+          "se",
+          "no",
+          "fi",
+          "by"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 45,
+        "actionText": "No visa needed for a visit of up to 45 days.",
+        "notes": "Unilateral visa exemption (45 days since August 2023).",
+        "sourceUrl": "https://xuatnhapcanh.gov.vn/",
+        "verified": false,
+        "lastVerified": null
+      },
+      {
+        "id": "visa-free-30",
+        "label": "Visa-free for up to 30 days",
+        "passports": [
+          "th",
+          "my",
+          "sg",
+          "id",
+          "la",
+          "kh",
+          "kg"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 30,
+        "actionText": "No visa needed for a visit of up to 30 days.",
+        "notes": "Bilateral agreements.",
+        "sourceUrl": "https://xuatnhapcanh.gov.vn/",
+        "verified": false,
+        "lastVerified": null
+      },
+      {
+        "id": "visa-free-21",
+        "label": "Visa-free for up to 21 days",
+        "passports": [
+          "ph"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 21,
+        "actionText": "No visa needed for a visit of up to 21 days.",
+        "notes": "Bilateral agreement.",
+        "sourceUrl": "https://xuatnhapcanh.gov.vn/",
+        "verified": false,
+        "lastVerified": null
+      },
+      {
+        "id": "visa-free-14",
+        "label": "Visa-free for up to 14 days",
+        "passports": [
+          "bn",
+          "mm"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 14,
+        "actionText": "No visa needed for a visit of up to 14 days.",
+        "notes": "Bilateral agreements.",
+        "sourceUrl": "https://xuatnhapcanh.gov.vn/",
+        "verified": false,
+        "lastVerified": null
+      }
+    ],
+    "default": {
+      "status": "evisa",
+      "maxStayDays": 90,
+      "actionText": "Apply for a Vietnam eVisa online at evisa.gov.vn before travel (up to 90 days, single or multiple entry).",
+      "notes": "Beware of look-alike eVisa sites that charge extra fees.",
+      "sourceUrl": "https://evisa.gov.vn/",
+      "verified": false,
+      "lastVerified": null
+    },
+    "special": [
+      {
+        "id": "citizens",
+        "label": "Citizens of Vietnam",
+        "passports": [
+          "vn"
+        ],
+        "status": "citizen",
+        "maxStayDays": null,
+        "actionText": "You can enter Vietnam with your own passport.",
+        "notes": "",
+        "sourceUrl": "https://xuatnhapcanh.gov.vn/",
+        "verified": false,
+        "lastVerified": null
+      }
+    ],
+    "concessions": []
+  },
+  "needsCheck": [
+    "be",
+    "bg",
+    "ch",
+    "cz",
+    "gb-bno",
+    "hr",
+    "hu",
+    "lu",
+    "nl",
+    "pl",
+    "ro",
+    "si",
+    "sk",
+    "tl"
+  ]
+}

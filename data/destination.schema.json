@@ -117,6 +117,9 @@
           "url": {
             "type": "string",
             "format": "uri"
+          },
+          "toConfirm": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -137,74 +140,392 @@
         }
       ]
     },
-    "rules": {
+    "visaPolicy": {
       "type": "object",
-      "propertyNames": {
-        "type": "string",
-        "pattern": "^[a-z0-9-]+$"
-      },
-      "additionalProperties": {
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "enum": [
-              "visa_free",
-              "evisa",
-              "visa_on_arrival",
-              "online_permit",
-              "visa_required",
-              "citizen"
-            ]
-          },
-          "maxStayDays": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "exclusiveMinimum": 0,
-                "maximum": 9007199254740991
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "actionText": {
-            "type": "string",
-            "minLength": 5
-          },
-          "notes": {
-            "type": "string"
-          },
-          "verified": {
-            "type": "boolean"
-          },
-          "lastVerified": {
-            "anyOf": [
-              {
+      "properties": {
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
                 "type": "string",
-                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                "pattern": "^[a-z0-9-]+$"
               },
-              {
-                "type": "null"
+              "label": {
+                "type": "string",
+                "minLength": 3
+              },
+              "passports": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                }
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "visa_free",
+                  "evisa",
+                  "visa_on_arrival",
+                  "online_permit",
+                  "visa_required",
+                  "citizen",
+                  "check_with_embassy"
+                ]
+              },
+              "maxStayDays": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "actionText": {
+                "type": "string",
+                "minLength": 5
+              },
+              "notes": {
+                "type": "string"
+              },
+              "sourceUrl": {
+                "type": "string",
+                "format": "uri"
+              },
+              "verified": {
+                "type": "boolean"
+              },
+              "lastVerified": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expiresOn": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
-            ]
-          },
-          "sourceUrl": {
-            "type": "string",
-            "format": "uri"
+            },
+            "required": [
+              "id",
+              "label",
+              "passports",
+              "status",
+              "maxStayDays",
+              "actionText",
+              "notes",
+              "sourceUrl",
+              "verified",
+              "lastVerified"
+            ],
+            "additionalProperties": false
           }
         },
-        "required": [
-          "status",
-          "maxStayDays",
-          "actionText",
-          "notes",
-          "verified",
-          "lastVerified",
-          "sourceUrl"
-        ],
-        "additionalProperties": false
+        "default": {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": [
+                "visa_free",
+                "evisa",
+                "visa_on_arrival",
+                "online_permit",
+                "visa_required",
+                "citizen",
+                "check_with_embassy"
+              ]
+            },
+            "maxStayDays": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "actionText": {
+              "type": "string",
+              "minLength": 5
+            },
+            "notes": {
+              "type": "string"
+            },
+            "sourceUrl": {
+              "type": "string",
+              "format": "uri"
+            },
+            "verified": {
+              "type": "boolean"
+            },
+            "lastVerified": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "expiresOn": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "maxStayDays",
+            "actionText",
+            "notes",
+            "sourceUrl",
+            "verified",
+            "lastVerified"
+          ],
+          "additionalProperties": false
+        },
+        "special": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 3
+              },
+              "passports": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                }
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "visa_free",
+                  "evisa",
+                  "visa_on_arrival",
+                  "online_permit",
+                  "visa_required",
+                  "citizen",
+                  "check_with_embassy"
+                ]
+              },
+              "maxStayDays": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "actionText": {
+                "type": "string",
+                "minLength": 5
+              },
+              "notes": {
+                "type": "string"
+              },
+              "sourceUrl": {
+                "type": "string",
+                "format": "uri"
+              },
+              "verified": {
+                "type": "boolean"
+              },
+              "lastVerified": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expiresOn": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "passports",
+              "status",
+              "maxStayDays",
+              "actionText",
+              "notes",
+              "sourceUrl",
+              "verified",
+              "lastVerified"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "concessions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "requiresAny": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                }
+              },
+              "appliesTo": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                }
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "visa_free",
+                  "evisa",
+                  "visa_on_arrival",
+                  "online_permit",
+                  "visa_required",
+                  "citizen",
+                  "check_with_embassy"
+                ]
+              },
+              "maxStayDays": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "actionText": {
+                "type": "string",
+                "minLength": 5
+              },
+              "notes": {
+                "type": "string"
+              },
+              "sourceUrl": {
+                "type": "string",
+                "format": "uri"
+              },
+              "verified": {
+                "type": "boolean"
+              },
+              "lastVerified": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "expiresOn": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "requiresAny",
+              "appliesTo",
+              "status",
+              "maxStayDays",
+              "actionText",
+              "notes",
+              "sourceUrl",
+              "verified",
+              "lastVerified"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "groups",
+        "default",
+        "special"
+      ],
+      "additionalProperties": false
+    },
+    "needsCheck": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
       }
     }
   },
@@ -221,7 +542,8 @@
     "transit",
     "sources",
     "lastVerified",
-    "rules"
+    "visaPolicy",
+    "needsCheck"
   ],
   "additionalProperties": false
 }

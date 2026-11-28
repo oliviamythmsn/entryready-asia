@@ -6,12 +6,13 @@
  */
 import Base from '../layouts/Base.astro';
 import { loadData } from '../data/load.ts';
-import { buildPlannerData, toScriptJson } from '../data/planner-data.ts';
+import PassportPicker from '../components/PassportPicker.astro';
+import { buildClientData, toScriptJson } from '../data/planner-data.ts';
 
 const data = loadData();
 const { passports, destinations } = data;
 // Only the data the planner needs is sent to the browser.
-const plannerData = buildPlannerData(data);
+const plannerData = buildClientData(data);
 ---
 
 <Base
@@ -33,12 +34,7 @@ const plannerData = buildPlannerData(data);
 
   <form id="planner" class="panel" novalidate>
     <div class="checker-grid">
-      <div class="field">
-        <label for="planner-passport">Your passport</label>
-        <select id="planner-passport" name="passport">
-          {passports.map((p) => <option value={p.id}>{p.name}</option>)}
-        </select>
-      </div>
+      <PassportPicker id="planner-passport" label="Your passport" passports={passports} selected="hk" />
       <div class="field">
         <label for="planner-expiry">Passport expiry date (optional)</label>
         <input id="planner-expiry" name="expiry" type="date" />

@@ -23,7 +23,46 @@
             "type": "string",
             "pattern": "^[a-z0-9-]+$"
           },
-          "holderName": {
+          "commonAliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "africa",
+              "americas",
+              "asia",
+              "europe",
+              "oceania",
+              "other"
+            ]
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "eu",
+                "schengen",
+                "eea",
+                "asean",
+                "gcc",
+                "commonwealth"
+              ]
+            }
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "national",
+              "special_document"
+            ]
+          },
+          "holderLabel": {
             "type": "string",
             "minLength": 2
           }
@@ -32,7 +71,10 @@
           "id",
           "name",
           "slug",
-          "holderName"
+          "commonAliases",
+          "region",
+          "groups",
+          "kind"
         ],
         "additionalProperties": false
       }

@@ -1,0 +1,91 @@
+---
+/**
+ * Country overview: every rule as a section with the passports it covers.
+ * Sections come from the SAME lookup as every other page (each passport is
+ * resolved and grouped by the rule that matched), so the lists always agree.
+ */
+import Chip from './Chip.astro';
+import SectionHeading from './SectionHeading.astro';
+import ListSearch from './ListSearch.astro';
+import type { Destination, Passport } from '../data/schema.ts';
+import { getRule, pairPath } from '../data/load.ts';
+import { stayText } from '../lib/status.ts';
+import { formatDay, parseDay } from '../lib/dates.ts';
+import type { ResolvedRule } from '../lib/policy.ts';
+
+interface Props {
+  dest: Destination;
+  passports: Passport[];
+}
+const { dest, passports } = Astro.props;
+
+interface Section {
+  key: string;
+  title: string;
+  rule: ResolvedRule;
+  intro?: string;
+  members: Passport[];
+}
+const sections = new Map<string, Section>();
+for (const p of passports) {
+  const rule = getRule(dest, p);
+  let key = `${rule.matched.kind}:${rule.matched.id}`;
+  let title = rule.matched.label;
+  let intro: string | undefined;
+  if (rule.matched.kind === 'default') {
+    if (rule.needsCheck) {
+      key = 'needs-check';
+      title = 'Not yet confirmed';
+      intro = "We haven't confirmed which list these passports are on yet. Until we do, they are shown the general rule below. Check the official source.";
+    } else {
+      title = 'Everyone else';
+    }
+  }
+  if (!sections.has(key)) sections.set(key, { key, title, rule, intro, members: [] });
+  sections.get(key)!.members.push(p);
+}
+// Order: special rules, then groups in file order, then everyone else, not confirmed, documents.
+const order = (s: Section) =>
+  s.key.startsWith('special:') ? 0 : s.key.startsWith('group:') ? 1 : s.key === 'default:default' ? 2 : s.key === 'needs-check' ? 3 : 4;
+const list = [...sections.values()].sort((a, b) => order(a) - order(b));
+const day = (iso: string) => formatDay(parseDay(iso)!);
+const searchText = (p: Passport) => [p.name, ...p.commonAliases].join(' ');
+---
+
+<div class="wrap page">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      <li><a href="/">Visa check</a></li>
+      <li><span aria-current="page">{dest.name}</span></li>
+    </ol>
+  </nav>
+  <h1>{dest.name} entry requirements by passport</h1>
+  <p class="page-intro">
+    Find your passport to see whether you need a visa for {dest.name}. Every list below is a first draft
+    that has not yet been verified against the official sources.
+  </p>
+
+  <ListSearch label="Find your passport" placeholder="e.g. United Kingdom, Korea, Hong Kong" />
+
+  {
+    list.map((s) => (
+      <section class="section overview-section" data-search-section aria-labelledby={`sec-${s.key.replace(/[^a-z0-9]/g, '-')}`}>
+        <SectionHeading id={`sec-${s.key.replace(/[^a-z0-9]/g, '-')}`} title={`${s.title} (${s.members.length})`} />
+        <div class="overview-rule">
+          <Chip status={s.rule.status} />
+          <strong>{stayText(s.rule.maxStayDays, s.rule.status)}</strong>
+          {s.rule.expiresOn && <span class="badge badge--unverified">This rule ends on {day(s.rule.expiresOn)}</span>}
+        </div>
+        {s.intro && <p class="muted">{s.intro}</p>}
+        <p>{s.rule.actionText}</p>
+        <ul class="passport-list">
+          {s.members.map((p) => (
+            <li data-search={searchText(p)}>
+              <a href={pairPath(p, dest)}>{p.name}</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</div>

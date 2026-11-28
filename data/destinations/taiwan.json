@@ -1,0 +1,203 @@
+{
+  "$schema": "../destination.schema.json",
+  "id": "taiwan",
+  "name": "Taiwan",
+  "mainCity": "Taipei",
+  "arrivalCard": {
+    "required": true,
+    "name": "Online Arrival Card",
+    "officialUrl": "https://niaspeedy.immigration.gov.tw/webacard/",
+    "fileWindowDays": null,
+    "windowText": "Fill in online before you arrive, or on paper at the airport."
+  },
+  "passportValidityMonths": 6,
+  "onwardTicket": {
+    "rule": "required",
+    "notes": "Visa-exempt visitors need a return or onward ticket (or a visa for the next destination)."
+  },
+  "proofOfFunds": "Officers may ask for proof that you can support yourself during your stay.",
+  "accommodationProof": "Your accommodation address is entered on the arrival card.",
+  "customs": [
+    "Do not bring pork or other meat products: fines for undeclared meat can be very high (African swine fever controls).",
+    "E-cigarettes and heated tobacco are banned (to verify the current rules for heated tobacco).",
+    "Declare cash over TWD 100,000, or foreign currency over USD 10,000 (or equivalent)."
+  ],
+  "transit": "Transit passengers staying airside at Taoyuan usually need no visa. Some nationalities can take a short transit tour.",
+  "sources": [
+    {
+      "title": "Taiwan Online Arrival Card (official)",
+      "url": "https://niaspeedy.immigration.gov.tw/webacard/",
+      "toConfirm": true
+    },
+    {
+      "title": "Bureau of Consular Affairs: visa-exempt entry",
+      "url": "https://www.boca.gov.tw/",
+      "toConfirm": true
+    },
+    {
+      "title": "National Immigration Agency",
+      "url": "https://www.immigration.gov.tw/",
+      "toConfirm": true
+    }
+  ],
+  "lastVerified": null,
+  "visaPolicy": {
+    "groups": [
+      {
+        "id": "visa-exempt-90",
+        "label": "Visa-free for up to 90 days",
+        "passports": [
+          "eu",
+          "gb",
+          "us",
+          "ca",
+          "au",
+          "nz",
+          "ch",
+          "no",
+          "is",
+          "li",
+          "ad",
+          "mc",
+          "sm",
+          "va",
+          "jp",
+          "kr",
+          "il",
+          "bz",
+          "gt",
+          "ht",
+          "py",
+          "kn",
+          "lc",
+          "vc",
+          "mh",
+          "pw",
+          "tv",
+          "sz"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 90,
+        "actionText": "No visa needed for a visit of up to 90 days.",
+        "notes": "Your passport must be valid for at least 6 months on arrival.",
+        "sourceUrl": "https://www.boca.gov.tw/",
+        "verified": false,
+        "lastVerified": null
+      },
+      {
+        "id": "visa-exempt-30",
+        "label": "Visa-free for up to 30 days",
+        "passports": [
+          "sg",
+          "my"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 30,
+        "actionText": "No visa needed for a visit of up to 30 days.",
+        "notes": "",
+        "sourceUrl": "https://www.boca.gov.tw/",
+        "verified": false,
+        "lastVerified": null
+      }
+    ],
+    "default": {
+      "status": "visa_required",
+      "maxStayDays": null,
+      "actionText": "Apply for a Taiwan visa or eVisa before travel (Bureau of Consular Affairs or a Taipei office abroad).",
+      "notes": "Some nationalities can use an Online Travel Authorization if they hold certain visas: see 'If you also hold'.",
+      "sourceUrl": "https://www.boca.gov.tw/",
+      "verified": false,
+      "lastVerified": null
+    },
+    "special": [
+      {
+        "id": "citizens",
+        "label": "Citizens of Taiwan",
+        "passports": [
+          "tw"
+        ],
+        "status": "citizen",
+        "maxStayDays": null,
+        "actionText": "You can enter Taiwan with your own passport.",
+        "notes": "",
+        "sourceUrl": "https://www.boca.gov.tw/",
+        "verified": false,
+        "lastVerified": null
+      },
+      {
+        "id": "hk-macao-online-permit",
+        "label": "Hong Kong and Macao: online entry permit",
+        "passports": [
+          "hk",
+          "mo"
+        ],
+        "status": "online_permit",
+        "maxStayDays": 30,
+        "actionText": "Apply for an Online Entry Permit through the National Immigration Agency before travel.",
+        "notes": "Conditions depend on your place of birth and previous visits to Taiwan; some residents need a different permit.",
+        "sourceUrl": "https://www.immigration.gov.tw/",
+        "verified": false,
+        "lastVerified": null
+      },
+      {
+        "id": "china-mainland",
+        "label": "Mainland China",
+        "passports": [
+          "cn"
+        ],
+        "status": "visa_required",
+        "maxStayDays": null,
+        "actionText": "Mainland Chinese residents need an entry permit from Taiwan's National Immigration Agency; tourism permits are currently restricted.",
+        "notes": "Check the current rules with the National Immigration Agency.",
+        "sourceUrl": "https://www.immigration.gov.tw/",
+        "verified": false,
+        "lastVerified": null
+      }
+    ],
+    "concessions": [
+      {
+        "id": "online-travel-authorization",
+        "requiresAny": [
+          "us-visa",
+          "uk-visa",
+          "schengen-visa",
+          "japan-visa",
+          "canada-visa",
+          "australia-visa",
+          "nz-visa",
+          "korea-visa",
+          "residence-permit"
+        ],
+        "appliesTo": [
+          "in",
+          "id",
+          "vn",
+          "ph",
+          "mm",
+          "kh",
+          "la"
+        ],
+        "status": "online_permit",
+        "maxStayDays": 14,
+        "actionText": "If you hold a valid visa or residence permit from an eligible country, you may be able to apply online for a Travel Authorization Certificate instead of a visa (up to 14 days).",
+        "notes": "Conditions are strict (for example no previous work in Taiwan as a blue-collar worker). Check the Bureau of Consular Affairs.",
+        "sourceUrl": "https://www.boca.gov.tw/",
+        "verified": false,
+        "lastVerified": null
+      }
+    ]
+  },
+  "needsCheck": [
+    "bn",
+    "cl",
+    "do",
+    "ec",
+    "gb-bno",
+    "hn",
+    "ni",
+    "pa",
+    "ph",
+    "sv",
+    "th"
+  ]
+}
