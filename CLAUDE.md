@@ -51,6 +51,7 @@ The owner is a beginner. Explain commands before running them, use plain languag
 - `npm test`: every passport resolves to exactly one rule at every destination; prints the summary table
 - `npm run check-data -- --short`: per-destination report without the long needsCheck lists
 - `npm run deploy`: build + `wrangler deploy` (manual deploy; needs Cloudflare login/token)
+- `npm run monitor` (report only) / `-- --save` / `-- --only <text>` / `-- --no-ai`; `npm run test:monitor`
 
 ## Data model
 - `data/passports.json`: 203 entries: every UN member (ISO 3166-1 alpha-2 ids), observers (va, ps), and
@@ -117,13 +118,20 @@ The owner is a beginner. Explain commands before running them, use plain languag
 - Following countries: `follow:<country>` toggles in localStorage, highlighted by `src/scripts/changes.ts`.
   TODO for email alerts is in `src/scripts/toggles.ts`.
 - `scripts/check-data.ts`, `scripts/make-json-schema.ts`: Node scripts run with tsx
+- SOURCE MONITOR (built): `scripts/monitor.ts` + `scripts/monitor/` (`sources.ts` collects URLs and
+  which entries cite them; `fetch-page.ts`; `extract.ts` readable text, metadata-line filter, changed-line
+  excerpt, relevance; `snapshots.ts` per-URL files in `monitor/snapshots/`; `ai.ts` Claude call
+  (`claude-opus-5-5`, structured output, `fallbacks: "default"`, key from `ANTHROPIC_API_KEY` only);
+  `edits.ts` applies suggested edits to allow-listed fields, FORCES `verified: false` / `lastVerified: null`,
+  runs check-data + test-policies and rolls back on failure; `github.ts` PRs per change (branch
+  `monitor/<slug>`, skipped while one is open) and the weekly `check-manually` issue).
+  Workflow `.github/workflows/monitor.yml` (daily + "Run workflow"). Offline tests: `npm run test:monitor`.
+  Claude is called only for relevant text changes, max `MONITOR_MAX_AI` per run.
 - `public/`: favicon, `og.png` (social image), `_headers` (security headers), `_redirects` (old URLs)
 - `wrangler.jsonc`: Cloudflare Worker settings (static assets from `dist/`, 404 page, trailing slashes)
 
 ## Planned (not built yet): keep the structure ready
 - More countries: add a destination JSON + government domain suffix; pages/sitemap update automatically.
-- Daily GitHub Action: fetch each source URL, diff, summarise with the Claude API, open a PR. Any data
-  it proposes must keep `verified: false`. `check-data` already exits non-zero on invalid data.
 - Email reminders (Resend free plan): saved trips already store `remind` per stop and `reminders`
   settings; a job calls `buildChecklist()` then `reminderJobs()` (`src/lib/reminders.ts`).
 - PWA with offline support (manifest + service worker in `public/`).

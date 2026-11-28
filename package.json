@@ -12,7 +12,9 @@
     "typecheck": "astro check",
     "schema": "tsx scripts/make-json-schema.ts",
     "deploy": "npm run build && wrangler deploy",
-    "test": "tsx scripts/test-policies.ts"
+    "test": "tsx scripts/test-policies.ts",
+    "monitor": "tsx scripts/monitor.ts",
+    "test:monitor": "tsx scripts/test-monitor.ts"
   },
   "engines": {
     "node": ">=22"
@@ -22,8 +24,10 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
     "@astrojs/check": "^0.9.12",
     "@types/node": "^22.20.7",
+    "node-html-parser": "^9.0.7",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "wrangler": "^4.169.0"

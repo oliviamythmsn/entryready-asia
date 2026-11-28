@@ -1,0 +1,64 @@
+# Daily check of every official source page in /data (see scripts/monitor.ts).
+# - Meaningful changes → one pull request each, with a Claude summary and a suggested
+#   data edit (every edited rule stays "verified": false). You review and merge.
+# - Pages it can't read → a weekly "Check manually" issue.
+# The Claude API key comes from the repository secret ANTHROPIC_API_KEY.
+name: Monitor official sources
+
+on:
+  schedule:
+    - cron: '37 1 * * *' # every day at 01:37 UTC (about 09:37 in Hong Kong / Singapore)
+  workflow_dispatch: # the "Run workflow" button in the Actions tab
+    inputs:
+      only:
+        description: 'Only check URLs containing this text (leave empty for all)'
+        required: false
+        default: ''
+      no_ai:
+        description: 'Skip Claude (no API cost; PRs show the changed text only)'
+        type: boolean
+        default: false
+      max_ai:
+        description: 'Maximum Claude calls in this run'
+        required: false
+        default: '10'
+
+permissions:
+  contents: write # commit snapshots, push PR branches
+  pull-requests: write # open pull requests
+  issues: write # weekly "check manually" issue
+
+concurrency:
+  group: source-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Configure git
+        run: |
+          git config user.name "entryready-monitor[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Check sources
+        run: npx tsx scripts/monitor.ts --github
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          MONITOR_ONLY: ${{ inputs.only }}
+          MONITOR_NO_AI: ${{ inputs.no_ai }}
+          MONITOR_MAX_AI: ${{ inputs.max_ai || '10' }}

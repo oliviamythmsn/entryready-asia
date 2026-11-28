@@ -34,6 +34,18 @@ Both are plain data files; no code changes needed.
   `"approved": true` when it's ready to show. Unapproved reports never appear on the site.
 - The entries there now are **SAMPLES**: replace or delete them (`npm run check-data` lists them).
 
+## Source monitor (daily, on GitHub)
+Every day GitHub runs `.github/workflows/monitor.yml`, which checks every official source page in `/data`:
+- **Meaningful change** → a pull request titled "Source changed: …" with a plain-English summary
+  (written by Claude), the link, the changed text, and a suggested data edit. Every edited rule is
+  `"verified": false`. Check the page yourself, fix the edit if needed, then merge.
+- **Page couldn't be read** (blocked, PDF, needs JavaScript) → a weekly issue "Check manually: …".
+- **Nothing changed / harmless change** → nothing to do (snapshots are saved in `monitor/snapshots/`).
+
+Run it now: GitHub → **Actions** → **Monitor official sources** → **Run workflow**.
+On your computer (report only, needs internet): `npm run monitor` or `npm run monitor -- --only mofa.go.jp --no-ai`.
+Offline tests: `npm run test:monitor`. Claude costs: only changed pages are sent, a few US cents each.
+
 ## Change settings
 `src/config.ts`: site name, public address, "report a wrong rule" email.
 
