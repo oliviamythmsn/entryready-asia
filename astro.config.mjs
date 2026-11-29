@@ -2,7 +2,7 @@
 // into plain HTML/CSS/JS files in the dist/ folder, which Cloudflare Pages
 // serves for free. There is no server and no database.
 import { defineConfig } from 'astro/config';
-import { SITE_URL, REPORT_EMAIL, isPlaceholderEmail } from './src/config.ts';
+import { SITE_URL, REPORT_EMAIL, REQUIRE_CONTACT_EMAIL_IN_PRODUCTION, isPlaceholderEmail } from './src/config.ts';
 
 // PRODUCTION MODE = the live deploy: Cloudflare Workers Builds (WORKERS_CI=1) or `npm run build:prod`.
 // In production the build stops if the contact email in src/config.ts is still empty or a placeholder.
@@ -11,7 +11,7 @@ const contactEmailCheck = {
   name: 'contact-email-check',
   hooks: {
     'astro:build:start': () => {
-      if (production && isPlaceholderEmail(REPORT_EMAIL)) {
+      if (production && REQUIRE_CONTACT_EMAIL_IN_PRODUCTION && isPlaceholderEmail(REPORT_EMAIL)) {
         throw new Error(
           `REPORT_EMAIL in src/config.ts is "${REPORT_EMAIL}". Set a real contact address before deploying (production build stopped).`,
         );

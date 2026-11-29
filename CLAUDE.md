@@ -48,7 +48,8 @@ The owner is a beginner. Explain commands before running them, use plain languag
   "What's this?" texts in `whatsThis()`). Short sentences, bold dates and numbers, one idea per line.
   Say "free" once per button. Missing official wording is listed by check-data, never shown in the UI.
 - Contact email: `REPORT_EMAIL` in `src/config.ts` (the one place). Empty/placeholder = contact links hidden;
-  a production build (Cloudflare `WORKERS_CI=1`, or `npm run build:prod`) FAILS until it is a real address.
+  with `REQUIRE_CONTACT_EMAIL_IN_PRODUCTION = true` (currently false, owner's choice) a production build (Cloudflare
+  `WORKERS_CI=1`, or `npm run build:prod`) FAILS until it is a real address.
 
 ## Commands
 - `npm install`: install tools (first time only)

@@ -16,10 +16,16 @@ export const SITE_URL = 'https://entryready-asia.oliviamythmsn.workers.dev';
 /**
  * Email address for "Report a wrong rule" and "Contact". SET IT HERE (the one place).
  * Leave it empty until you have a real address: the contact links are then hidden.
- * A production build (Cloudflare, or `npm run build:prod`) FAILS while this is empty or a
- * placeholder such as report@example.com, so a placeholder can never go live.
+ * With REQUIRE_CONTACT_EMAIL_IN_PRODUCTION on, a production build (Cloudflare, or `npm run build:prod`)
+ * FAILS while this is empty or a placeholder such as report@example.com.
  */
 export const REPORT_EMAIL = '';
+
+/**
+ * Switch for the production check above. OFF for now (owner's choice, 29 Nov 2026) so the site can
+ * deploy before an email exists. Turn it ON (true) once REPORT_EMAIL is set.
+ */
+export const REQUIRE_CONTACT_EMAIL_IN_PRODUCTION = false;
 
 /** True when REPORT_EMAIL is not a real address yet. */
 export const isPlaceholderEmail = (email: string) =>
