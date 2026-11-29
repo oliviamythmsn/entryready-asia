@@ -4,6 +4,7 @@
  * page preview so both look the same. All text is set with textContent
  * (never innerHTML), so nothing typed or stored can inject HTML.
  */
+import { placeFor } from '../lib/arrival-window.ts';
 import { externalLinkNode, linkDomain } from '../lib/links.ts';
 import type { ChecklistTask, PlannerDestination, TripStop } from '../lib/checklist.ts';
 import { addDays, formatDay, formatShort, parseDay } from '../lib/dates.ts';
@@ -18,6 +19,13 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
 
 type OnDone = (taskId: string, done: boolean, focusId: string) => void;
 
+
+/** "Landing in Bali · " for countries with several time zones (the airport matters); "" otherwise. */
+function placeText(dest: PlannerDestination, entryPointId?: string): string {
+  if (new Set(dest.entryPoints.map((e) => e.timezone)).size < 2) return '';
+  const p = placeFor(dest, entryPointId);
+  return p.unsure ? 'Airport not chosen yet · ' : `Landing in ${p.entry.city} · `;
+}
 /** One checklist row: date (accent colour) on the left, title + detail + flags on the right. */
 function taskItem(t: ChecklistTask, place?: string, onDone?: OnDone, idPrefix = 'card'): HTMLLIElement {
   const item = el('li', `check-item check-item--${t.kind}${t.done ? ' is-done' : ''}`);
@@ -87,8 +95,8 @@ export function renderStopCards(
 
     const head = el('div', 'stop-card-head');
     head.append(
-      el('h3', '', dest.mainCity),
-      el('p', '', `${dest.name} · ${formatShort(arrival)} – ${formatDay(leave)} · ${stop.nights} night${stop.nights === 1 ? '' : 's'}`),
+      el('h3', '', dest.name),
+      el('p', '', `${placeText(dest, stop.entryPointId)}${formatShort(arrival)} – ${formatDay(leave)} · ${stop.nights} night${stop.nights === 1 ? '' : 's'}`),
     );
 
     const body = el('div', 'stop-card-body');
@@ -109,7 +117,7 @@ export function renderStopCards(
       const btn = el('button', 'btn btn--outline btn--small toggle', 'Remind me');
       btn.type = 'button';
       btn.setAttribute('aria-pressed', String(Boolean(stop.remind)));
-      btn.setAttribute('aria-label', `Remind me about ${dest.mainCity}`);
+      btn.setAttribute('aria-label', `Remind me about ${dest.name}`);
       btn.addEventListener('click', () => {
         const on = btn.getAttribute('aria-pressed') !== 'true';
         btn.setAttribute('aria-pressed', String(on));
@@ -134,6 +142,6 @@ export function renderTimeline(
   options: { onDone?: OnDone } = {},
 ) {
   list.innerHTML = '';
-  const place = new Map(stops.map((s) => [s.id, destinations[s.destinationId]?.mainCity ?? '']));
+  const place = new Map(stops.map((s) => [s.id, destinations[s.destinationId]?.name ?? '']));
   for (const t of tasks) list.append(taskItem(t, place.get(t.stopId), options.onDone, 'list'));
 }

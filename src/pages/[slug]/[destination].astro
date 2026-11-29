@@ -33,7 +33,7 @@ import { namesFrom, schengenFrom, toScriptJson } from '../../data/planner-data.t
 import { STATUS_INFO, verdict, whatsThis } from '../../lib/status.ts';
 import { LEAD_DAYS } from '../../lib/checklist.ts';
 import { APPLY_BEFORE, answerSteps, cardStageTitle, leadText, primaryLink } from '../../lib/journey.ts';
-import { windowLabel, windowToConfirm } from '../../lib/arrival-window.ts';
+import { airportGroups, UNSURE_ENTRY, windowLabel, windowToConfirm, zonesExplainer } from '../../lib/arrival-window.ts';
 import { linkDomain } from '../../lib/links.ts';
 import { formatDay, parseDay } from '../../lib/dates.ts';
 import { CONTACT_EMAIL } from '../../config.ts';
@@ -74,6 +74,8 @@ const needsApply = APPLY_BEFORE.includes(rule.status) || (rule.status === 'visa_
 const lead = needsApply ? LEAD_DAYS[rule.status as keyof typeof LEAD_DAYS] : 0;
 const applyStage = !needsApply ? '' : lead >= 7 ? `${leadText(lead)} before` : 'A few days before';
 const customs = groupCustoms(dest.customs);
+// Several time zones (Indonesia): ask where they land, grouped by zone.
+const multiZone = new Set(dest.entryPoints.map((e) => e.timezone)).size > 1;
 const confirmNotes = windowToConfirm(card.window, [...new Set(dest.entryPoints.map((e) => e.timezone))]);
 const onwardText = {
   required: 'Required: a return or onward ticket.',
@@ -231,15 +233,21 @@ const description = `${dest.name} for ${holders}: ${verdict(rule).toLowerCase()}
                   )
                 }
                 {
-                  card.window && dest.entryPoints.length > 1 && (
+                  card.window && multiZone && (
                     <div class="field journey-airport">
-                      <label for="airport-select">Which airport are you arriving at?</label>
-                      <select id="airport-select" data-j="airport">
-                        {dest.entryPoints.map((e) => (
-                          <option value={e.id} selected={e.id === dest.defaultEntryPoint}>
-                            {e.city} ({e.iata})
-                          </option>
+                      <label for="airport-select">Where in {dest.name} are you landing?</label>
+                      <p class="field-hint" id="airport-hint">{zonesExplainer(dest)}</p>
+                      <select id="airport-select" data-j="airport" aria-describedby="airport-hint">
+                        {airportGroups(dest).map((g) => (
+                          <optgroup label={g.label}>
+                            {g.entries.map((e) => (
+                              <option value={e.id} selected={e.id === dest.defaultEntryPoint}>
+                                {e.city} ({e.iata})
+                              </option>
+                            ))}
+                          </optgroup>
                         ))}
+                        <option value={UNSURE_ENTRY}>Somewhere else / not sure yet</option>
                       </select>
                     </div>
                   )

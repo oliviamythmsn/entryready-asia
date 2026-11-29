@@ -10,6 +10,8 @@
  * - "Clear trip" with an in-page confirm step
  * Everything is saved in localStorage (see trip-store.ts).
  */
+import { fillAirportSelect, isAirportChoice } from './airport-select.ts';
+import { landingClock, placeFor, zonesExplainer } from '../lib/arrival-window.ts';
 import { buildChecklist, checklistToText, isCompleteStop, MAX_STOPS, type ChecklistTask, type TripStop } from '../lib/checklist.ts';
 import { buildIcs } from '../lib/ics.ts';
 import { addDays, parseDay, toDay, todayDay } from '../lib/dates.ts';
@@ -50,7 +52,7 @@ let docsUI: DocsController | null = null;
 let tasks: ChecklistTask[] = [];
 
 const currentPassport = () => passportsById.get(passportSelect.value) ?? data.passports[0]!;
-const destName = (id: string) => data.destinations[id]?.mainCity ?? 'this stop';
+const destName = (id: string) => data.destinations[id]?.name ?? 'this stop';
 
 /* ---------- Stop editor ---------- */
 
@@ -69,25 +71,26 @@ function renderEditors() {
     // Arrival airport: options for this stop's country; hidden when it has only one.
     const airportField = li.querySelector<HTMLElement>('[data-airport-field]')!;
     const airportSelect = li.querySelector<HTMLSelectElement>('[data-field="entryPointId"]')!;
+    const airportLabel = li.querySelector<HTMLElement>('[data-airport-label]')!;
+    const airportHint = li.querySelector<HTMLElement>('[data-airport-hint]')!;
+    const landingHint = li.querySelector<HTMLElement>('[data-landing-hint]')!;
+    // "Where in Indonesia are you landing?": only for countries with several time zones.
     const fillAirports = () => {
       const dest = data.destinations[stop.destinationId];
-      const eps = dest?.entryPoints ?? [];
-      airportField.hidden = eps.length < 2;
-      if (!dest || eps.length < 2) {
+      const multiZone = dest ? new Set(dest.entryPoints.map((e) => e.timezone)).size > 1 : false;
+      airportField.hidden = !multiZone;
+      if (!dest || !multiZone) {
         stop.entryPointId = undefined;
         airportSelect.replaceChildren();
+        landingHint.textContent = dest ? `${dest.name} time, where you land.` : 'Local time where you land.';
         return;
       }
-      if (!eps.some((e) => e.id === stop.entryPointId)) stop.entryPointId = dest.defaultEntryPoint;
-      airportSelect.replaceChildren(
-        ...eps.map((e) => {
-          const o = document.createElement('option');
-          o.value = e.id;
-          o.textContent = `${e.city} (${e.iata})`;
-          o.selected = e.id === stop.entryPointId;
-          return o;
-        }),
-      );
+      if (!isAirportChoice(dest, stop.entryPointId)) stop.entryPointId = dest.defaultEntryPoint;
+      airportLabel.textContent = `Where in ${dest.name} are you landing?`;
+      airportHint.textContent = zonesExplainer(dest);
+      fillAirportSelect(airportSelect, dest, stop.entryPointId!);
+      const clock = landingClock(placeFor(dest, stop.entryPointId));
+      landingHint.textContent = clock === 'local time where you land' ? 'Local time where you land.' : `${clock}, where you land.`;
     };
     for (const field of ['destinationId', 'arrival', 'nights', 'arrivalTime', 'departureDate', 'departureTime', 'entryPointId'] as const) {
       const input = li.querySelector<HTMLInputElement | HTMLSelectElement>(`[data-field="${field}"]`)!;
@@ -103,7 +106,7 @@ function renderEditors() {
         } else {
           stop[field] = input.value;
         }
-        if (field === 'destinationId') fillAirports();
+        if (field === 'destinationId' || field === 'entryPointId') fillAirports();
         update();
       });
     }

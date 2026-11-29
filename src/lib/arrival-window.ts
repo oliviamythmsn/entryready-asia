@@ -49,7 +49,16 @@ export interface EntryPoint {
 export interface WindowPlace {
   entry: EntryPoint;
   zones: string[];
+  /** true when the traveller chose "Somewhere else / not sure yet" (several time zones). */
+  unsure?: boolean;
 }
+
+/**
+ * The "Somewhere else / not sure yet" choice for countries with several time zones.
+ * It uses the zone with the SMALLEST UTC offset (e.g. Jakarta, UTC+7, for Indonesia): a fixed local
+ * date or time there is the LATEST moment, so we never say a form is open before it really is.
+ */
+export const UNSURE_ENTRY = 'unsure';
 
 /** The entry point to use (the chosen one, else the destination's default). */
 export function pickEntryPoint(dest: { entryPoints: EntryPoint[]; defaultEntryPoint: string }, id?: string | null): EntryPoint {
@@ -57,7 +66,62 @@ export function pickEntryPoint(dest: { entryPoints: EntryPoint[]; defaultEntryPo
 }
 
 export function placeFor(dest: { entryPoints: EntryPoint[]; defaultEntryPoint: string }, entryPointId?: string | null): WindowPlace {
-  return { entry: pickEntryPoint(dest, entryPointId), zones: [...new Set(dest.entryPoints.map((e) => e.timezone))] };
+  const zones = [...new Set(dest.entryPoints.map((e) => e.timezone))];
+  if (entryPointId === UNSURE_ENTRY && zones.length > 1) {
+    const now = new Date();
+    const westmost = [...dest.entryPoints].sort((a, b) => offsetMinutes(now, a.timezone) - offsetMinutes(now, b.timezone))[0]!;
+    // The default airport in that zone if there is one (Jakarta rather than Medan), else the first.
+    const def = dest.entryPoints.find((e) => e.timezone === westmost.timezone && e.id === dest.defaultEntryPoint);
+    return { entry: def ?? dest.entryPoints.find((e) => e.timezone === westmost.timezone)!, zones, unsure: true };
+  }
+  return { entry: pickEntryPoint(dest, entryPointId), zones };
+}
+
+/** Plain names for time zones that have an official name; others use "<city> time". */
+const ZONE_NAME: Record<string, string> = {
+  'Asia/Jakarta': 'Western Indonesia time',
+  'Asia/Makassar': 'Central Indonesia time',
+  'Asia/Jayapura': 'Eastern Indonesia time',
+};
+
+/**
+ * Airports grouped by time zone for "Where in <country> are you landing?":
+ *   [{ tz, label: "Central Indonesia time (WITA, UTC+8)", entries: [Bali, Lombok, Makassar] }, …]
+ * The group with the default airport comes first, then by UTC offset.
+ */
+export function airportGroups(dest: { entryPoints: EntryPoint[]; defaultEntryPoint: string }): { tz: string; label: string; entries: EntryPoint[] }[] {
+  const now = new Date();
+  const byZone = new Map<string, EntryPoint[]>();
+  for (const e of dest.entryPoints) byZone.set(e.timezone, [...(byZone.get(e.timezone) ?? []), e]);
+  const defTz = pickEntryPoint(dest).timezone;
+  return [...byZone.entries()]
+    .sort(([a], [b]) => (a === defTz ? -1 : b === defTz ? 1 : offsetMinutes(now, a) - offsetMinutes(now, b)))
+    .map(([tz, entries]) => {
+      const abbr = ZONE_ABBR[tz];
+      const name = ZONE_NAME[tz] ?? `${cityFromZone(tz)} time`;
+      return { tz, label: `${name} (${abbr ? `${abbr}, ` : ''}${utcOffsetText(now, tz)})`, entries };
+    });
+}
+
+/** "Indonesia has 3 time zones. Bali is 1 hour ahead of Jakarta, so the arrival card opens at a different time." */
+export function zonesExplainer(dest: { name: string; entryPoints: EntryPoint[]; defaultEntryPoint: string }): string {
+  const groups = airportGroups(dest);
+  const now = new Date();
+  const def = pickEntryPoint(dest);
+  const other = groups.find((g) => g.tz !== def.timezone);
+  let compare = '';
+  if (other) {
+    const diff = (offsetMinutes(now, def.timezone) - offsetMinutes(now, other.tz)) / 60;
+    const hours = Math.abs(diff);
+    const city = other.entries[0]!.city;
+    compare = ` ${def.city} is ${hours} hour${hours === 1 ? '' : 's'} ${diff > 0 ? 'ahead of' : 'behind'} ${city}, so the arrival card opens at a different time.`;
+  }
+  return `${dest.name} has ${groups.length} time zones.${compare}`;
+}
+
+/** "Bali time" for the landing-time hint; "local time where you land" when not sure. */
+export function landingClock(place: WindowPlace): string {
+  return place.unsure ? 'local time where you land' : `${place.entry.city} time`;
 }
 
 /* ---------- Time zone helpers ---------- */
@@ -279,7 +343,7 @@ export function computeWindow(w: ArrivalWindowSpec | null, place: WindowPlace, t
     lastChanceAt: new Date((depLate ?? arrLate).getTime() - 24 * 3600_000),
     approximate: assumptions.length > 0,
     assumption: assumptions.length ? assumptions.join('; ') : null,
-    toConfirm: windowToConfirm(w, place.zones),
+    toConfirm: place.unsure ? [...windowToConfirm(w, place.zones), 'Exact time depends on your airport'] : windowToConfirm(w, place.zones),
   };
 }
 

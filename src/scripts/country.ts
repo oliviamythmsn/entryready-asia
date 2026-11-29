@@ -8,6 +8,7 @@
  * - When saved visas / residence cards change the result (pair.ts), the verdict follows.
  * - "Your details · Edit" (YourDetails.astro): fix the passport, country or date on this page.
  */
+import { isAirportChoice } from './airport-select.ts';
 import { answerSteps, applyBy, cardOpens, shortDay, primaryLink, ARRIVE_KEY, APPLY_BEFORE, type JourneyDest, type JourneyRule, type Step } from '../lib/journey.ts';
 import { verdict } from '../lib/status.ts';
 import { parseDay } from '../lib/dates.ts';
@@ -67,7 +68,7 @@ if (el) {
 
   const airportSelect = $<HTMLSelectElement>('airport');
   const savedAirport = airports()[page.dest.id];
-  if (airportSelect && savedAirport && page.dest.entryPoints.some((e) => e.id === savedAirport)) airportSelect.value = savedAirport;
+  if (airportSelect && savedAirport && isAirportChoice(page.dest, savedAirport)) airportSelect.value = savedAirport;
   const entryPoint = () => airportSelect?.value ?? null;
 
   const renderParts = (li: HTMLElement, s: Step) => {

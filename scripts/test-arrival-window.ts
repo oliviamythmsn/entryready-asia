@@ -6,6 +6,8 @@
  * planner's tasks, calendar file and reminders.
  */
 import {
+  airportGroups,
+  zonesExplainer,
   computeWindow,
   formatLocal,
   formatOpening,
@@ -175,6 +177,19 @@ const idTitle = (ep?: string) =>
   buildChecklist({ passport: gb, stops: [idStop(ep)], destinations: data.destinations, today: parseDay('2026-11-28')!, homeTimeZone: 'Asia/Makassar' }).find((t) => t.id === 's3:arrival-card')!.title;
 eq('Indonesia stop, default airport (Bali)', idTitle().endsWith('from 1:00am Tue 8 Dec, Bali time (WITA, UTC+8)'), true);
 eq('Indonesia stop, Jakarta airport (home zone differs, so both shown)', idTitle('cgk').endsWith('from midnight Tue 8 Dec, Jakarta time (WIB, UTC+7) = 1:00am Tue 8 Dec, Makassar time (WITA, UTC+8)'), true);
+
+// "Somewhere else / not sure yet": the safe (latest) opening, in the westernmost zone, with a note.
+const unsure = buildChecklist({ passport: gb, stops: [idStop('unsure')], destinations: data.destinations, today: parseDay('2026-11-28')!, homeTimeZone: 'Asia/Jakarta' }).find((t) => t.id === 's3:arrival-card')!;
+eq('Indonesia stop, not sure yet: counted in Jakarta time (latest opening)', unsure.title.includes('Jakarta time (WIB, UTC+7)'), true);
+eq('Indonesia stop, not sure yet: says the time depends on the airport', /Exact time depends on your airport/.test(unsure.detail), true);
+const idDest = data.destinations['indonesia']!;
+eq('airport groups: default zone first, then by UTC offset', airportGroups(idDest).map((g) => g.label), [
+  'Central Indonesia time (WITA, UTC+8)',
+  'Western Indonesia time (WIB, UTC+7)',
+  'Eastern Indonesia time (WIT, UTC+9)',
+]);
+eq('zones explainer', zonesExplainer(idDest), 'Indonesia has 3 time zones. Bali is 1 hour ahead of Jakarta, so the arrival card opens at a different time.');
+eq('single-zone country: "not sure yet" is ignored (normal airport)', placeFor(data.destinations['japan']!, 'unsure').unsure, undefined);
 
 console.log(failed ? `\n${failed} window test(s) failed` : '\nAll arrival-window tests passed.');
 process.exit(failed ? 1 : 0);

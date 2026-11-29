@@ -1,6 +1,7 @@
 ---
 /**
- * One stop in the trip planner: country, arrival date, nights, airport (several-airport countries),
+ * One stop in the trip planner: country (name only), arrival date, nights, "Where in <country> are you
+ * landing?" (only for countries with several time zones; grouped by zone, plus "not sure yet"),
  * optional flight times. Used twice on /my-trip/: rendered in the HTML as the first row (so the page
  * works before JavaScript), and inside the <template> the script copies for every stop.
  * With idPrefix, labels are linked to their fields directly (the static first row); without it,
@@ -30,7 +31,7 @@ const id = (f: string) => (idPrefix ? `${idPrefix}-${f}` : undefined);
       <label data-for="destinationId" for={id('destinationId')}>Country</label>
       <select data-field="destinationId" id={id('destinationId')}>
         <option value="">Choose a country</option>
-        {destinations.map((d) => <option value={d.id}>{d.name} ({d.mainCity})</option>)}
+        {destinations.map((d) => <option value={d.id}>{d.name}</option>)}
       </select>
     </div>
     <div class="field">
@@ -44,8 +45,9 @@ const id = (f: string) => (idPrefix ? `${idPrefix}-${f}` : undefined);
   </div>
   <!-- Arrival airport: only shown for countries with several (time zones differ, e.g. Indonesia). -->
   <div class="field stop-airport" data-airport-field hidden>
-    <label data-for="entryPointId" for={id('entryPointId')}>Which airport are you arriving at?</label>
-    <select data-field="entryPointId" id={id('entryPointId')}></select>
+    <label data-for="entryPointId" for={id('entryPointId')} data-airport-label>Where are you landing?</label>
+    <p class="field-hint" data-hint-id="airport" data-airport-hint></p>
+    <select data-field="entryPointId" data-hint="airport" id={id('entryPointId')}></select>
   </div>
   <details class="stop-times">
     <summary>Flight times (optional): for the exact arrival-card time</summary>
@@ -53,7 +55,7 @@ const id = (f: string) => (idPrefix ? `${idPrefix}-${f}` : undefined);
       <div class="field">
         <label data-for="arrivalTime" for={id('arrivalTime')}>Landing time</label>
         <input type="time" data-field="arrivalTime" data-hint="arrivalTime" id={id('arrivalTime')} />
-        <p class="field-hint" data-hint-id="arrivalTime">Local time where you land.</p>
+        <p class="field-hint" data-hint-id="arrivalTime" data-landing-hint>Local time where you land.</p>
       </div>
       <div class="field">
         <label data-for="departureDate" for={id('departureDate')}>Flight departs</label>

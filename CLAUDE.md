@@ -86,8 +86,12 @@ The owner is a beginner. Explain commands before running them, use plain languag
   `arrivalCard, passportValidityMonths, onwardTicket, proofOfFunds, accommodationProof, customs, transit,
   sources[{title, url, toConfirm?}], lastVerified`, plus:
   - `entryPoints[{id, name, iata, city, timezone}]` + `defaultEntryPoint` (most popular, e.g. Bali "dps" for
-    Indonesia). Countries with several time zones list each airport; the planner and country pages ask
-    "Which airport are you arriving at?" when there is more than one.
+    Indonesia). Countries with several time zones list each airport. Country lists show the country NAME only
+    (no capital city). Only multi-zone countries ask "Where in <country> are you landing?" (planner + country page):
+    airports grouped by time zone (`airportGroups()`: "Central Indonesia time (WITA, UTC+8)"), a one-line reason
+    (`zonesExplainer()`), plus "Somewhere else / not sure yet" (`UNSURE_ENTRY` = "unsure": uses the zone with the
+    smallest UTC offset = the latest, safe opening, and adds "Exact time depends on your airport"). Browser filler:
+    `src/scripts/airport-select.ts`. Landing-time hint names the clock ("Bali time, where you land.").
   - `arrivalCard {required, name, officialUrl, window, officialWording (exact official text; "" = not copied yet),
     notes, verified, lastVerified}`. `window` is null (no fixed window) or ONE of — never convert days ↔ hours:
     - `{type: "calendar_days", days, includesArrivalDay: true|false|null, anchor, systemTimezone}`: opens 00:00 on

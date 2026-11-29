@@ -422,7 +422,7 @@ export function checklistToText(
   passportName: string,
 ): string {
   const lines = [`Trip checklist (${passportName} passport), from EntryReady Asia`, ''];
-  const stopName = new Map(stops.map((s) => [s.id, destinations[s.destinationId]?.mainCity ?? '']));
+  const stopName = new Map(stops.map((s) => [s.id, destinations[s.destinationId]?.name ?? '']));
   for (const t of tasks) {
     const flags = [t.overdue ? 'OVERDUE' : '', t.verified ? '' : 'NOT YET VERIFIED'].filter(Boolean);
     lines.push(`${t.done ? '☑' : '☐'} ${formatShort(parseDay(t.date)!)} · ${stopName.get(t.stopId)}: ${t.title}${t.done ? ' [DONE]' : ''}${flags.length ? ` [${flags.join(', ')}]` : ''}`);
