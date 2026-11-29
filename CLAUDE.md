@@ -48,7 +48,7 @@ The owner is a beginner. Explain commands before running them, use plain languag
 - Wording: plain verdicts, not jargon ("No visa needed — stay up to 90 days", "Apply online before you go",
   "Get a visa from the embassy before you go": `verdict()` in `src/lib/status.ts`; chip labels in STATUS_INFO;
   "What's this?" texts in `whatsThis()`). Short sentences, bold dates and numbers, one idea per line.
-  Say "free" once per button. Missing official wording is listed by check-data, never shown in the UI.
+  Say "free" once per button, except on /arrival-cards/, where the "Before you file" notice says it once for the page. Missing official wording is listed by check-data, never shown in the UI.
 - Config flags in `src/config.ts`: `MAX_TRIP_STOPS` (the stop limit, used everywhere it is mentioned),
   `SHOW_LANGUAGE_MENU` / `SHOW_APP_LINK` (header extras, off until they exist), `HIDE_FROM_SEARCH_ENGINES`
   (true while building: robots.txt "Disallow: /" + noindex meta on every page; set false at launch). The live site is
@@ -209,7 +209,9 @@ The owner is a beginner. Explain commands before running them, use plain languag
     combobox → that passport's page, summary bar of counts per result, latest change as a dated alert with "Read more",
     passports grouped by RESULT with stay + basis ("tourism scheme", "bilateral agreement"); groups over 12 show 12 +
     "Show all (N)" (<details>).
-  - Arrival cards (`/arrival-cards/` + `scripts/arrival-cards.ts`): "Arriving on [date]", then a calm LIST (no boxes)
+  - Arrival cards (`/arrival-cards/` + `scripts/arrival-cards.ts`): "Before you file" notice (free / scams, government
+    links only, privacy, independent guide), controls: "Arriving on [date]", "Find a country" (filters by country or form
+    name), "Only my trip" (shown when My trip has stops; uses each stop's own date and airport), then a calm LIST (no boxes)
     grouped "You need to file" / "Optional" / "Not needed" (heading text + colour dot). One row per country: name + form
     name | "Opens <date>" (the main line) | official button, then quiet extras: official app as one text line,
     "Open it on your phone (QR code)" fold-out (laptops only), "Official wording and notes" fold-out.

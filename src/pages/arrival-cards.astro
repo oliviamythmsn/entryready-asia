@@ -40,32 +40,53 @@ const GROUPS = [
 >
   <div class="wrap page">
     <h1>Arrival cards</h1>
-    <p class="page-intro">
-      The official forms are <strong>free</strong>.<br />
-      Every link goes to a government website.
-    </p>
-
-    <div class="arrive-ask">
-      <label for="ac-arrive">Arriving on</label>
-      <input type="date" id="ac-arrive" />
-      <p class="field-hint">We'll show the day each card opens.</p>
+    <!-- Controls: date, find a country, only my trip -->
+    <div class="ac-controls">
+      <div class="field">
+        <label for="ac-arrive">Arriving on</label>
+        <input type="date" id="ac-arrive" aria-describedby="ac-arrive-hint" />
+        <p class="field-hint" id="ac-arrive-hint" data-ac-date-hint>We'll show the day each card opens.</p>
+      </div>
+      <div class="field">
+        <label for="ac-find">Find a country</label>
+        <input type="search" id="ac-find" autocomplete="off" placeholder="e.g. Japan" aria-controls="ac-results" />
+      </div>
+      <div class="ac-mytrip" data-ac-mytrip hidden>
+        <button type="button" class="btn btn--outline toggle" aria-pressed="false" data-ac-mytrip-toggle>Only my trip</button>
+      </div>
+      <p class="ac-status" role="status" aria-live="polite" data-ac-status></p>
     </div>
 
-    <p class="journey-warn"><WarningIcon /> <span>Look-alike sites and apps charge a "service fee". Use only the official website or app, and check the address before you enter passport details.</span></p>
+    <!-- Before you file: scams, official links only, privacy (one notice; the buttons don't repeat "free") -->
+    <section class="before-file" aria-labelledby="before-file-heading">
+      <h2 id="before-file-heading">Before you file</h2>
+      <ul>
+        <li>
+          <WarningIcon /> <span><strong>The official forms are free.</strong> If a site or app asks you to pay, it is not the official one.</span>
+        </li>
+        <li><strong>We only link to government websites</strong>, and to apps that the government's own website names.</li>
+        <li>
+          <strong>We never see your details.</strong> You enter them on the government's website, not ours. Your arrival date is
+          saved only in this browser on your device. <a href="/about/#privacy">Privacy</a>
+        </li>
+        <li><strong>We're an independent guide, not a government service.</strong> Check the official website before you travel.</li>
+      </ul>
+    </section>
 
+    <div id="ac-results">
     {
       GROUPS.map((g) => {
         const list = cards.filter((x) => x.state === g.state);
         return (
           list.length > 0 && (
-            <section class="ac-group" aria-labelledby={`ac-${g.state}`}>
+            <section class="ac-group" aria-labelledby={`ac-${g.state}`} data-ac-group>
               <h2 class="ac-group-title" id={`ac-${g.state}`}>
                 <span class={`ac-dot ac-dot--${g.state}`} aria-hidden="true" />
-                {g.title} <span class="ac-count">{list.length} {list.length === 1 ? 'country' : 'countries'}</span>
+                {g.title} <span class="ac-count" data-ac-count>{list.length} {list.length === 1 ? 'country' : 'countries'}</span>
               </h2>
               <ul class="ac-list">
                 {list.map(({ d, c, zones }) => (
-                  <li class="ac-row" id={d.id}>
+                  <li class="ac-row" id={d.id} data-ac-row={d.id} data-ac-search={`${d.name} ${c.name}`.toLowerCase()}>
                     <div class="ac-who">
                       <h3 class="ac-country">
                         <a href={`/${d.id}/`}>{d.name}</a>
@@ -78,7 +99,7 @@ const GROUPS = [
                           {windowLabel(c.window) ?? 'Fill it in any time before you fly'}
                         </p>
                         <div class="ac-do">
-                          <ExternalLink class="btn btn--small" href={c.officialUrl} text="File on {domain} (free)" />
+                          <ExternalLink class="btn btn--small" href={c.officialUrl} text="File on {domain}" />
                           {c.officialApp && <OfficialApp app={c.officialApp} />}
                           <div class="ac-extras">
                             <PhoneQr url={c.officialUrl} />
@@ -106,6 +127,8 @@ const GROUPS = [
         );
       })
     }
+    <p class="ac-empty" data-ac-empty hidden>No country matches. <button type="button" class="link-btn" data-ac-clear>Show all countries</button></p>
+    </div>
     <p class="small muted">Country information is not yet checked against the official sources unless a country page says so.</p>
   </div>
   <script type="application/json" id="ac-data" is:inline set:html={toScriptJson(windows)} />
