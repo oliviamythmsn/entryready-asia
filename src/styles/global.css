@@ -2241,6 +2241,59 @@ textarea:focus-visible {
   font-weight: 600;
 }
 
+/* ---------- Country page: "Your details" strip + Edit form ---------- */
+.your-details {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: #fff;
+}
+.yd-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.yd-line p {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.yd-label {
+  color: var(--muted);
+}
+.yd-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.yd-form[hidden] {
+  display: none;
+}
+.yd-form select,
+.yd-form input[type='date'] {
+  min-height: var(--tap);
+  width: 100%;
+}
+.yd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (min-width: 720px) {
+  .yd-form {
+    grid-template-columns: 2fr 1.5fr 1fr;
+    align-items: start;
+  }
+  .yd-actions {
+    grid-column: 1 / -1;
+  }
+}
+
 /* ---------- Phone bars ---------- */
 .context-bar {
   display: none;

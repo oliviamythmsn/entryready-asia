@@ -22,6 +22,7 @@ import WarningIcon from '../../components/WarningIcon.astro';
 import ToggleButton from '../../components/ToggleButton.astro';
 import CountryUpdates from '../../components/CountryUpdates.astro';
 import DocsDialog from '../../components/DocsDialog.astro';
+import YourDetails from '../../components/YourDetails.astro';
 import { loadData, getRule, holderLabel, passportPath, destinationPath, todayIso } from '../../data/load.ts';
 import type { Destination, Passport } from '../../data/schema.ts';
 import type { ResolvedRule } from '../../lib/policy.ts';
@@ -98,7 +99,7 @@ const title = `${dest.name} entry requirements for ${holders}`;
 const description = `${dest.name} for ${holders}: ${verdict(rule).toLowerCase()}. What to do and when: visa, arrival card, passport and what airlines check.`;
 ---
 
-<Base title={title} description={description} context={{ passport: passport.name, destination: dest.name, changeHref: '/#check' }}>
+<Base title={title} description={description} context={{ passport: passport.name, destination: dest.name, changeHref: '#your-details' }}>
   <div class="wrap page country-page">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <ol>
@@ -109,6 +110,8 @@ const description = `${dest.name} for ${holders}: ${verdict(rule).toLowerCase()}
     </nav>
 
     <h1>{dest.name} <span class="h1-sub">for {holders}</span></h1>
+
+    <YourDetails passport={passport} dest={dest} passports={site.passports} destinations={site.destinations} />
 
     <TrustBanner verified={allVerified} lastVerified={checkDates[0] ?? null} sourceUrl={rule.sourceUrl} />
     {

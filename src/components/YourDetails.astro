@@ -1,0 +1,52 @@
+---
+/**
+ * "Your details" strip at the top of a country result page:
+ *   Your details: United Kingdom passport · Japan · arriving Thu 3 Dec   [Edit]
+ * "Edit" opens a small form (the same passport combobox as the home page, the country list and
+ * the arrival date) so a typo can be fixed without going back to the home page.
+ * - Only the date changed → the page updates in place (no reload).
+ * - Passport or country changed → goes to that passport's page for that country (?arrive= kept).
+ * Run by src/scripts/country.ts. The phone context bar's "Change" link (#your-details) opens it too.
+ */
+import PassportPicker from './PassportPicker.astro';
+import { toScriptJson } from '../data/planner-data.ts';
+
+interface Props {
+  passport: { id: string; name: string };
+  dest: { id: string; name: string };
+  passports: { id: string; name: string; slug: string; commonAliases: string[] }[];
+  destinations: { id: string; name: string }[];
+}
+const { passport, dest, passports, destinations } = Astro.props;
+// Passport id → URL slug, so the browser can build the new page address.
+const slugs = Object.fromEntries(passports.map((p) => [p.id, p.slug]));
+---
+
+<section class="your-details" id="your-details" aria-label="Your details" data-yd>
+  <div class="yd-line">
+    <p>
+      <span class="yd-label">Your details:</span>{' '}<strong>{passport.name} passport</strong>{' '}<span aria-hidden="true">·</span>{' '}<strong
+      >{dest.name}</strong>{' '}<span aria-hidden="true">·</span>{' '}<span data-yd-date>no arrival date yet</span>
+    </p>
+    <button type="button" class="btn btn--outline btn--small" aria-expanded="false" aria-controls="yd-form" data-yd-edit>Edit</button>
+  </div>
+
+  <form id="yd-form" class="yd-form" hidden novalidate data-yd-form>
+    <PassportPicker id="yd-passport" label="Your passport" passports={passports} selected={passport.id} />
+    <div class="field">
+      <label for="yd-dest">Going to</label>
+      <select id="yd-dest">
+        {destinations.map((d) => <option value={d.id} selected={d.id === dest.id}>{d.name}</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label for="yd-date">Arriving (optional)</label>
+      <input type="date" id="yd-date" />
+    </div>
+    <div class="yd-actions">
+      <button type="submit" class="btn">Update</button>
+      <button type="button" class="btn btn--outline" data-yd-cancel>Cancel</button>
+    </div>
+    <script type="application/json" is:inline data-yd-slugs set:html={toScriptJson(slugs)} />
+  </form>
+</section>

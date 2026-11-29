@@ -6,6 +6,7 @@
  * - Airport choice for countries with several (remembered in "entryready:airports")
  * - "Add to my trip"
  * - When saved visas / residence cards change the result (pair.ts), the verdict follows.
+ * - "Your details · Edit" (YourDetails.astro): fix the passport, country or date on this page.
  */
 import { answerSteps, applyBy, cardOpens, shortDay, primaryLink, ARRIVE_KEY, APPLY_BEFORE, type JourneyDest, type JourneyRule, type Step } from '../lib/journey.ts';
 import { verdict } from '../lib/status.ts';
@@ -15,6 +16,8 @@ import { chipHtml } from './rule-view.ts';
 import { addStopToTrip } from './trip-store.ts';
 import { refreshTripBar } from './trip-bar.ts';
 import { MAX_TRIP_STOPS } from '../config.ts';
+import { clientPairPath } from '../data/planner-data.ts';
+import { savePassport } from './passport-store.ts';
 
 interface PageData {
   passportId: string;
@@ -77,7 +80,17 @@ if (el) {
     }
   };
 
+  // "Your details" line: shows the arrival date (or that there is none yet).
+  const ydDate = document.querySelector<HTMLElement>('[data-yd-date]');
+  const showDetails = () => {
+    if (!ydDate) return;
+    const d = parseDay(arrival ?? '');
+    if (d) ydDate.replaceChildren('arriving ', Object.assign(document.createElement('strong'), { textContent: shortDay(d) }));
+    else ydDate.textContent = 'no arrival date yet';
+  };
+
   function render() {
+    showDetails();
     // Verdict + chip (may change when saved documents apply).
     $('verdict')!.textContent = verdict(rule);
     $('chip')!.innerHTML = chipHtml(rule.status, true);
@@ -121,15 +134,79 @@ if (el) {
     if (validityArrival && arrival && !validityArrival.value) validityArrival.value = arrival;
   }
 
+  // Keep ?arrive= in the address in step with the date, so a reload or a shared link shows the same day.
+  const syncUrl = () => {
+    const u = new URL(location.href);
+    if (arrival) u.searchParams.set('arrive', arrival);
+    else u.searchParams.delete('arrive');
+    history.replaceState(null, '', u);
+  };
+
   dateInput.addEventListener('change', () => {
     arrival = valid(dateInput.value) ? dateInput.value : null;
     store.set(ARRIVE_KEY, arrival ?? '');
+    syncUrl();
     render();
   });
   airportSelect?.addEventListener('change', () => {
     store.set(AIRPORTS, JSON.stringify({ ...airports(), [page.dest.id]: airportSelect.value }));
     render();
   });
+
+  // "Your details · Edit": change passport, country or date right here.
+  const ydForm = document.querySelector<HTMLFormElement>('[data-yd-form]');
+  const ydEdit = document.querySelector<HTMLButtonElement>('[data-yd-edit]');
+  if (ydForm && ydEdit) {
+    const ydPassport = ydForm.querySelector<HTMLSelectElement>('[data-picker] select')!;
+    const ydDest = ydForm.querySelector<HTMLSelectElement>('#yd-dest')!;
+    const ydDateInput = ydForm.querySelector<HTMLInputElement>('#yd-date')!;
+    const slugs = JSON.parse(ydForm.querySelector('[data-yd-slugs]')!.textContent!) as Record<string, string>;
+    const setOpen = (open: boolean) => {
+      ydForm.hidden = !open;
+      ydEdit.setAttribute('aria-expanded', String(open));
+      ydEdit.textContent = open ? 'Close' : 'Edit';
+      if (open) {
+        // Start from what the page shows now.
+        ydPassport.value = page.passportId;
+        ydPassport.dispatchEvent(new Event('change')); // the combobox shows the name
+        ydDest.value = page.dest.id;
+        ydDateInput.value = arrival ?? '';
+        ydForm.querySelector<HTMLInputElement>('[data-picker] input, select')?.focus();
+      }
+    };
+    ydEdit.addEventListener('click', () => setOpen(ydEdit.getAttribute('aria-expanded') !== 'true'));
+    ydForm.querySelector('[data-yd-cancel]')!.addEventListener('click', () => {
+      setOpen(false);
+      ydEdit.focus();
+    });
+    // The phone context bar's "Change" link opens the form.
+    document.querySelectorAll<HTMLAnchorElement>('a[href="#your-details"]').forEach((a) =>
+      a.addEventListener('click', (e) => {
+        e.preventDefault();
+        document.getElementById('your-details')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        setOpen(true);
+      }),
+    );
+    ydForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const newDate = valid(ydDateInput.value) ? ydDateInput.value : '';
+      store.set(ARRIVE_KEY, newDate);
+      const passportId = slugs[ydPassport.value] ? ydPassport.value : page.passportId;
+      if (passportId === page.passportId && ydDest.value === page.dest.id) {
+        // Same page: just update the date.
+        arrival = newDate || null;
+        dateInput.value = newDate;
+        syncUrl();
+        render();
+        setOpen(false);
+        ydEdit.focus();
+        return;
+      }
+      savePassport(passportId);
+      store.set('entryready:destination', ydDest.value);
+      location.href = clientPairPath(slugs[passportId]!, ydDest.value) + (newDate ? `?arrive=${newDate}` : '');
+    });
+  }
 
   // Saved visas / residence cards changed the result (pair.ts).
   document.addEventListener('entryready:rule', (e) => {
