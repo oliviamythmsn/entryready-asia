@@ -39,6 +39,8 @@ The owner is a beginner. Explain commands before running them, use plain languag
   bands `#f4f2ee`, dark bands `#15171c`, thin borders `#e4e2de`. Headings Archivo 800 (line-height 1.05,
   slight negative letter-spacing); body Inter 16–17px. Radius 12px cards, 8px buttons/inputs. No
   gradients, no emoji, no heavy shadows. Tokens at the top of `src/styles/global.css`.
+  Every <select> uses the same chevron as the passport combobox (appearance: none) and date boxes are left-aligned,
+  so all fields look alike on iPhone, Android and desktop.
   Must look right at 360px, 720px and 1280px; no horizontal page scroll (tables scroll inside `.table-wrap`).
 - Honesty in the UI: never claim features or checks that don't exist (no "checked daily", fake updates,
   live alerts or app downloads). Unbuilt features are hidden (language menu, app) or say "Coming soon".
@@ -179,8 +181,8 @@ The owner is a beginner. Explain commands before running them, use plain languag
   "Rule changes"), footer. Phones: sticky top `context-bar` on country pages (passport → country, "Change") and a
   sticky bottom "My trip (N stops) →" bar once the trip has a stop (`src/scripts/trip-bar.ts`).
 - THE JOURNEY (structure of the site):
-  - Home (`index.astro` + `scripts/home.ts`): ONE sentence form "I have a [passport] passport, going to [country]
-    arriving [date]. [Show what I need]" → `/<passport>-passport/<country>/?arrive=YYYY-MM-DD` (passport, country
+  - Home (`index.astro` + `scripts/home.ts`): ONE white search card on the green band: "Your passport", "Going to",
+    "Arriving (optional)" (labels above, matching 50px boxes; stacked on phones, one row from 900px) + "Show what I need" → `/<passport>-passport/<country>/?arrive=YYYY-MM-DD` (passport, country
     and date saved; date key `entryready:arrive`), three entry cards, compact 10-country grid for the passport,
     trust strip, 3 latest rule changes. No detail panels, tables or explainer on the home page.
   - Country result page (`[slug]/[destination].astro` + `scripts/country.ts` + `scripts/pair.ts`): breadcrumbs,

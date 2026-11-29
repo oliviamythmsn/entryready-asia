@@ -360,6 +360,24 @@ select {
   font: inherit;
   font-size: 1rem; /* 16px+ stops iPhones zooming in on focus */
 }
+select:not([multiple]) {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%2315171c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+}
+input[type='date'] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  text-align: left;
+}
+input[type='date']::-webkit-date-and-time-value {
+  text-align: left;
+}
 input:focus-visible,
 select:focus-visible {
   border-color: var(--ink);
@@ -943,7 +961,9 @@ tbody th {
 
 /* ---------- Generic page content (country pages, about, planner) ---------- */
 .page {
-  padding: 28px 0 56px;
+  /* Top/bottom only: the side gutter comes from .wrap (a shorthand here used to remove it on phones). */
+  padding-top: 28px;
+  padding-bottom: 56px;
 }
 .page-intro {
   max-width: 44rem;
@@ -957,10 +977,15 @@ tbody th {
 .breadcrumbs ol {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 4px;
   list-style: none;
   margin: 0;
   padding: 0;
+}
+.breadcrumbs li {
+  display: flex;
+  align-items: center;
 }
 .breadcrumbs li + li::before {
   content: '›';
@@ -2100,64 +2125,69 @@ textarea:focus-visible {
    arrival cards, phone bars). Short lines, bold dates, one idea per line.
    ===================================================================== */
 
-/* ---------- Home: the sentence form ---------- */
-.journey-form {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 12px;
-  margin: 18px 0 6px;
-  font-size: 1.125rem;
-}
-.journey-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-  max-width: 100%;
-}
-.journey-line .field,
-.journey-line .picker-field {
-  margin: 0;
-  flex: 1 1 220px;
-  min-width: 0;
-}
-.journey-word {
-  font-weight: 700;
-  white-space: nowrap;
-}
-.journey-form select,
-.journey-form input[type='date'] {
-  min-height: var(--tap);
+/* ---------- Home: the search card (passport, country, date) ---------- */
+/* One white card on the green band: three matching fields, labels above, one button.
+   Phones: stacked, full width. 900px+: one row, button lined up with the fields. */
+.search-card {
+  display: grid;
+  gap: 14px;
+  margin: 22px 0 10px;
+  padding: 18px;
+  border-radius: var(--radius-card);
+  background: #fff;
   color: var(--ink);
 }
-.journey-form #dest-select {
-  flex: 1 1 200px;
+.search-card .field,
+.search-card .picker-field {
+  margin: 0;
   min-width: 0;
 }
-.journey-hint {
-  font-size: 0.875rem;
-  opacity: 0.9;
+.search-card label {
+  font-size: 0.95rem;
+}
+.search-card input,
+.search-card select {
+  min-height: 50px;
+}
+.search-card .combo-input {
+  border-color: #b9b6b0;
+}
+.band--accent .search-card .picker-note {
+  color: var(--muted);
+  margin-top: 6px;
+}
+.label-optional {
+  font-weight: 400;
+  color: var(--muted);
 }
 .journey-submit {
+  width: 100%;
+  min-height: 50px;
   font-size: 1rem;
 }
 .journey-error {
-  width: 100%;
+  grid-column: 1 / -1;
   margin: 0;
-  padding: 6px 10px;
-  border-radius: var(--radius-ctl);
-  background: #fff;
   color: var(--stop-ink);
   font-weight: 700;
   font-size: 0.95rem;
 }
-@media (max-width: 599px) {
-  .journey-line {
-    width: 100%;
+@media (min-width: 900px) {
+  .search-card {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: start;
+    padding: 20px 22px;
+  }
+  /* Boxes line up along the top; the passport note may hang below its box without moving anything.
+     The button skips the label row (label line + its 6px gap) so it sits level with the boxes. */
+  .search-card label {
+    line-height: 1.5;
   }
   .journey-submit {
-    width: 100%;
+    width: auto;
+    margin-top: calc(0.95rem * 1.5 + 6px);
+    padding-left: 22px;
+    padding-right: 22px;
   }
 }
 
@@ -2314,6 +2344,8 @@ textarea:focus-visible {
     gap: 8px;
   }
   .context-bar p {
+    flex: 1 1 auto;
+    min-width: 0;
     margin: 0;
     font-size: 0.9rem;
     overflow: hidden;
@@ -2321,6 +2353,8 @@ textarea:focus-visible {
     white-space: nowrap;
   }
   .context-bar a {
+    flex: none;
+    white-space: nowrap;
     display: inline-flex;
     align-items: center;
     min-height: var(--tap);

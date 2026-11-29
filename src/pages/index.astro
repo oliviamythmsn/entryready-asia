@@ -32,29 +32,24 @@ const heading = HERO_HEADING.replace('{count}', String(destinations.length));
   title={`${SITE_NAME}: what you need to enter ${destinations.length} Asian countries`}
   description={`Visa rules by passport, arrival cards with their opening dates, and a dated trip checklist for ${destinations.map((d) => d.name).join(', ')}. Every rule links to its official source.`}
 >
-  <!-- 1. THE SENTENCE FORM -->
+  <!-- 1. THE SEARCH CARD: passport, country, date -->
   <section class="band band--accent hero" aria-labelledby="hero-heading" id="check">
     <div class="wrap">
       <h1 id="hero-heading">{heading}</h1>
-      <form class="journey-form" data-journey-form action="/passports/" method="get" novalidate>
-        <div class="journey-line">
-          <span class="journey-word" aria-hidden="true">I have a</span>
-          <PassportPicker id="passport-picker" label="Passport" passports={passports} selected={defaultPassport.id} hideLabel />
-          <span class="journey-word" aria-hidden="true">passport,</span>
-        </div>
-        <div class="journey-line">
-          <label class="journey-word" for="dest-select"><span aria-hidden="true">going to</span><span class="sr-only">Destination</span></label>
+      <form class="journey-form search-card" data-journey-form action="/passports/" method="get" novalidate>
+        <PassportPicker id="passport-picker" label="Your passport" passports={passports} selected={defaultPassport.id} />
+        <div class="field">
+          <label for="dest-select">Going to</label>
           <select id="dest-select" name="destination" aria-describedby="dest-error">
-            <option value="">choose a country</option>
+            <option value="">Choose a country</option>
             {destinations.map((d) => <option value={d.id}>{d.name}</option>)}
           </select>
         </div>
-        <div class="journey-line">
-          <label class="journey-word" for="arrive-date"><span aria-hidden="true">arriving</span><span class="sr-only">Arrival date (optional)</span></label>
-          <input type="date" id="arrive-date" name="arrive" aria-describedby="arrive-hint" />
-          <span class="journey-hint" id="arrive-hint">optional</span>
+        <div class="field">
+          <label for="arrive-date">Arriving <span class="label-optional">(optional)</span></label>
+          <input type="date" id="arrive-date" name="arrive" />
         </div>
-        <button type="submit" class="btn btn--light journey-submit">Show what I need</button>
+        <button type="submit" class="btn journey-submit">Show what I need</button>
         <p class="journey-error" id="dest-error" data-journey-error role="alert" hidden>Choose the country you're going to.</p>
       </form>
       <DocsLauncher onDark />
