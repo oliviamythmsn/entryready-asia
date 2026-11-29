@@ -27,7 +27,7 @@ import type { Destination, Passport } from '../../data/schema.ts';
 import type { ResolvedRule } from '../../lib/policy.ts';
 import { calloutText, getResult } from '../../lib/documents.ts';
 import { namesFrom, schengenFrom, toScriptJson } from '../../data/planner-data.ts';
-import { STATUS_INFO, stayText, verdict, whatsThis } from '../../lib/status.ts';
+import { STATUS_INFO, verdict, whatsThis } from '../../lib/status.ts';
 import { LEAD_DAYS } from '../../lib/checklist.ts';
 import { APPLY_BEFORE, answerSteps, cardStageTitle, leadText, primaryLink } from '../../lib/journey.ts';
 import { windowLabel, windowToConfirm } from '../../lib/arrival-window.ts';
@@ -55,7 +55,6 @@ const site = loadData();
 const holders = holderLabel(passport);
 const card = dest.arrivalCard;
 const status = STATUS_INFO[rule.status];
-const stay = stayText(rule.maxStayDays, rule.status);
 const names = namesFrom(site.passports);
 const callout = calloutText(getResult(passport, dest, [], null, { today: todayIso(), names, schengen: schengenFrom(site.passports) }), holders, names) ?? '';
 

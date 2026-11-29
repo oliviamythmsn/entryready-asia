@@ -15,7 +15,7 @@ import { windowLabel, windowToConfirm } from '../lib/arrival-window.ts';
 const { destinations } = loadData();
 const cards = destinations.map((d) => {
   const c = d.arrivalCard;
-  const state = !c.officialUrl ? 'none' : c.required ? 'required' : 'optional';
+  const state: 'required' | 'optional' | 'none' = !c.officialUrl ? 'none' : c.required ? 'required' : 'optional';
   return { d, c, state, zones: [...new Set(d.entryPoints.map((e) => e.timezone))] };
 });
 const order = { required: 0, optional: 1, none: 2 } as const;
