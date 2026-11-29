@@ -57,3 +57,10 @@ export const MAX_TRIP_STOPS = 6;
 /** Header extras, hidden until they exist. Turn on when ready. */
 export const SHOW_LANGUAGE_MENU = false;
 export const SHOW_APP_LINK = false;
+
+/**
+ * Keep the site out of search engines while it is being built (robots.txt says "Disallow: /"
+ * and every page has <meta name="robots" content="noindex, nofollow">).
+ * Set to false at launch.
+ */
+export const HIDE_FROM_SEARCH_ENGINES = true;

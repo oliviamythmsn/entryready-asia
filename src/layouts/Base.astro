@@ -6,7 +6,7 @@
  */
 import '../styles/global.css';
 import StampLogo from '../components/StampLogo.astro';
-import { SITE_NAME, CONTACT_EMAIL, SHOW_LANGUAGE_MENU, SHOW_APP_LINK } from '../config.ts';
+import { SITE_NAME, CONTACT_EMAIL, SHOW_LANGUAGE_MENU, SHOW_APP_LINK, HIDE_FROM_SEARCH_ENGINES } from '../config.ts';
 import { loadData } from '../data/load.ts';
 
 interface Props {
@@ -46,6 +46,7 @@ const isCurrent = (href: string) =>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {HIDE_FROM_SEARCH_ENGINES && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap.xml" />

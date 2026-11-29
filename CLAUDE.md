@@ -48,7 +48,9 @@ The owner is a beginner. Explain commands before running them, use plain languag
   "What's this?" texts in `whatsThis()`). Short sentences, bold dates and numbers, one idea per line.
   Say "free" once per button. Missing official wording is listed by check-data, never shown in the UI.
 - Config flags in `src/config.ts`: `MAX_TRIP_STOPS` (the stop limit, used everywhere it is mentioned),
-  `SHOW_LANGUAGE_MENU` / `SHOW_APP_LINK` (header extras, off until they exist).
+  `SHOW_LANGUAGE_MENU` / `SHOW_APP_LINK` (header extras, off until they exist), `HIDE_FROM_SEARCH_ENGINES`
+  (true while building: robots.txt "Disallow: /" + noindex meta on every page; set false at launch). The live site is
+  also behind Cloudflare Access (owner's login) until launch.
 - "Not yet verified" is explained once per page, where it first appears (`src/scripts/verify-explainer.ts`, links
   to /about/#verify). Privacy wording everywhere: "Saved only in this browser on your device. Never sent to us."
 - Contact email: `REPORT_EMAIL` in `src/config.ts` (the one place). A production build always fails if it contains
