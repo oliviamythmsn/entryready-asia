@@ -26,6 +26,7 @@
       "systemTimezone": null
     },
     "officialWording": "",
+    "reason": "Required — unless you have an approved K-ETA.",
     "notes": "Travellers with an approved K-ETA are usually exempt (to verify).",
     "verified": false,
     "lastVerified": null

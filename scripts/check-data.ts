@@ -195,6 +195,28 @@ for (const dest of destinations) {
   }
 }
 
+/* ---------- Notes without a source (hidden on the site) ---------- */
+console.log('');
+console.log(bold('NOTES HIDDEN ON THE SITE (no notesSourceUrl)'));
+console.log(dim('Notes only show when they have their own official source. Add "notesSourceUrl" once checked, or delete the note.'));
+let hiddenNotes = 0;
+for (const dest of destinations) {
+  const pol = dest.visaPolicy;
+  const items: [string, { notes: string; notesSourceUrl?: string }][] = [
+    ...pol.special.map((r) => [`special ${r.id}`, r] as [string, typeof r]),
+    ...pol.groups.map((r) => [`group ${r.id}`, r] as [string, typeof r]),
+    ['default', pol.default],
+    ...(pol.concessions ?? []).map((r) => [`other-visa rule ${r.id}`, r] as [string, typeof r]),
+    ['arrival card', dest.arrivalCard],
+  ];
+  for (const [where, x] of items) {
+    if (x.notes && !x.notesSourceUrl) {
+      hiddenNotes++;
+      console.log(yellow(`  • ${dest.name} · ${where}: `) + dim(x.notes.slice(0, 140) + (x.notes.length > 140 ? '…' : '')));
+    }
+  }
+}
+
 /* ---------- Application pages ("Apply on <site>" buttons) ---------- */
 console.log('');
 console.log(bold('APPLICATION PAGES (eVisa, online permit, e-VoA)'));
@@ -274,6 +296,7 @@ console.log(`  needsCheck entries:         ${totalNeedsCheck} (passport × desti
 console.log(`  Source links to confirm:    ${toConfirm.length}`);
 console.log(`  Arrival-card windows to confirm: ${windowsToConfirm}`);
 console.log(`  Rules missing an applyUrl:  ${applyMissing}`);
+console.log(`  Notes hidden (no source):   ${hiddenNotes}`);
 console.log(`  Outside links:              ${outside.size} (${linkIssues} with something to check)`);
 if (ping) console.log(`  Links loading OK:           ${results.filter((r) => r.ok).length} / ${results.length}`);
 console.log(`  Temporary rules ending ≤60 days: ${endingSoon.length ? '' : 'none'}`);

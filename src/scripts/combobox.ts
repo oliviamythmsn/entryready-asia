@@ -2,7 +2,8 @@
  * ACCESSIBLE SEARCHABLE COMBOBOX (WAI-ARIA 1.2 "combobox with listbox popup").
  *
  * Upgrades every [data-picker] <select>:
- * - one list of every option, A to Z (no groups)
+ * - two groups: "Countries and territories" (A to Z), then "Other travel documents"
+ *   (refugee, stateless, UN laissez-passer, BN(O)); entries with a note show it in small text
  * - type to filter by name or alias ("uk", "korea", "hong kong"); best match first
  * - ↓/↑ move through options, Enter picks the highlighted option (the top match while
  *   typing), Escape closes the list, the chevron button opens the full list
@@ -16,6 +17,10 @@ interface Item {
   name: string;
   aliases: string[];
   search: string[];
+  /** One-line explanation (Hong Kong SAR, travel documents), or ''. */
+  note: string;
+  /** In the "Other travel documents" group. */
+  document: boolean;
 }
 
 let counter = 0;
@@ -36,12 +41,23 @@ function enhance(wrap: HTMLElement, select: HTMLSelectElement) {
   // Read the options once (the <select> is already A to Z; sort again to be safe).
   const byValue = new Map<string, Item>();
   for (const opt of select.querySelectorAll('option')) {
-    if (byValue.has(opt.value)) continue;
+    if (!opt.value || byValue.has(opt.value)) continue; // the empty "choose" option is not a passport
     const aliases = (opt.dataset.aliases ?? '').split('|').filter(Boolean);
     const name = opt.textContent!.trim();
-    byValue.set(opt.value, { value: opt.value, name, aliases, search: [name, ...aliases].map(normalise) });
+    const document = (opt.parentElement as HTMLOptGroupElement | null)?.label === 'Other travel documents';
+    byValue.set(opt.value, { value: opt.value, name, aliases, search: [name, ...aliases].map(normalise), note: opt.dataset.note ?? '', document });
   }
-  const allItems = [...byValue.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+  const sortAZ = (a: Item, b: Item) => a.name.localeCompare(b.name, 'en');
+  const countryItems = [...byValue.values()].filter((i) => !i.document).sort(sortAZ);
+  const documentItems = [...byValue.values()].filter((i) => i.document);
+  const allItems = [...countryItems, ...documentItems];
+  const noteEl = wrap.querySelector<HTMLElement>('[data-picker-note]');
+  const showNote = () => {
+    if (!noteEl) return;
+    const n = byValue.get(select.value)?.note ?? '';
+    noteEl.textContent = n;
+    noteEl.hidden = !n;
+  };
 
   // Build the combobox. The <label for=…> now points to the text input.
   const inputId = select.id;
@@ -62,6 +78,9 @@ function enhance(wrap: HTMLElement, select: HTMLSelectElement) {
     <p class="sr-only" id="${statusId}" aria-live="polite"></p>`;
   select.after(box);
   const input = box.querySelector<HTMLInputElement>('input')!;
+  // An empty "choose" option (e.g. "Type your passport") becomes the input's placeholder.
+  const emptyOption = select.querySelector<HTMLOptionElement>('option[value=""]');
+  if (emptyOption) input.placeholder = emptyOption.textContent!.trim();
   const toggle = box.querySelector<HTMLButtonElement>('button')!;
   const list = box.querySelector<HTMLDivElement>('[role="listbox"]')!;
   const status = box.querySelector<HTMLElement>(`#${statusId}`)!;
@@ -91,34 +110,45 @@ function enhance(wrap: HTMLElement, select: HTMLSelectElement) {
     return scored.sort((a, b) => a[0] - b[0] || a[1].name.localeCompare(b[1].name)).map(([, i]) => i);
   }
 
-  /** Draw the list: every item A to Z, or the matches (best first) while typing. */
+  /** One option row (name, matched alias, note). */
+  function optionEl(item: Item, q: string): HTMLDivElement {
+    const li = document.createElement('div');
+    li.className = 'combo-option';
+    li.id = `${listId}-${item.value}`;
+    li.setAttribute('role', 'option');
+    li.dataset.value = item.value;
+    li.setAttribute('aria-selected', String(item.value === select.value));
+    const name = document.createElement('span');
+    name.textContent = item.name;
+    li.append(name);
+    // Show the alias that matched, e.g. "United Kingdom (UK)".
+    const alias = q && !item.search[0]!.includes(q) ? item.aliases.find((a) => normalise(a).includes(q)) : undefined;
+    if (alias) {
+      const hint = document.createElement('span');
+      hint.className = 'combo-alias';
+      hint.textContent = ` (${alias})`;
+      name.append(hint);
+    }
+    if (item.note) {
+      const n = document.createElement('span');
+      n.className = 'combo-note';
+      n.textContent = item.note;
+      li.append(n);
+    }
+    li.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus in the input
+    li.addEventListener('click', () => choose(item.value));
+    options.push(li);
+    return li;
+  }
+
+  /** Draw the list: two groups A to Z, or the matches (best first) while typing. */
   function render(query: string) {
     list.innerHTML = '';
     options = [];
     const q = normalise(query);
-    const items = query.trim() ? matches(query) : allItems;
-    for (const item of items) {
-      const li = document.createElement('div');
-      li.className = 'combo-option';
-      li.id = `${listId}-${item.value}`;
-      li.setAttribute('role', 'option');
-      li.dataset.value = item.value;
-      li.setAttribute('aria-selected', String(item.value === select.value));
-      li.textContent = item.name;
-      // Show the alias that matched, e.g. "United Kingdom (UK)".
-      const alias = q && !item.search[0]!.includes(q) ? item.aliases.find((a) => normalise(a).includes(q)) : undefined;
-      if (alias) {
-        const hint = document.createElement('span');
-        hint.className = 'combo-alias';
-        hint.textContent = ` (${alias})`;
-        li.append(hint);
-      }
-      li.addEventListener('mousedown', (e) => e.preventDefault()); // keep focus in the input
-      li.addEventListener('click', () => choose(item.value));
-      list.append(li);
-      options.push(li);
-    }
     if (query.trim()) {
+      const items = matches(query);
+      for (const item of items) list.append(optionEl(item, q));
       status.textContent = items.length ? `${items.length} result${items.length === 1 ? '' : 's'} available.` : 'No matches.';
       if (!items.length) {
         const empty = document.createElement('div');
@@ -126,7 +156,24 @@ function enhance(wrap: HTMLElement, select: HTMLSelectElement) {
         empty.textContent = 'No passport matches. Try another spelling, or the country name in English.';
         list.append(empty);
       }
-    } else status.textContent = `${items.length} passports, A to Z.`;
+      return;
+    }
+    for (const [title, items] of [
+      ['Countries and territories', countryItems],
+      ['Other travel documents', documentItems],
+    ] as const) {
+      if (!items.length) continue;
+      const group = document.createElement('div');
+      group.setAttribute('role', 'group');
+      group.setAttribute('aria-label', title);
+      const heading = document.createElement('div');
+      heading.className = 'combo-group';
+      heading.setAttribute('aria-hidden', 'true');
+      heading.textContent = title;
+      group.append(heading, ...items.map((i) => optionEl(i, '')));
+      list.append(group);
+    }
+    status.textContent = `${allItems.length} passports and travel documents.`;
   }
 
   function open(query = '') {
@@ -164,6 +211,7 @@ function enhance(wrap: HTMLElement, select: HTMLSelectElement) {
     const changed = value !== select.value;
     select.value = value;
     showCurrent();
+    showNote();
     close();
     if (changed) select.dispatchEvent(new Event('change', { bubbles: true }));
   }
@@ -223,6 +271,10 @@ function enhance(wrap: HTMLElement, select: HTMLSelectElement) {
     } else close();
   });
   // If another script changes the select (e.g. restoring a saved choice), show it.
-  select.addEventListener('change', showCurrent);
+  select.addEventListener('change', () => {
+    showCurrent();
+    showNote();
+  });
   showCurrent();
+  showNote();
 }

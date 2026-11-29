@@ -20,6 +20,7 @@
     "officialUrl": "https://vjw-lp.digital.go.jp/en/",
     "window": null,
     "officialWording": "",
+    "reason": "Optional — you can use paper forms instead; it speeds up arrival.",
     "notes": "Optional. Registering before your flight gives you QR codes for immigration and customs; paper forms are still handed out on the plane or at the airport.",
     "verified": false,
     "lastVerified": null

@@ -75,6 +75,7 @@
       "systemTimezone": null
     },
     "officialWording": "",
+    "reason": "Required — it combines the immigration, customs and health declarations.",
     "notes": "Combines the immigration, customs and health declarations (window to verify).",
     "verified": false,
     "lastVerified": null
@@ -165,6 +166,7 @@
         "maxStayDays": 30,
         "actionText": "No visa needed for a short visit.",
         "notes": "On the official visa-free visit (BVK) list. The list does not state the length of stay; 30 days is our earlier figure, still to confirm.",
+        "notesSourceUrl": "https://www.imigrasi.go.id/wna/daftar-negara-voa-bvk-calling-visa/daftar-negara-bebas-visa-kunjungan?golden_visa=0",
         "sourceUrl": "https://www.imigrasi.go.id/wna/daftar-negara-voa-bvk-calling-visa/daftar-negara-bebas-visa-kunjungan?golden_visa=0",
         "verified": false,
         "lastVerified": null
@@ -256,6 +258,7 @@
         "maxStayDays": 30,
         "actionText": "Buy an e-VoA online before you fly, or a visa on arrival at the airport.",
         "notes": "On the official list of countries eligible for a visa on arrival (97 entries).",
+        "notesSourceUrl": "https://www.imigrasi.go.id/wna/daftar-negara-voa-bvk-calling-visa/daftar-%20negara-subjek-visa-on-arrival?golden_visa=0",
         "sourceUrl": "https://www.imigrasi.go.id/wna/daftar-negara-voa-bvk-calling-visa/daftar-%20negara-subjek-visa-on-arrival?golden_visa=0",
         "applyUrl": "https://evisa.imigrasi.go.id/",
         "verified": false,
@@ -276,6 +279,7 @@
         "maxStayDays": null,
         "actionText": "You need a visa with special approval (calling visa) before travel. Contact an Indonesian embassy.",
         "notes": "On the official calling-visa list.",
+        "notesSourceUrl": "https://www.imigrasi.go.id/wna/daftar-negara-voa-bvk-calling-visa/daftar-%20negara-subjek-visa-on-arrival?golden_visa=0",
         "sourceUrl": "https://www.imigrasi.go.id/wna/daftar-negara-voa-bvk-calling-visa/daftar-%20negara-subjek-visa-on-arrival?golden_visa=0",
         "verified": false,
         "lastVerified": null
@@ -286,6 +290,7 @@
       "maxStayDays": null,
       "actionText": "Apply for an Indonesian visit visa online at evisa.imigrasi.go.id before travel.",
       "notes": "Not on the visa-free or visa-on-arrival lists, so a visa is needed before travel.",
+      "notesSourceUrl": "https://www.imigrasi.go.id/wna/daftar-negara-voa-bvk-calling-visa/daftar-%20negara-subjek-visa-on-arrival?golden_visa=0",
       "sourceUrl": "https://www.imigrasi.go.id/wna/daftar-negara-voa-bvk-calling-visa/daftar-%20negara-subjek-visa-on-arrival?golden_visa=0",
       "applyUrl": "https://evisa.imigrasi.go.id/",
       "verified": false,

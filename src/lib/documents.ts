@@ -309,7 +309,7 @@ function ruleFromConcession(base: ResolvedRule, c: PolicyConcession, docLabel: s
     status: c.effect.status,
     maxStayDays: c.effect.maxStayDays,
     actionText: c.effect.actionText,
-    notes: c.notes,
+    notes: c.notesSourceUrl ? c.notes : '',
     sourceUrl: c.sourceUrl,
     applyUrl: c.applyUrl ?? null,
     verified: c.verified,

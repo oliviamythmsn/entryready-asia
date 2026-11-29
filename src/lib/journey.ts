@@ -114,7 +114,7 @@ export function answerSteps(rule: JourneyRule, dest: JourneyDest, arrival: strin
         ? [{ text: `${what} from ` }, { text: shortDay(opens), strong: true }, { text: '.' }]
         : span
           ? [{ text: `${what} in the ` }, { text: span, strong: true }, { text: ' before you land.' }]
-          : [{ text: `${what} before you arrive.` }],
+          : [{ text: `${what}: fill it in any time before you fly.` }],
     });
   }
 

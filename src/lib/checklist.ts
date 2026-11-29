@@ -1,7 +1,7 @@
 /**
  * TRIP CHECKLIST BUILDER
  *
- * Turns a trip (1–6 stops: country + arrival date + nights) into a dated to-do
+ * Turns a trip (1 to MAX_TRIP_STOPS stops: country + arrival date + nights) into a dated to-do
  * list for one passport (and optional "I also hold" document). No page code:
  * data in, tasks out. The same function feeds the trip planner, the home page
  * preview, the copied text, the calendar file and (later) email reminders.
@@ -33,7 +33,8 @@ export const LEAD_DAYS = {
   check_with_embassy: 45,
 } as const;
 
-export const MAX_STOPS = 6;
+/** The trip stop limit lives in src/config.ts (MAX_TRIP_STOPS); re-exported here for the planner. */
+export { MAX_TRIP_STOPS as MAX_STOPS } from '../config.ts';
 
 /** One stop on the trip, as entered by the user. */
 export interface TripStop {
@@ -328,8 +329,8 @@ export function buildChecklist(input: ChecklistInput): ChecklistTask[] {
           ? `Optional: register on ${card.name}`
           : w
             ? `You can file the ${card.name} from ${win.text}`
-            : `File the ${card.name} before you arrive`,
-        detail: `${label ? `${label}.` : 'No fixed filing window.'}${caveats(w)} ${card.notes} Use only the official site; look-alike sites charge fees.`.replace(/\s+/g, ' ').trim(),
+            : `File the ${card.name}: any time before you fly`,
+        detail: `${label ? `${label}.` : 'Fill it in any time before you fly.'}${caveats(w)} ${card.notes} Use only the official site; look-alike sites charge fees.`.replace(/\s+/g, ' ').trim(),
         url: card.officialUrl,
         destinationId: dest.id,
         verified: countryVerified && card.verified,

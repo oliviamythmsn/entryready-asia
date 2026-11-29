@@ -11,6 +11,11 @@ const contactEmailCheck = {
   name: 'contact-email-check',
   hooks: {
     'astro:build:start': () => {
+      // A placeholder like report@example.com must never go live (always checked in production).
+      if (production && /example\.com/i.test(REPORT_EMAIL)) {
+        throw new Error(`REPORT_EMAIL in src/config.ts is "${REPORT_EMAIL}" (example.com placeholder). Set a real address or leave it empty.`);
+      }
+      // Optional stricter check: require a real address at all (off for now, see src/config.ts).
       if (production && REQUIRE_CONTACT_EMAIL_IN_PRODUCTION && isPlaceholderEmail(REPORT_EMAIL)) {
         throw new Error(
           `REPORT_EMAIL in src/config.ts is "${REPORT_EMAIL}". Set a real contact address before deploying (production build stopped).`,

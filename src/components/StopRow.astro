@@ -1,0 +1,69 @@
+---
+/**
+ * One stop in the trip planner: country, arrival date, nights, airport (several-airport countries),
+ * optional flight times. Used twice on /my-trip/: rendered in the HTML as the first row (so the page
+ * works before JavaScript), and inside the <template> the script copies for every stop.
+ * With idPrefix, labels are linked to their fields directly (the static first row); without it,
+ * src/scripts/planner.ts sets the ids from data-field / data-for.
+ */
+import type { Destination } from '../data/schema.ts';
+
+interface Props {
+  destinations: Destination[];
+  idPrefix?: string;
+}
+const { destinations, idPrefix } = Astro.props;
+const id = (f: string) => (idPrefix ? `${idPrefix}-${f}` : undefined);
+---
+
+<li class="stop-editor" data-stop-row>
+  <div class="stop-editor-head">
+    <h3 data-stop-title>Stop 1</h3>
+    <div class="stop-editor-tools">
+      <button type="button" class="icon-btn" data-move="-1"><span aria-hidden="true">↑</span>&nbsp;Up</button>
+      <button type="button" class="icon-btn" data-move="1"><span aria-hidden="true">↓</span>&nbsp;Down</button>
+      <button type="button" class="icon-btn icon-btn--danger" data-remove>Remove</button>
+    </div>
+  </div>
+  <div class="stop-grid">
+    <div class="field">
+      <label data-for="destinationId" for={id('destinationId')}>Country</label>
+      <select data-field="destinationId" id={id('destinationId')}>
+        <option value="">Choose a country</option>
+        {destinations.map((d) => <option value={d.id}>{d.name} ({d.mainCity})</option>)}
+      </select>
+    </div>
+    <div class="field">
+      <label data-for="arrival" for={id('arrival')}>Arrival date</label>
+      <input type="date" data-field="arrival" id={id('arrival')} />
+    </div>
+    <div class="field">
+      <label data-for="nights" for={id('nights')}>Nights</label>
+      <input type="number" inputmode="numeric" min="0" max="365" step="1" value="4" data-field="nights" id={id('nights')} />
+    </div>
+  </div>
+  <!-- Arrival airport: only shown for countries with several (time zones differ, e.g. Indonesia). -->
+  <div class="field stop-airport" data-airport-field hidden>
+    <label data-for="entryPointId" for={id('entryPointId')}>Which airport are you arriving at?</label>
+    <select data-field="entryPointId" id={id('entryPointId')}></select>
+  </div>
+  <details class="stop-times">
+    <summary>Flight times (optional): for the exact arrival-card time</summary>
+    <div class="stop-grid stop-grid--times">
+      <div class="field">
+        <label data-for="arrivalTime" for={id('arrivalTime')}>Landing time</label>
+        <input type="time" data-field="arrivalTime" data-hint="arrivalTime" id={id('arrivalTime')} />
+        <p class="field-hint" data-hint-id="arrivalTime">Local time where you land.</p>
+      </div>
+      <div class="field">
+        <label data-for="departureDate" for={id('departureDate')}>Flight departs</label>
+        <input type="date" data-field="departureDate" data-hint="departure" id={id('departureDate')} />
+      </div>
+      <div class="field">
+        <label data-for="departureTime" for={id('departureTime')}>Departure time</label>
+        <input type="time" data-field="departureTime" data-hint="departure" id={id('departureTime')} />
+      </div>
+      <p class="field-hint stop-grid-hint" data-hint-id="departure">Local time where you fly from. Useful for overnight flights.</p>
+    </div>
+  </details>
+</li>

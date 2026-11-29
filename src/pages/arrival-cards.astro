@@ -55,7 +55,7 @@ const BADGE = { required: 'Required', optional: 'Optional', none: 'Not needed' }
               <>
                 <p class="ac-name">{c.name}</p>
                 <p class="ac-when" data-ac-opens={d.id}>
-                  {windowLabel(c.window) ?? 'No fixed window: file it before you arrive.'}
+                  {windowLabel(c.window) ?? 'Fill it in any time before you fly.'}
                 </p>
                 <ExternalLink class="btn btn--small" href={c.officialUrl} text="File on {domain} (free)" />
                 {(c.officialWording || c.notes || windowToConfirm(c.window, zones).length > 0) && (

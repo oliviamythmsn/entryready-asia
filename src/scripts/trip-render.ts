@@ -115,7 +115,7 @@ export function renderStopCards(
         btn.setAttribute('aria-pressed', String(on));
         options.onRemind!(stop.id, on);
       });
-      wrap.append(btn, el('p', 'field-hint', 'Email reminders coming soon. Your choice is saved on this device.'));
+      wrap.append(btn, el('p', 'field-hint', 'Email reminders coming soon. Saved only in this browser on your device. Never sent to us.'));
       foot.append(wrap);
     }
     if (foot.childElementCount) body.append(foot);

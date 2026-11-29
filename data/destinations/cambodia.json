@@ -20,6 +20,7 @@
     "officialUrl": "https://arrival.gov.kh/",
     "window": null,
     "officialWording": "",
+    "reason": "Required — every traveller files the e-Arrival before arrival.",
     "notes": "The filing window is still to verify.",
     "verified": false,
     "lastVerified": null
@@ -89,6 +90,7 @@
         "maxStayDays": 30,
         "actionText": "No visa needed for a visit of up to 30 days.",
         "notes": "Ordinary passports (visa exemption table, 25 September 2026).",
+        "notesSourceUrl": "https://recberlin.mfaic.gov.kh/en-us/visa-exemption",
         "sourceUrl": "https://recberlin.mfaic.gov.kh/en-us/visa-exemption",
         "verified": false,
         "lastVerified": null
@@ -105,6 +107,7 @@
         "maxStayDays": 14,
         "actionText": "No visa needed for a visit of up to 14 days.",
         "notes": "Ordinary passports (visa exemption table, 25 September 2026).",
+        "notesSourceUrl": "https://recberlin.mfaic.gov.kh/en-us/visa-exemption",
         "sourceUrl": "https://recberlin.mfaic.gov.kh/en-us/visa-exemption",
         "verified": false,
         "lastVerified": null
@@ -119,6 +122,7 @@
         "maxStayDays": 15,
         "actionText": "No visa needed for a visit of up to 15 days.",
         "notes": "Ordinary passports (visa exemption table, 25 September 2026).",
+        "notesSourceUrl": "https://recberlin.mfaic.gov.kh/en-us/visa-exemption",
         "sourceUrl": "https://recberlin.mfaic.gov.kh/en-us/visa-exemption",
         "verified": false,
         "lastVerified": null

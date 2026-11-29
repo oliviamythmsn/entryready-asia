@@ -1,17 +1,21 @@
 ---
 /**
- * Country overview: every rule as a section with the passports it covers.
- * Sections come from the SAME lookup as every other page (each passport is
- * resolved and grouped by the rule that matched), so the lists always agree.
+ * Country overview, e.g. /thailand/: who needs what, for every passport.
+ *  - "Find your passport" (the same combobox as everywhere) → that passport's page for this country
+ *  - Summary bar: how many passports get each traveller-facing result
+ *  - Latest rule change as a short dated alert with "Read more"
+ *  - Passports grouped by RESULT (not by legal basis): each shows the stay and, in small text, the basis
+ *    ("tourism scheme", "bilateral agreement"…). Groups over 12 show 12 + "Show all (N)" (<details>, no JS needed).
+ * Every result comes from the SAME lookup as the rest of the site (src/lib/policy.ts).
  */
 import Chip from './Chip.astro';
-import SectionHeading from './SectionHeading.astro';
-import ListSearch from './ListSearch.astro';
-import CountryUpdates from './CountryUpdates.astro';
-import type { Destination, Passport } from '../data/schema.ts';
-import { getRule, pairPath } from '../data/load.ts';
-import { stayText } from '../lib/status.ts';
+import PassportPicker from './PassportPicker.astro';
+import ExternalLink from './ExternalLink.astro';
+import type { Destination, Passport, Status } from '../data/schema.ts';
+import { getRule, pairPath, loadData } from '../data/load.ts';
+import { STATUS_INFO } from '../lib/status.ts';
 import { formatDay, parseDay } from '../lib/dates.ts';
+import { toScriptJson } from '../data/planner-data.ts';
 import type { ResolvedRule } from '../lib/policy.ts';
 
 interface Props {
@@ -19,80 +23,124 @@ interface Props {
   passports: Passport[];
 }
 const { dest, passports } = Astro.props;
+const SHOW = 12;
 
-interface Section {
-  key: string;
-  title: string;
-  rule: ResolvedRule;
-  intro?: string;
-  members: Passport[];
+/** Small text for the legal basis of a result. */
+function basis(rule: ResolvedRule): string {
+  if (rule.needsCheck) return 'not yet confirmed';
+  const l = rule.matched.label.toLowerCase();
+  if (rule.matched.kind === 'document') return 'travel document';
+  if (l.includes('bilateral')) return 'bilateral agreement';
+  if (l.includes('trial')) return 'trial scheme';
+  if (l.includes('tourism')) return 'tourism scheme';
+  if (rule.matched.kind === 'special') return 'special arrangement';
+  if (rule.matched.kind === 'default') return 'general rule';
+  return rule.status === 'visa_free' ? 'visa exemption list' : 'official list';
 }
-const sections = new Map<string, Section>();
+
+const ORDER: Status[] = ['visa_free', 'visa_on_arrival', 'online_permit', 'evisa', 'visa_required', 'check_with_embassy'];
+const groups = new Map<Status, { p: Passport; rule: ResolvedRule }[]>(ORDER.map((s) => [s, []]));
 for (const p of passports) {
   const rule = getRule(dest, p);
-  let key = `${rule.matched.kind}:${rule.matched.id}`;
-  let title = rule.matched.label;
-  let intro: string | undefined;
-  if (rule.matched.kind === 'default') {
-    if (rule.needsCheck) {
-      key = 'needs-check';
-      title = 'Not yet confirmed';
-      intro = "We haven't confirmed which list these passports are on yet. Until we do, they are shown the general rule below. Check the official source.";
-    } else {
-      title = 'Everyone else';
-    }
-  }
-  if (!sections.has(key)) sections.set(key, { key, title, rule, intro, members: [] });
-  sections.get(key)!.members.push(p);
+  if (rule.status === 'citizen') continue;
+  groups.get(rule.status)!.push({ p, rule });
 }
-// Order: special rules, then groups in file order, then everyone else, not confirmed, documents.
-const order = (s: Section) =>
-  s.key.startsWith('special:') ? 0 : s.key.startsWith('group:') ? 1 : s.key === 'default:default' ? 2 : s.key === 'needs-check' ? 3 : 4;
-const list = [...sections.values()].sort((a, b) => order(a) - order(b));
-const day = (iso: string) => formatDay(parseDay(iso)!);
-const searchText = (p: Passport) => [p.name, ...p.commonAliases].join(' ');
+for (const list of groups.values()) list.sort((a, b) => a.p.name.localeCompare(b.p.name, 'en'));
+const total = [...groups.values()].reduce((n, l) => n + l.length, 0);
+const notConfirmed = dest.needsCheck.length;
+const stay = (r: ResolvedRule) => (r.maxStayDays ? `${r.maxStayDays} days` : r.status === 'visa_free' ? 'stay set on arrival' : '');
+
+const latest = loadData().ruleChanges.find((c) => c.country === dest.id);
+const slugs = Object.fromEntries(passports.map((p) => [p.id, p.slug]));
 ---
 
 <div class="wrap page">
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <ol>
-      <li><a href="/">Visa check</a></li>
+      <li><a href="/">Home</a></li>
       <li><span aria-current="page">{dest.name}</span></li>
     </ol>
   </nav>
   <h1>{dest.name} entry requirements by passport</h1>
-  <p class="page-intro">
-    Find your passport to see whether you need a visa for {dest.name}. Every list below is a first draft
-    that has not yet been verified against the official sources.
-  </p>
 
-  <ListSearch label="Find your passport" placeholder="e.g. United Kingdom, Korea, Hong Kong" />
+  <form class="overview-find" data-overview-find data-dest={dest.id} action="/passports/" method="get" novalidate>
+    <PassportPicker id="overview-passport" label="Find your passport" passports={passports} placeholder="Type your passport" />
+    <button type="submit" class="btn">Show my rules</button>
+    <script type="application/json" is:inline data-slugs set:html={toScriptJson(slugs)} />
+  </form>
 
-  <CountryUpdates dest={dest} />
+  <!-- Summary bar: count per result -->
+  <section class="summary-bar" aria-label="Summary">
+    <div class="summary-track" aria-hidden="true">
+      {
+        ORDER.filter((s) => groups.get(s)!.length).map((s) => (
+          <span class={`summary-seg summary-seg--${STATUS_INFO[s].tone}`} style={`flex-grow:${groups.get(s)!.length}`} />
+        ))
+      }
+    </div>
+    <ul class="summary-counts">
+      {
+        ORDER.filter((s) => groups.get(s)!.length).map((s) => (
+          <li>
+            <a href={`#status-${s}`}>
+              <Chip status={s} /> <strong>{groups.get(s)!.length}</strong>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="small muted">
+      {total} passports and travel documents.{notConfirmed > 0 && ` ${notConfirmed} not yet confirmed: they show the general rule.`}
+    </p>
+  </section>
 
   {
-    list.map((s) => (
-      <section class="section overview-section" data-search-section aria-labelledby={`sec-${s.key.replace(/[^a-z0-9]/g, '-')}`}>
-        <SectionHeading id={`sec-${s.key.replace(/[^a-z0-9]/g, '-')}`} title={`${s.title} (${s.members.length})`} />
-        <div class="overview-rule">
-          <Chip status={s.rule.status} />
-          <strong>{stayText(s.rule.maxStayDays, s.rule.status)}</strong>
-          {s.rule.expiresOn && <span class="badge badge--unverified">This rule ends on {day(s.rule.expiresOn)}</span>}
-        </div>
-        {s.intro && <p class="muted">{s.intro}</p>}
-        <p>{s.rule.actionText}</p>
-        <ul class="passport-list">
-          {s.members.map((p) => (
-            <li data-search={searchText(p)}>
-              <a href={pairPath(p, dest)}>{p.name}</a>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))
+    latest && (
+      <div class="change-alert" role="note">
+        <p>
+          <strong>{formatDay(parseDay(latest.date)!)}:</strong> {latest.title}
+        </p>
+        <details>
+          <summary>Read more</summary>
+          <p>{latest.detail}</p>
+          <p>
+            <ExternalLink href={latest.sourceUrl} text="Official source: {domain}" />
+          </p>
+        </details>
+      </div>
+    )
+  }
+
+  {
+    ORDER.filter((s) => groups.get(s)!.length).map((s) => {
+      const list = groups.get(s)!;
+      const item = ({ p, rule }: { p: Passport; rule: ResolvedRule }) => (
+        <li>
+          <a href={pairPath(p, dest)}>{p.name}</a>
+          <span class="ov-meta">
+            {stay(rule) && <span class="ov-stay">{stay(rule)}</span>}
+            <span class="ov-basis">{basis(rule)}</span>
+          </span>
+        </li>
+      );
+      return (
+        <section class="section overview-section" id={`status-${s}`} aria-labelledby={`h-${s}`}>
+          <h2 id={`h-${s}`} class="overview-heading">
+            <Chip status={s} /> <span>{list.length} passports</span>
+          </h2>
+          <ul class="passport-list passport-list--rich">{list.slice(0, SHOW).map(item)}</ul>
+          {list.length > SHOW && (
+            <details class="show-all">
+              <summary>Show all ({list.length})</summary>
+              <ul class="passport-list passport-list--rich">{list.slice(SHOW).map(item)}</ul>
+            </details>
+          )}
+        </section>
+      );
+    })
   }
 </div>
 
 <script>
-  import '../scripts/changes.ts';
+  import '../scripts/dest-overview.ts';
 </script>

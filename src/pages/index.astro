@@ -18,7 +18,7 @@ import DocsDialog from '../components/DocsDialog.astro';
 import { loadData, getRule, pairPath } from '../data/load.ts';
 import { buildClientData, toScriptJson } from '../data/planner-data.ts';
 import { stayText } from '../lib/status.ts';
-import { SITE_NAME, HERO_HEADING } from '../config.ts';
+import { SITE_NAME, HERO_HEADING, MAX_TRIP_STOPS } from '../config.ts';
 
 const data = loadData();
 const { passports, destinations, ruleChanges } = data;
@@ -81,7 +81,7 @@ const heading = HERO_HEADING.replace('{count}', String(destinations.length));
         <li>
           <a class="entry-card" href="/my-trip/">
             <strong>Plan a multi-country trip</strong>
-            <span>One dated checklist for every stop.</span>
+            <span>Up to {MAX_TRIP_STOPS} stops, one dated checklist.</span>
           </a>
         </li>
       </ul>

@@ -26,10 +26,18 @@
       "systemTimezone": null
     },
     "officialWording": "",
+    "reason": "Required — foreign visitors register before arrival; some travellers may be exempt.",
     "notes": "Free of charge. Some travellers (for example Singapore citizens) may be exempt (to verify).",
     "verified": false,
     "lastVerified": null
   },
+  "comingChanges": [
+    {
+      "date": "2027-01-01",
+      "text": "Indian nationals need an eVISA again for social visits (the visa exemption ends on 31 December 2026).",
+      "sourceUrl": "https://malaysiavisa.imi.gov.my/assets/faq/nationalities-exempted.html"
+    }
+  ],
   "passportValidityMonths": 6,
   "onwardTicket": {
     "rule": "may_be_asked",
@@ -169,6 +177,7 @@
         "maxStayDays": null,
         "actionText": "Apply for a Malaysia eVISA online before travel (social visits).",
         "notes": "One of the 31 nationalities for which eVISA is compulsory. Many may enter by air only. Afghanistan: visa approval letter (VDR) first. India: exempt until 31 December 2026.",
+        "notesSourceUrl": "https://malaysiavisa.imi.gov.my/assets/faq/nationalities-exempted.html",
         "sourceUrl": "https://malaysiavisa.imi.gov.my/assets/faq/nationalities-exempted.html",
         "applyUrl": "https://malaysiavisa.imi.gov.my/",
         "verified": false,
@@ -184,6 +193,7 @@
         "maxStayDays": 14,
         "actionText": "No visa needed for a social visit of up to 14 days. With an eVISA you can stay up to 30 days.",
         "notes": "Effective 1 October 2025.",
+        "notesSourceUrl": "https://malaysiavisa.imi.gov.my/assets/faq/nationalities-exempted.html",
         "sourceUrl": "https://malaysiavisa.imi.gov.my/assets/faq/nationalities-exempted.html",
         "verified": false,
         "lastVerified": null
@@ -309,6 +319,7 @@
         "maxStayDays": null,
         "actionText": "No visa needed for a social visit. The officer sets your length of stay on arrival.",
         "notes": "Not on the list of nationalities that need an eVISA. The official list does not give the length of stay for each country.",
+        "notesSourceUrl": "https://www.imi.gov.my/index.php/en/main-services/visa/visa-requirement-by-country/",
         "sourceUrl": "https://www.imi.gov.my/index.php/en/main-services/visa/visa-requirement-by-country/",
         "verified": false,
         "lastVerified": null
@@ -348,6 +359,7 @@
         "maxStayDays": 30,
         "actionText": "No visa needed for a visit of up to 30 days. Submit the MDAC within 3 days before arrival.",
         "notes": "Ends 31 December 2026. After that, Indian nationals need an eVISA.",
+        "notesSourceUrl": "https://malaysiavisa.imi.gov.my/assets/faq/nationalities-exempted.html",
         "sourceUrl": "https://malaysiavisa.imi.gov.my/assets/faq/nationalities-exempted.html",
         "verified": false,
         "lastVerified": null,
@@ -363,6 +375,7 @@
         "maxStayDays": 30,
         "actionText": "No visa needed for a social visit of up to 30 days per entry (ordinary or public affairs passport valid at least 6 months).",
         "notes": "From 1 September 2026. Multiple Entry Visas are no longer needed.",
+        "notesSourceUrl": "https://malaysiavisa.imi.gov.my/faq/",
         "sourceUrl": "https://malaysiavisa.imi.gov.my/faq/",
         "verified": false,
         "lastVerified": null

@@ -130,8 +130,10 @@ const ruleFields = {
   maxStayDays: z.number().int().positive().nullable(),
   /** One or two sentences: what the traveller must do. */
   actionText: z.string().min(5),
-  /** Extra details, exceptions and caveats (can be empty ""). */
+  /** Extra details, exceptions and caveats (can be empty ""). Shown ONLY when notesSourceUrl is set. */
   notes: z.string(),
+  /** The official page the notes come from. Without it the notes are not shown (check-data lists them). */
+  notesSourceUrl: httpsUrl.optional(),
   /** The official page this rule comes from. */
   sourceUrl: httpsUrl,
   /**
@@ -235,6 +237,7 @@ export const ConcessionSchema = z
     /** Short plain-language conditions, e.g. "Visa must be valid on arrival". */
     conditions: z.array(z.string().min(5)).min(1),
     notes: z.string(),
+    notesSourceUrl: httpsUrl.optional(),
     sourceUrl: httpsUrl,
     applyUrl: httpsUrl
       .refine((u) => isOfficialGovUrl(u), { message: 'applyUrl must be an official government site (see OFFICIAL_DOMAIN_SUFFIXES)' })
@@ -354,13 +357,21 @@ export const DestinationSchema = z
          * "" = not copied yet (the site then says so; check-data lists it).
          */
         officialWording: z.string(),
-        /** Our own short notes (cost, exemptions…). Not official wording. */
+        /** Plain reason shown with Required / Optional, e.g. "Optional — you can use paper forms instead". */
+        reason: z.string().optional(),
+        /** Our own short notes (cost, exemptions…). Shown ONLY when notesSourceUrl is set. */
         notes: z.string(),
+        notesSourceUrl: httpsUrl.optional(),
         /** true ONLY after a human checked the card and its window. Claude never sets this. */
         verified: z.boolean(),
         lastVerified: isoDate.nullable(),
       })
       .superRefine(verifiedNeedsDate),
+
+    /** Announced future changes: shown as "Coming changes" with the date and source. */
+    comingChanges: z
+      .array(z.strictObject({ date: isoDate, text: z.string().min(5), sourceUrl: httpsUrl }))
+      .optional(),
 
     /** Passport must be valid for this many months after arrival. 0 = for the whole stay. */
     passportValidityMonths: z.number().int().min(0).max(24),

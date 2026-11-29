@@ -1,20 +1,22 @@
 ---
 /**
- * MY TRIP (/my-trip/; /trip-planner/ redirects here): 1–6 stops → ONE combined timeline in date
- * order across all stops, with Done checkboxes, "Add to calendar (.ics)" and "Copy checklist".
- * "Add to my trip" on country pages adds stops here.
- * Logic: src/lib/checklist.ts (rules), src/lib/ics.ts (calendar),
- * src/scripts/trip-render.ts (cards), src/scripts/planner.ts (this page).
- * The trip is saved in the visitor's browser only.
+ * MY TRIP (/my-trip/; /trip-planner/ redirects here). A 3-step flow with a progress indicator:
+ *   1. Where are you going: stops (the first row is in the HTML; prefilled in the browser from the last
+ *      country page viewed and the saved arrival date), "Add another stop", "Try an example trip"
+ *   2. Your passport: passport, expiry, "Do you have a visa or residence card from another country?"
+ *   3. Your checklist: ONE date-ordered timeline across all stops, Done checkboxes,
+ *      Add to calendar (.ics), Copy checklist, Share link (the trip encoded in the URL hash; no server)
+ * Without JavaScript all three steps show one after another.
+ * Logic: src/lib/checklist.ts, src/lib/ics.ts, src/scripts/planner.ts. Saved in this browser only.
  */
 import Base from '../layouts/Base.astro';
 import PassportPicker from '../components/PassportPicker.astro';
-import SectionHeading from '../components/SectionHeading.astro';
-import { loadData } from '../data/load.ts';
-import { buildClientData, toScriptJson } from '../data/planner-data.ts';
+import StopRow from '../components/StopRow.astro';
 import DocsLauncher from '../components/DocsLauncher.astro';
 import DocsDialog from '../components/DocsDialog.astro';
-import { MAX_STOPS } from '../lib/checklist.ts';
+import { loadData } from '../data/load.ts';
+import { buildClientData, toScriptJson } from '../data/planner-data.ts';
+import { MAX_TRIP_STOPS } from '../config.ts';
 
 const data = loadData();
 const { passports, destinations } = data;
@@ -22,57 +24,47 @@ const { passports, destinations } = data;
 
 <Base
   title="My trip: one dated checklist for every stop"
-  description="Add up to six stops in Asia and get one dated checklist: visas, arrival cards, passport checks and tickets. Add it to your calendar or copy it."
+  description={`Add up to ${MAX_TRIP_STOPS} stops in Asia and get one dated checklist: visas, arrival cards, passport checks and tickets. Add it to your calendar, copy it or share it.`}
 >
-  <div class="wrap page">
+  <div class="wrap page trip-page">
     <h1>My trip</h1>
     <p class="page-intro">
-      Up to <strong>{MAX_STOPS} stops</strong>. One checklist, in date order.<br />
-      Saved on this device only.
+      Up to <strong>{MAX_TRIP_STOPS} stops</strong>. One checklist, in date order.<br />
+      Saved only in this browser on your device. Never sent to us.
     </p>
 
-    <noscript>
-      <div class="notice notice--warn notice-block">
-        <p>The trip planner needs JavaScript. You can still open each country page from the home page.</p>
+    <!-- Progress indicator -->
+    <ol class="steps-nav" aria-label="Trip planner steps" data-steps-nav>
+      <li><a href="#step-1" data-step-link="1" aria-current="step"><span class="steps-num">1</span> Where are you going</a></li>
+      <li><a href="#step-2" data-step-link="2"><span class="steps-num">2</span> Your passport</a></li>
+      <li><a href="#step-3" data-step-link="3"><span class="steps-num">3</span> Your checklist</a></li>
+    </ol>
+
+    <!-- Shared trip from a link (#trip=…): asks before replacing the saved trip -->
+    <div class="confirm-box" data-share-confirm hidden role="group" aria-labelledby="share-confirm-text">
+      <p id="share-confirm-text">Open the shared trip? It replaces the trip saved in this browser.</p>
+      <div class="planner-actions" style="margin:0">
+        <button type="button" class="btn" data-share-yes>Open the shared trip</button>
+        <button type="button" class="btn btn--outline" data-share-no>Keep my trip</button>
       </div>
-    </noscript>
+    </div>
 
-    <form id="planner" class="panel" novalidate aria-label="Traveller details">
-      <div class="trip-settings">
-        <div>
-          <PassportPicker id="planner-passport" label="Your passport" passports={passports} selected="hk" />
-          <DocsLauncher />
-        </div>
-        <div class="field">
-          <label for="planner-expiry">Passport expiry date</label>
-          <input id="planner-expiry" type="date" />
-          <p class="field-hint">Optional. Checked against every country's rule.</p>
-        </div>
+    <!-- STEP 1 -->
+    <section class="trip-step" id="step-1" data-step="1" aria-labelledby="step-1-heading">
+      <h2 id="step-1-heading" tabindex="-1">1. Where are you going?</h2>
+      <p class="empty-note" data-empty>
+        <strong>No stops yet.</strong> Choose a country and your arrival date.
+        <button type="button" class="link-btn" data-example>Try an example trip</button>
+      </p>
+      <ol class="stop-editor-list" data-stop-list>
+        <StopRow destinations={destinations} idPrefix="first" />
+      </ol>
+      <div class="planner-actions" data-stop-actions>
+        <button type="button" class="btn btn--outline" data-add>+ Add another stop</button>
+        <button type="button" class="link-btn" data-example>Try an example trip</button>
+        <button type="button" class="link-btn" data-clear>Clear trip</button>
       </div>
-    </form>
-
-    <!-- Other visas or residence: checked against each stop's arrival date -->
-
-    <section class="section" aria-labelledby="stops-heading">
-      <SectionHeading id="stops-heading" title="Your stops">
-        <p class="muted" data-stop-count></p>
-      </SectionHeading>
-
-      <div class="empty-trip" data-empty hidden>
-        <h2>No stops yet</h2>
-        <p>Add the countries you're visiting and your arrival dates.<br />You'll get one dated checklist for the whole trip.</p>
-        <div class="planner-actions">
-          <button type="button" class="btn" data-add-first>Add your first stop</button>
-          <button type="button" class="btn btn--outline" data-example>Try Bangkok, Hanoi, Tokyo</button>
-        </div>
-      </div>
-
-      <ol class="stop-editor-list" data-stop-list></ol>
-
-      <div class="planner-actions" data-stop-actions hidden>
-        <button type="button" class="btn btn--outline" data-add>+ Add a stop</button>
-        <button type="button" class="btn btn--outline" data-clear>Clear trip</button>
-      </div>
+      <p class="muted" data-stop-count></p>
       <div class="confirm-box" data-confirm hidden role="group" aria-labelledby="confirm-text">
         <p id="confirm-text">Clear all stops and dates? This can't be undone.</p>
         <div class="planner-actions" style="margin:0">
@@ -81,73 +73,63 @@ const { passports, destinations } = data;
         </div>
       </div>
       <p class="sr-only" aria-live="polite" data-announce></p>
+      <div class="step-nav-buttons">
+        <button type="button" class="btn" data-go="2">Next: your passport</button>
+      </div>
     </section>
 
-    <section class="section" data-results hidden aria-labelledby="checklist-heading">
-      <SectionHeading id="checklist-heading" title="Your checklist" intro="In date order, across all stops. Tick each one off as you go." />
-      <div class="result-actions">
-        <button type="button" class="btn" data-ics>Add to calendar (.ics)</button>
-        <button type="button" class="btn btn--outline" data-copy>Copy checklist</button>
-        <span class="muted small" aria-live="polite" data-action-status></span>
+    <!-- STEP 2 -->
+    <section class="trip-step" id="step-2" data-step="2" aria-labelledby="step-2-heading">
+      <h2 id="step-2-heading" tabindex="-1">2. Your passport</h2>
+      <form id="planner" novalidate aria-label="Your passport">
+        <div class="trip-settings">
+          <PassportPicker id="planner-passport" label="Passport or travel document" passports={passports} selected="hk" />
+          <div class="field">
+            <label for="planner-expiry">Passport expiry date <span class="optional">(optional)</span></label>
+            <input id="planner-expiry" type="date" aria-describedby="expiry-hint" />
+            <p class="field-hint" id="expiry-hint">Checked against every country's rule.</p>
+          </div>
+        </div>
+      </form>
+      <div class="other-docs-question">
+        <p><strong>Do you have a visa or residence card from another country?</strong><br />It can change your results.</p>
+        <button type="button" class="btn btn--outline btn--small" data-docs-check>Yes, add it</button>
+        <DocsLauncher />
       </div>
-      <ol class="timeline" data-timeline aria-labelledby="checklist-heading"></ol>
+      <div class="step-nav-buttons">
+        <button type="button" class="btn btn--outline" data-go="1">Back</button>
+        <button type="button" class="btn" data-go="3">Next: see my checklist</button>
+      </div>
     </section>
-    <p class="muted" data-incomplete hidden>Choose a country and an arrival date to see your checklist.</p>
+
+    <!-- STEP 3 -->
+    <section class="trip-step" id="step-3" data-step="3" aria-labelledby="step-3-heading">
+      <h2 id="step-3-heading" tabindex="-1">3. Your checklist</h2>
+      <p class="muted" data-incomplete>Choose a country and an arrival date in step 1 to see your checklist.</p>
+      <div data-results hidden>
+        <p class="muted">In date order, across all stops. Tick each one off as you go.</p>
+        <div class="result-actions">
+          <button type="button" class="btn" data-ics>Add to calendar (.ics)</button>
+          <button type="button" class="btn btn--outline" data-copy>Copy checklist</button>
+          <button type="button" class="btn btn--outline" data-share>Share link</button>
+        </div>
+        <div class="share-box" data-share-box hidden>
+          <label for="share-url">Link to this trip</label>
+          <input id="share-url" type="text" readonly data-share-url />
+          <p class="field-hint">Anyone with the link sees your stops and passport type. Your expiry date and other visas are not included.</p>
+        </div>
+        <p class="muted small" aria-live="polite" data-action-status></p>
+        <ol class="timeline" data-timeline aria-labelledby="step-3-heading"></ol>
+      </div>
+      <div class="step-nav-buttons">
+        <button type="button" class="btn btn--outline" data-go="2">Back</button>
+      </div>
+    </section>
   </div>
 
   <!-- One stop editor. The script copies this for each stop. -->
   <template id="stop-template">
-    <li class="stop-editor">
-      <div class="stop-editor-head">
-        <h3 data-stop-title>Stop</h3>
-        <div class="stop-editor-tools">
-          <button type="button" class="icon-btn" data-move="-1"><span aria-hidden="true">↑</span>&nbsp;Up</button>
-          <button type="button" class="icon-btn" data-move="1"><span aria-hidden="true">↓</span>&nbsp;Down</button>
-          <button type="button" class="icon-btn icon-btn--danger" data-remove>Remove</button>
-        </div>
-      </div>
-      <div class="stop-grid">
-        <div class="field">
-          <label data-for="destinationId">Country</label>
-          <select data-field="destinationId">
-            <option value="">Choose a country</option>
-            {destinations.map((d) => <option value={d.id}>{d.name} ({d.mainCity})</option>)}
-          </select>
-        </div>
-        <div class="field">
-          <label data-for="arrival">Arrival date</label>
-          <input type="date" data-field="arrival" />
-        </div>
-        <div class="field">
-          <label data-for="nights">Nights</label>
-          <input type="number" inputmode="numeric" min="0" max="365" step="1" data-field="nights" />
-        </div>
-      </div>
-      <!-- Arrival airport: only shown for countries with several (time zones differ, e.g. Indonesia). -->
-      <div class="field stop-airport" data-airport-field hidden>
-        <label data-for="entryPointId">Which airport are you arriving at?</label>
-        <select data-field="entryPointId"></select>
-      </div>
-      <!-- Flight times: optional, used for the exact arrival-card opening time. -->
-      <div class="stop-grid stop-grid--times">
-        <div class="field">
-          <label data-for="arrivalTime">Landing time <span class="optional">(optional)</span></label>
-          <input type="time" data-field="arrivalTime" data-hint="arrivalTime" />
-          <p class="field-hint" data-hint-id="arrivalTime">Local time where you land.</p>
-        </div>
-        <div class="field">
-          <label data-for="departureDate">Flight departs <span class="optional">(optional)</span></label>
-          <input type="date" data-field="departureDate" data-hint="departure" />
-        </div>
-        <div class="field">
-          <label data-for="departureTime">Departure time <span class="optional">(optional)</span></label>
-          <input type="time" data-field="departureTime" data-hint="departure" />
-        </div>
-        <p class="field-hint stop-grid-hint" data-hint-id="departure">
-          Departure in local time where you fly from. Useful for overnight flights; leave empty if you're not sure.
-        </p>
-      </div>
-    </li>
+    <StopRow destinations={destinations} />
   </template>
 
   <DocsDialog />

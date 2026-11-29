@@ -14,6 +14,7 @@ import { linkDomain } from '../lib/links.ts';
 import { chipHtml } from './rule-view.ts';
 import { addStopToTrip } from './trip-store.ts';
 import { refreshTripBar } from './trip-bar.ts';
+import { MAX_TRIP_STOPS } from '../config.ts';
 
 interface PageData {
   passportId: string;
@@ -52,6 +53,8 @@ if (el) {
     }
   };
 
+  // Remember the last viewed country (the trip planner prefills its first stop with it).
+  store.set('entryready:destination', page.dest.id);
   const dateInput = document.getElementById('arrive-input') as HTMLInputElement;
   const fromUrl = new URL(location.href).searchParams.get('arrive');
   const valid = (d: string | null) => Boolean(d && /^\d{4}-\d{2}-\d{2}$/.test(d) && parseDay(d));
@@ -147,7 +150,7 @@ if (el) {
     }
     const r = addStopToTrip(page.dest.id, arrival, entryPoint() ?? undefined);
     status.replaceChildren(
-      r.full ? 'Your trip already has 6 stops. ' : r.added ? `Added to my trip (${r.count} stop${r.count === 1 ? '' : 's'}). ` : 'Already in my trip. ',
+      r.full ? `Your trip already has ${MAX_TRIP_STOPS} stops. ` : r.added ? `Added to my trip (${r.count} stop${r.count === 1 ? '' : 's'}). ` : 'Already in my trip. ',
       Object.assign(document.createElement('a'), { href: '/my-trip/', textContent: 'View my trip →' }),
     );
     refreshTripBar();

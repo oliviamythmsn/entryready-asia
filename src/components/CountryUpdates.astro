@@ -8,23 +8,27 @@ import type { Destination } from '../data/schema.ts';
 
 interface Props {
   dest: Destination;
+  /** Hide the per-item "Not yet verified" badges (the page has one trust banner). */
+  hideBadges?: boolean;
 }
-const { dest } = Astro.props;
+const { dest, hideBadges = false } = Astro.props;
 const { ruleChanges, borderReports, destinations } = loadData();
 const changes = ruleChanges.filter((c) => c.country === dest.id);
 const reports = borderReports.filter((r) => r.country === dest.id);
 ---
 
+{(changes.length > 0 || reports.length > 0) && (
 <section class="section country-updates" aria-label={`${dest.name}: rule changes and traveller reports`}>
-  <div>
+  {changes.length > 0 && <div>
     <SectionHeading id={`changes-${dest.id}`} title={`Latest rule change for ${dest.name}`} />
     <ChangeList
+      hideBadges={hideBadges}
       changes={changes.slice(0, 1)}
       destinations={destinations}
       empty={`No rule changes recorded for ${dest.name} yet.`}
     />
     <p><a class="text-link" href={`/rule-changes/?country=${dest.id}`}>All rule changes for {dest.name} →</a></p>
-  </div>
+  </div>}
   {
     reports.length > 0 && (
       <div>
@@ -34,3 +38,4 @@ const reports = borderReports.filter((r) => r.country === dest.id);
     )
   }
 </section>
+)}

@@ -1,6 +1,6 @@
 /**
  * Browser code for the trip planner page.
- * - Stop editor: add (up to 6), remove, move up/down; keyboard focus follows each action
+ * - Stop editor: add (up to MAX_STOPS), remove, move up/down; keyboard focus follows each action
  * - Empty state with an example trip
  * - Rebuilds the combined date-ordered checklist on every change
  * - Copy as text, download a calendar (.ics) file
@@ -32,13 +32,14 @@ const expiryInput = $<HTMLInputElement>('#planner-expiry');
 const stopList = $<HTMLOListElement>('[data-stop-list]');
 const template = $<HTMLTemplateElement>('#stop-template');
 const emptyBox = $<HTMLElement>('[data-empty]');
-const stopActions = $<HTMLElement>('[data-stop-actions]');
 const addBtn = $<HTMLButtonElement>('[data-add]');
 const clearBtn = $<HTMLButtonElement>('[data-clear]');
 const confirmBox = $<HTMLElement>('[data-confirm]');
 const announce = $<HTMLElement>('[data-announce]');
 const stopCount = $<HTMLElement>('[data-stop-count]');
 const results = $<HTMLElement>('[data-results]');
+const shareBox = $<HTMLElement>('[data-share-box]');
+const shareUrl = $<HTMLInputElement>('[data-share-url]');
 const incomplete = $<HTMLElement>('[data-incomplete]');
 const timeline = $<HTMLOListElement>('[data-timeline]');
 const actionStatus = $<HTMLElement>('[data-action-status]');
@@ -123,11 +124,35 @@ function renderEditors() {
   });
 
   const count = trip.stops.length;
-  emptyBox.hidden = count > 0;
-  stopActions.hidden = count === 0;
   addBtn.disabled = count >= MAX_STOPS;
-  addBtn.textContent = count >= MAX_STOPS ? `Maximum ${MAX_STOPS} stops` : '+ Add a stop';
+  addBtn.textContent = count >= MAX_STOPS ? `Maximum ${MAX_STOPS} stops` : '+ Add another stop';
   stopCount.textContent = count ? `${count} of ${MAX_STOPS} stops` : '';
+  refreshEmpty();
+}
+
+/** Clear empty state: shown while no stop has a country yet. */
+function refreshEmpty() {
+  emptyBox.hidden = trip.stops.some((s) => s.destinationId);
+}
+
+/** A blank first stop, prefilled from the last country page viewed and the saved arrival date. */
+function firstStop(): TripStop {
+  const read = (k: string) => {
+    try {
+      return localStorage.getItem(k) ?? '';
+    } catch {
+      return '';
+    }
+  };
+  const dest = read('entryready:destination');
+  const arrive = read('entryready:arrive');
+  return {
+    id: newStopId(),
+    destinationId: data.destinations[dest] ? dest : '',
+    arrival: parseDay(arrive) && arrive >= toDay(todayDay()) ? arrive : '',
+    nights: 4,
+    remind: false,
+  };
 }
 
 const focusIn = (stopId: string, selector: string) =>
@@ -160,7 +185,7 @@ function removeStop(id: string) {
   update();
   const next = trip.stops[i] ?? trip.stops[i - 1];
   if (next) focusIn(next.id, '[data-field="destinationId"]');
-  else $<HTMLElement>('[data-add-first]').focus();
+  else addBtn.focus();
   announce.textContent = `${gone!.destinationId ? destName(gone!.destinationId) : 'Stop'} removed.`;
 }
 
@@ -222,7 +247,9 @@ function update() {
 
   const complete = trip.stops.filter((s) => isCompleteStop(s, data.destinations));
   results.hidden = complete.length === 0;
-  incomplete.hidden = complete.length > 0 || trip.stops.length === 0;
+  incomplete.hidden = complete.length > 0;
+  shareBox.hidden = true;
+  refreshEmpty();
   actionStatus.textContent = '';
   if (!complete.length) return;
 
@@ -291,22 +318,101 @@ $<HTMLButtonElement>('[data-confirm-no]').addEventListener('click', () => {
 });
 $<HTMLButtonElement>('[data-confirm-yes]').addEventListener('click', () => {
   trip = emptyTrip();
+  trip.stops.push({ ...firstStop(), destinationId: '', arrival: '' });
   expiryInput.value = '';
   confirmBox.hidden = true;
   renderEditors();
   update();
-  $<HTMLElement>('[data-add-first]').focus();
+  focusIn(trip.stops[0]!.id, '[data-field="destinationId"]');
   announce.textContent = 'Trip cleared.';
 });
 confirmBox.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') $<HTMLButtonElement>('[data-confirm-no]').click();
 });
 
+/* ---------- Steps (progress indicator) ---------- */
+
+const stepLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-step-link]')];
+function showStep(n: number, { focus = true } = {}) {
+  document.querySelectorAll<HTMLElement>('[data-step]').forEach((el) => (el.hidden = el.dataset.step !== String(n)));
+  stepLinks.forEach((a) => {
+    if (a.dataset.stepLink === String(n)) a.setAttribute('aria-current', 'step');
+    else a.removeAttribute('aria-current');
+  });
+  if (focus) document.getElementById(`step-${n}-heading`)?.focus();
+}
+stepLinks.forEach((a) =>
+  a.addEventListener('click', (e) => {
+    e.preventDefault();
+    showStep(Number(a.dataset.stepLink));
+  }),
+);
+document.querySelectorAll<HTMLButtonElement>('[data-go]').forEach((b) => b.addEventListener('click', () => showStep(Number(b.dataset.go))));
+
+/* ---------- Share link: the trip in the URL hash (#trip=…), never sent to a server ---------- */
+
+type SharedStop = [string, string, number, string?];
+const toBase64Url = (s: string) => btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromBase64Url = (s: string) => decodeURIComponent(escape(atob(s.replace(/-/g, '+').replace(/_/g, '/'))));
+
+$<HTMLButtonElement>('[data-share]').addEventListener('click', async () => {
+  const stops: SharedStop[] = trip.stops
+    .filter((s) => isCompleteStop(s, data.destinations))
+    .map((s) => (s.entryPointId ? [s.destinationId, s.arrival, s.nights, s.entryPointId] : [s.destinationId, s.arrival, s.nights]));
+  // Only the stops and the passport type: no expiry date, no other visas.
+  const url = `${location.origin}/my-trip/#trip=${toBase64Url(JSON.stringify({ p: currentPassport().id, s: stops }))}`;
+  shareUrl.value = url;
+  shareBox.hidden = false;
+  try {
+    await navigator.clipboard.writeText(url);
+    actionStatus.textContent = 'Link copied. Anyone with it can open this trip.';
+  } catch {
+    shareUrl.select();
+    actionStatus.textContent = 'Copy the link below.';
+  }
+});
+
+/** A trip from a shared link, or null. */
+function sharedTrip(): { p: string; s: SharedStop[] } | null {
+  const m = location.hash.match(/^#trip=([A-Za-z0-9_-]+)$/);
+  if (!m) return null;
+  try {
+    const t = JSON.parse(fromBase64Url(m[1]!));
+    if (!t || !Array.isArray(t.s)) return null;
+    const stops = (t.s as unknown[])
+      .filter((x): x is SharedStop => Array.isArray(x) && typeof x[0] === 'string' && data.destinations[x[0]] !== undefined && Boolean(parseDay(String(x[1]))))
+      .slice(0, MAX_STOPS);
+    return stops.length ? { p: passportsById.has(t.p) ? t.p : '', s: stops } : null;
+  } catch {
+    return null;
+  }
+}
+
+function openShared(shared: { p: string; s: SharedStop[] }) {
+  trip.stops = shared.s.map(([destinationId, arrival, nights, entryPointId]) => ({
+    id: newStopId(),
+    destinationId,
+    arrival,
+    nights: Math.max(0, Math.round(Number(nights) || 0)),
+    remind: false,
+    ...(entryPointId ? { entryPointId } : {}),
+  }));
+  trip.doneTasks = [];
+  if (shared.p) {
+    passportSelect.value = shared.p;
+    passportSelect.dispatchEvent(new Event('change'));
+  }
+  renderEditors();
+  update();
+  history.replaceState(null, '', location.pathname);
+  showStep(3);
+  announce.textContent = 'Shared trip opened.';
+}
+
 /* ---------- Start ---------- */
 
 addBtn.addEventListener('click', addStop);
-$<HTMLButtonElement>('[data-add-first]').addEventListener('click', addStop);
-$<HTMLButtonElement>('[data-example]').addEventListener('click', exampleTrip);
+document.querySelectorAll<HTMLButtonElement>('[data-example]').forEach((b) => b.addEventListener('click', exampleTrip));
 passportSelect.addEventListener('change', () => {
   docsUI?.setPassport(currentPassport());
   update();
@@ -323,5 +429,26 @@ if (savedPassport && passportsById.has(savedPassport)) {
 }
 // Other visas or residence (saved in this browser only); any change rebuilds the checklist.
 docsUI = initDocsController({ data, passport: currentPassport(), onChange: () => update() });
+// Always at least one stop row (the HTML already shows one; this one may be prefilled).
+if (!trip.stops.length) trip.stops.push(firstStop());
 renderEditors();
 update();
+showStep(1, { focus: false });
+
+const shared = sharedTrip();
+if (shared) {
+  const mine = trip.stops.some((s) => s.destinationId);
+  if (!mine) openShared(shared);
+  else {
+    const box = $<HTMLElement>('[data-share-confirm]');
+    box.hidden = false;
+    $<HTMLButtonElement>('[data-share-yes]').addEventListener('click', () => {
+      box.hidden = true;
+      openShared(shared);
+    });
+    $<HTMLButtonElement>('[data-share-no]').addEventListener('click', () => {
+      box.hidden = true;
+      history.replaceState(null, '', location.pathname);
+    });
+  }
+}

@@ -47,7 +47,12 @@ The owner is a beginner. Explain commands before running them, use plain languag
   "Get a visa from the embassy before you go": `verdict()` in `src/lib/status.ts`; chip labels in STATUS_INFO;
   "What's this?" texts in `whatsThis()`). Short sentences, bold dates and numbers, one idea per line.
   Say "free" once per button. Missing official wording is listed by check-data, never shown in the UI.
-- Contact email: `REPORT_EMAIL` in `src/config.ts` (the one place). Empty/placeholder = contact links hidden;
+- Config flags in `src/config.ts`: `MAX_TRIP_STOPS` (the stop limit, used everywhere it is mentioned),
+  `SHOW_LANGUAGE_MENU` / `SHOW_APP_LINK` (header extras, off until they exist).
+- "Not yet verified" is explained once per page, where it first appears (`src/scripts/verify-explainer.ts`, links
+  to /about/#verify). Privacy wording everywhere: "Saved only in this browser on your device. Never sent to us."
+- Contact email: `REPORT_EMAIL` in `src/config.ts` (the one place). A production build always fails if it contains
+  "example.com". Empty/placeholder = contact links hidden;
   with `REQUIRE_CONTACT_EMAIL_IN_PRODUCTION = true` (currently false, owner's choice) a production build (Cloudflare
   `WORKERS_CI=1`, or `npm run build:prod`) FAILS until it is a real address.
 
@@ -88,6 +93,12 @@ The owner is a beginner. Explain commands before running them, use plain languag
     anchor "departure" counts from the departure city's date/time. Times always name the zone in plain words
     ("Bali time (WITA, UTC+8)"), plus the departure city's time when its clock differs. `check-data` lists cards with
     includesArrivalDay null and multi-zone cards with systemTimezone null.
+  - `arrivalCard.reason`: plain Required/Optional reason ("Optional — you can use paper forms instead; it speeds up
+    arrival"), shown once. No window → "Fill it in any time before you fly".
+  - NOTES NEED A SOURCE: `notes` on rules, special rules for other visas and the arrival card are shown ONLY when
+    `notesSourceUrl` is set; otherwise they are hidden and `check-data` lists them ("NOTES HIDDEN ON THE SITE").
+  - `comingChanges[{date, text, sourceUrl}]` (destination, optional): announced future changes, shown as a dated
+    "Coming change" line with its source on country pages.
   - `visaPolicy.special[]`: one-off arrangements (own citizens, HK/Macao/China/Taiwan permits, trial schemes)
   - `visaPolicy.groups[]`: the published lists `{id, label, passports: [ids or tags], status, maxStayDays,
     actionText, notes, sourceUrl, applyUrl?, verified, lastVerified, expiresOn?}`
@@ -149,7 +160,8 @@ The owner is a beginner. Explain commands before running them, use plain languag
   - `TrustBanner` (one per country page), `VisaCard` (inside the country page timeline)
   - `VisaCard` ("Apply on <domain>" button, shown only when the rule has an `applyUrl`;
     data-f fields refilled in the browser by `src/scripts/rule-view.ts`; keep in step)
-  - `PassportPicker`: ONE alphabetical list of all passports (no "Popular" group). Plain A–Z <select> without
+  - `PassportPicker`: two groups, "Countries and territories" (A–Z) and "Other travel documents" (refugee,
+    stateless, UN laissez-passer, BN(O)), with one-line notes (`src/lib/passport-notes.ts`; Hong Kong/Macao SAR helper). Plain A–Z <select> without
     JavaScript, upgraded by `src/scripts/combobox.ts` to an ARIA combobox (filter by name + aliases, Enter = top
     match, arrows, Escape, chevron opens the full list, 44px rows)
   - Other visas and residence: `DocsLauncher` (line under the passport picker: benefit + "Your other visas and
@@ -175,8 +187,16 @@ The owner is a beginner. Explain commands before running them, use plain languag
     (real opening date, airport choice) → At the airport → At the border (customs grouped by `src/lib/customs.ts`),
     then "More details" <details> (transit, official wording, sources, how we verify).
     `src/lib/journey.ts` holds the shared logic (runs at build time and in the browser).
-  - My trip (`/my-trip/`, old `/trip-planner/` redirects): stop editors + ONE combined timeline in date order with
-    Done checkboxes, "Add to calendar (.ics)", "Copy checklist". `addStopToTrip()` in `scripts/trip-store.ts`.
+  - My trip (`/my-trip/`, old `/trip-planner/` redirects): a 3-step flow with a progress indicator
+    (1 Where are you going: stops, first row in the HTML via `StopRow.astro` and prefilled from the last country page
+    viewed (`entryready:destination`) and `entryready:arrive`; 2 Your passport: passport, expiry, "Do you have a visa
+    or residence card from another country?"; 3 Your checklist: ONE date-ordered timeline, Done, "Add to calendar
+    (.ics)", "Copy checklist", "Share link" = the trip in the URL hash `#trip=` (stops + passport only; asks before
+    replacing a saved trip). `addStopToTrip()` in `scripts/trip-store.ts`.
+  - Country overview (`/thailand/`, `DestinationOverview.astro` + `scripts/dest-overview.ts`): "Find your passport"
+    combobox → that passport's page, summary bar of counts per result, latest change as a dated alert with "Read more",
+    passports grouped by RESULT with stay + basis ("tourism scheme", "bilateral agreement"); groups over 12 show 12 +
+    "Show all (N)" (<details>).
   - Arrival cards (`/arrival-cards/` + `scripts/arrival-cards.ts`): "Arriving on [date]", one card per country with
     a Required / Optional / Not needed badge, "File from <date>", official button, wording/notes in <details>.
 - `src/pages/`: `index`, `[slug]/index` (both `/japan/` and `/<passport>-passport/` overviews),

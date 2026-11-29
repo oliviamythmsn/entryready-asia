@@ -24,6 +24,8 @@ interface RuleLike {
   maxStayDays: number | null;
   actionText: string;
   notes: string;
+  /** Notes are shown only when they have their own official source. */
+  notesSourceUrl?: string;
   sourceUrl: string;
   applyUrl?: string | null;
   verified: boolean;
@@ -45,6 +47,7 @@ export interface PolicyConcession {
   effect: { status: Status; maxStayDays: number | null; actionText: string };
   conditions: readonly string[];
   notes: string;
+  notesSourceUrl?: string;
   sourceUrl: string;
   applyUrl?: string | null;
   verified: boolean;
@@ -169,7 +172,8 @@ function toResolved(
     status: rule.status,
     maxStayDays: rule.maxStayDays,
     actionText: rule.actionText,
-    notes: rule.notes,
+    // Notes without their own source are never shown (check-data lists them).
+    notes: rule.notesSourceUrl ? rule.notes : '',
     sourceUrl: rule.sourceUrl,
     applyUrl: rule.applyUrl ?? null,
     verified: rule.verified,

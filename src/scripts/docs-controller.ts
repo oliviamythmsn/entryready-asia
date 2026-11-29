@@ -35,7 +35,7 @@ export interface DocsController {
 type Screen = 'list' | 'issuer' | 'other' | 'type' | 'expiry' | 'result';
 const TITLES: Record<Screen, string> = {
   list: 'Your other visas and residence',
-  issuer: 'Which country issued it?',
+  issuer: 'Issued by which country?',
   other: 'No special rules found',
   type: 'What type is it?',
   expiry: 'When does it expire?',

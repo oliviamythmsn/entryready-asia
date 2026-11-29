@@ -26,6 +26,7 @@
       "systemTimezone": null
     },
     "officialWording": "You must still submit your SG Arrival Card within 3 days before arriving in Singapore.",
+    "reason": "Required — every traveller submits it before arriving.",
     "notes": "Free on the ICA website or the MyICA app. Check whether the arrival day counts as one of the 3 days.",
     "verified": false,
     "lastVerified": null
@@ -126,6 +127,7 @@
         "maxStayDays": null,
         "actionText": "Apply for a Singapore visa before travel, through a local contact with Singpass/Corppass, an authorised visa agent or a Singapore overseas mission.",
         "notes": "On ICA's list of countries and places that require a visa (34), plus Palestinian Authority passports.",
+        "notesSourceUrl": "https://www.ica.gov.sg/information-and-e-services/entry-and-departure/entering-singapore/visa-guidelines",
         "sourceUrl": "https://www.ica.gov.sg/information-and-e-services/entry-and-departure/entering-singapore/visa-guidelines",
         "verified": false,
         "lastVerified": null
@@ -136,6 +138,7 @@
       "maxStayDays": null,
       "actionText": "No visa needed. The officer decides how long you can stay; it is shown on the e-Pass you receive by email.",
       "notes": "Everyone not on ICA's visa-required list. Your period of stay is set by the electronic visit pass (e-Pass) issued at the checkpoint.",
+      "notesSourceUrl": "https://www.ica.gov.sg/information-and-e-services/entry-and-departure/entering-singapore/visa-guidelines",
       "sourceUrl": "https://www.ica.gov.sg/information-and-e-services/entry-and-departure/entering-singapore/visa-guidelines",
       "verified": false,
       "lastVerified": null

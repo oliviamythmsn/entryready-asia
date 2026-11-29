@@ -26,6 +26,7 @@
       "systemTimezone": null
     },
     "officialWording": "Within seven days prior to arriving in Taiwan (ROC), please complete an online immigration arrival card (https://twac.immigration.gov.tw) on the website of the National Immigration Agency.",
+    "reason": "Required — online before you arrive, or on a paper card at the airport.",
     "notes": "Fill in online before you arrive, or on paper at the airport.",
     "verified": false,
     "lastVerified": null
@@ -141,6 +142,7 @@
         "maxStayDays": 90,
         "actionText": "No visa needed for a visit of up to 90 days.",
         "notes": "Passport valid at least 6 months on entry; confirmed return or onward ticket. Not extendable (UK and Canada: extendable to 180 days). UK: British Citizens only. Belize, Eswatini, Saint Kitts and Nevis, Saint Lucia and Tuvalu passports with certain places of birth are excluded.",
+        "notesSourceUrl": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
         "sourceUrl": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
         "verified": false,
         "lastVerified": null
@@ -155,6 +157,7 @@
         "maxStayDays": 90,
         "actionText": "No visa needed for a visit of up to 90 days.",
         "notes": "Effective until 31 March 2030.",
+        "notesSourceUrl": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
         "sourceUrl": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
         "verified": false,
         "lastVerified": null,
@@ -176,6 +179,7 @@
         "maxStayDays": 30,
         "actionText": "No visa needed for a visit of up to 30 days.",
         "notes": "Passport valid at least 6 months on entry; confirmed return or onward ticket. Not extendable (UK and Canada: extendable to 180 days). UK: British Citizens only. Belize, Eswatini, Saint Kitts and Nevis, Saint Lucia and Tuvalu passports with certain places of birth are excluded. Dominican Republic: not for diplomatic or official passports.",
+        "notesSourceUrl": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
         "sourceUrl": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
         "verified": false,
         "lastVerified": null
@@ -190,6 +194,7 @@
         "maxStayDays": 14,
         "actionText": "No visa needed for a visit of up to 14 days.",
         "notes": "For longer stays, Omani passport holders may apply for an eVisa.",
+        "notesSourceUrl": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
         "sourceUrl": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
         "verified": false,
         "lastVerified": null
@@ -206,6 +211,7 @@
         "maxStayDays": 14,
         "actionText": "No visa needed for a visit of up to 14 days. Have your hotel booking, a contact in Taiwan and enough travel funds ready.",
         "notes": "Trial programme, extended until 31 July 2027. Not for diplomatic or official passports; crew members reporting for duty are excluded.",
+        "notesSourceUrl": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
         "sourceUrl": "https://www.boca.gov.tw/cp-149-4486-7785a-2.html",
         "verified": false,
         "lastVerified": null,
@@ -356,6 +362,7 @@
           "Not for people who have worked in Taiwan as blue-collar workers"
         ],
         "notes": "The certificate is valid for 90 days, multiple entries, 30 days per stay. Cambodian nationals are no longer eligible from 1 August 2026.",
+        "notesSourceUrl": "https://www.boca.gov.tw/cp-220-1885-b6ae7-2.html",
         "sourceUrl": "https://www.boca.gov.tw/cp-220-1885-b6ae7-2.html",
         "verified": false,
         "lastVerified": null,

@@ -32,6 +32,8 @@ import { LEAD_DAYS } from '../../lib/checklist.ts';
 import { APPLY_BEFORE, answerSteps, cardStageTitle, leadText, primaryLink } from '../../lib/journey.ts';
 import { windowLabel, windowToConfirm } from '../../lib/arrival-window.ts';
 import { linkDomain } from '../../lib/links.ts';
+import { formatDay, parseDay } from '../../lib/dates.ts';
+import { CONTACT_EMAIL } from '../../config.ts';
 import { groupCustoms } from '../../lib/customs.ts';
 
 export function getStaticPaths() {
@@ -109,6 +111,24 @@ const description = `${dest.name} for ${holders}: ${verdict(rule).toLowerCase()}
     <h1>{dest.name} <span class="h1-sub">for {holders}</span></h1>
 
     <TrustBanner verified={allVerified} lastVerified={checkDates[0] ?? null} sourceUrl={rule.sourceUrl} />
+    {
+      CONTACT_EMAIL && (
+        <p class="report-link">
+          <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Wrong rule: ${dest.name} for ${passport.name}`)}`}>Report a wrong rule</a>
+        </p>
+      )
+    }
+    {
+      (dest.comingChanges ?? []).length > 0 && (
+        <ul class="coming-changes" aria-label="Coming changes">
+          {(dest.comingChanges ?? []).map((c) => (
+            <li>
+              <strong>Coming change, {formatDay(parseDay(c.date)!)}:</strong> {c.text} <ExternalLink href={c.sourceUrl} text="Source: {domain}" />
+            </li>
+          ))}
+        </ul>
+      )
+    }
 
     <script type="application/json" id="country-data" is:inline set:html={toScriptJson(pageData)} />
 
@@ -186,10 +206,18 @@ const description = `${dest.name} for ${holders}: ${verdict(rule).toLowerCase()}
           {
             card.officialUrl ? (
               <>
-                <h3>{card.name}{card.required ? '' : ' (optional)'}</h3>
+                <h3>{card.name}</h3>
                 <p>
-                  <strong>{card.required ? 'Every traveller must file it.' : 'Optional.'}</strong> {windowLabel(card.window) ?? 'No fixed window: file it before you arrive.'}
+                  {card.reason ? (
+                    <>
+                      <strong>{card.reason.split(' — ')[0]}</strong>
+                      {card.reason.includes(' — ') ? ` — ${card.reason.split(' — ').slice(1).join(' — ')}` : ''}
+                    </>
+                  ) : (
+                    <strong>{card.required ? 'Required' : 'Optional'}</strong>
+                  )}
                 </p>
+                <p>{windowLabel(card.window) ?? 'Fill it in any time before you fly.'}</p>
                 {
                   card.window && (
                     <p class="journey-date" data-j="card-opens">
@@ -212,7 +240,7 @@ const description = `${dest.name} for ${holders}: ${verdict(rule).toLowerCase()}
                   )
                 }
                 {confirmNotes.length > 0 && <p class="window-confirm">{confirmNotes.join('. ')}.</p>}
-                {card.notes && <p class="muted">{card.notes}</p>}
+                {card.notes && card.notesSourceUrl && <p class="muted">{card.notes}</p>}
                 <ExternalLink class="btn btn--small" href={card.officialUrl} text="File on {domain} (free)" />
                 <p class="journey-warn">
                   <WarningIcon /> Look-alike sites charge fees. The official address is <strong>{linkDomain(card.officialUrl)}</strong>.
@@ -301,15 +329,14 @@ const description = `${dest.name} for ${holders}: ${verdict(rule).toLowerCase()}
         </p>
       </details>
       <div class="more-actions">
-        <ToggleButton storeKey={`follow:${dest.id}`} label={`Follow ${dest.name}`} note="Saved on this device. Email alerts coming soon." />
+        <ToggleButton storeKey={`follow:${dest.id}`} label={`Follow ${dest.name}`} note="Saved only in this browser on your device. Never sent to us. Email alerts coming soon." />
       </div>
     </section>
 
-    <CountryUpdates dest={dest} />
+    <CountryUpdates dest={dest} hideBadges />
 
     <p class="more-links">
-      <a href={destinationPath(dest)}>{dest.name}: every passport</a> <span aria-hidden="true">·</span>
-      <a href={passportPath(passport)}>All countries for {passport.name}</a>
+      <a href={passportPath(passport)}>All countries for {passport.name} passports</a>
     </p>
   </div>
   <DocsDialog />

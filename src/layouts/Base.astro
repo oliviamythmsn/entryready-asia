@@ -6,7 +6,7 @@
  */
 import '../styles/global.css';
 import StampLogo from '../components/StampLogo.astro';
-import { SITE_NAME, CONTACT_EMAIL } from '../config.ts';
+import { SITE_NAME, CONTACT_EMAIL, SHOW_LANGUAGE_MENU, SHOW_APP_LINK } from '../config.ts';
 import { loadData } from '../data/load.ts';
 
 interface Props {
@@ -94,7 +94,22 @@ const isCurrent = (href: string) =>
             }
           </ul>
         </nav>
-        <!-- Language menu and app link are hidden until they exist (see CLAUDE.md "Planned"). -->
+        <!-- Language menu and app link: hidden until enabled in src/config.ts (SHOW_LANGUAGE_MENU, SHOW_APP_LINK). -->
+        {
+          (SHOW_LANGUAGE_MENU || SHOW_APP_LINK) && (
+            <div class="header-tools">
+              {SHOW_LANGUAGE_MENU && (
+                <>
+                  <label class="sr-only" for="lang-select">Language</label>
+                  <select id="lang-select" class="lang-select">
+                    <option value="en" selected>English</option>
+                  </select>
+                </>
+              )}
+              {SHOW_APP_LINK && <a class="btn btn--dark btn--small" href="/#app">Get the app</a>}
+            </div>
+          )
+        }
       </div>
     </header>
 
@@ -144,8 +159,10 @@ const isCurrent = (href: string) =>
     <script>
       import { initToggles } from '../scripts/toggles.ts';
       import { initTripBar } from '../scripts/trip-bar.ts';
+      import { initVerifyExplainer } from '../scripts/verify-explainer.ts';
       initToggles();
       initTripBar();
+      initVerifyExplainer();
     </script>
   </body>
 </html>

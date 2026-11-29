@@ -26,6 +26,7 @@
       "systemTimezone": null
     },
     "officialWording": "Foreigners are required to submit their arrival card information 3 days in advance of their arrival date in Thailand.",
+    "reason": "Required — every foreign visitor submits it before arrival.",
     "notes": "Free of charge on the official site.",
     "verified": false,
     "lastVerified": null
@@ -164,6 +165,7 @@
         "maxStayDays": 30,
         "actionText": "No visa needed for tourism for up to 30 days.",
         "notes": "Thailand's 30-day visa exemption for tourism (60 countries and territories, from 15 September 2026). The old 60-day scheme was revoked. Ordinary passports.",
+        "notesSourceUrl": "https://image.mfa.go.th/mfa/0/7pRkP4tkCe/Visa_update_2569/%E0%B8%9C.30.pdf",
         "sourceUrl": "https://image.mfa.go.th/mfa/0/7pRkP4tkCe/Visa_update_2569/%E0%B8%9C.30.pdf",
         "verified": false,
         "lastVerified": null
@@ -179,6 +181,7 @@
         "maxStayDays": 15,
         "actionText": "No visa needed for tourism for up to 15 days.",
         "notes": "New 15-day scheme from 15 September 2026. Ordinary passports.",
+        "notesSourceUrl": "https://image.mfa.go.th/mfa/0/zE6021nSnu/%E0%B8%9A%E0%B8%A3%E0%B8%B4%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%8A%E0%B8%B2%E0%B8%8A%E0%B8%99/%E0%B8%9C.15.pdf",
         "sourceUrl": "https://image.mfa.go.th/mfa/0/zE6021nSnu/%E0%B8%9A%E0%B8%A3%E0%B8%B4%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%8A%E0%B8%B2%E0%B8%8A%E0%B8%99/%E0%B8%9C.15.pdf",
         "verified": false,
         "lastVerified": null
@@ -195,6 +198,7 @@
         "maxStayDays": 15,
         "actionText": "Get a visa on arrival at designated checkpoints (tourism, up to 15 days).",
         "notes": "Visa on arrival list revised on 15 September 2026 (3 countries).",
+        "notesSourceUrl": "https://image.mfa.go.th/mfa/0/zE6021nSnu/%E0%B8%9A%E0%B8%A3%E0%B8%B4%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%8A%E0%B8%B2%E0%B8%8A%E0%B8%99/VoA.pdf",
         "sourceUrl": "https://image.mfa.go.th/mfa/0/zE6021nSnu/%E0%B8%9A%E0%B8%A3%E0%B8%B4%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%8A%E0%B8%B2%E0%B8%8A%E0%B8%99/VoA.pdf",
         "verified": false,
         "lastVerified": null
@@ -213,6 +217,7 @@
         "maxStayDays": 90,
         "actionText": "No visa needed for up to 90 days under a bilateral agreement.",
         "notes": "Bilateral visa exemption agreements for ordinary passports.",
+        "notesSourceUrl": "https://image.mfa.go.th/mfa/0/zE6021nSnu/0303/Bilat_Ordinary.pdf",
         "sourceUrl": "https://image.mfa.go.th/mfa/0/zE6021nSnu/0303/Bilat_Ordinary.pdf",
         "verified": false,
         "lastVerified": null
@@ -234,6 +239,7 @@
         "maxStayDays": 30,
         "actionText": "No visa needed for up to 30 days under a bilateral agreement.",
         "notes": "Bilateral visa exemption agreements for ordinary passports. China is listed separately.",
+        "notesSourceUrl": "https://image.mfa.go.th/mfa/0/zE6021nSnu/0303/Bilat_Ordinary.pdf",
         "sourceUrl": "https://image.mfa.go.th/mfa/0/zE6021nSnu/0303/Bilat_Ordinary.pdf",
         "verified": false,
         "lastVerified": null
@@ -249,6 +255,7 @@
         "maxStayDays": 14,
         "actionText": "No visa needed for up to 14 days under a bilateral agreement.",
         "notes": "Myanmar: international airports only.",
+        "notesSourceUrl": "https://image.mfa.go.th/mfa/0/zE6021nSnu/0303/Bilat_Ordinary.pdf",
         "sourceUrl": "https://image.mfa.go.th/mfa/0/zE6021nSnu/0303/Bilat_Ordinary.pdf",
         "verified": false,
         "lastVerified": null
@@ -259,6 +266,7 @@
       "maxStayDays": 60,
       "actionText": "Apply for a Thai visa online at thaievisa.go.th before travel.",
       "notes": "Since 15 September 2026 only the countries listed above can enter without a visa; everyone else applies online (e-Visa).",
+      "notesSourceUrl": "https://www.mfa.go.th/en/content/pb-summary-03092026-en",
       "sourceUrl": "https://www.mfa.go.th/en/content/pb-summary-03092026-en",
       "applyUrl": "https://www.thaievisa.go.th/",
       "verified": false,

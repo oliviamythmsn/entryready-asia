@@ -13,23 +13,45 @@ interface Props {
   selected?: string;
   /** Keep the label for screen readers only (e.g. inside the home page sentence). */
   hideLabel?: boolean;
+  /** Start empty with this prompt instead of a passport (e.g. "Type your passport"). */
+  placeholder?: string;
 }
-const { id, label, passports, selected, hideLabel = false } = Astro.props;
+const { id, label, passports, selected, hideLabel = false, placeholder } = Astro.props;
 // Alphabetical by name, the same order as the combobox list.
 const sorted = [...passports].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+// Two groups: countries and territories (A to Z), then other travel documents (with explanations).
+const countries = sorted.filter((p) => !OTHER_DOCUMENT_IDS.includes(p.id));
+const documents = OTHER_DOCUMENT_IDS.map((id) => passports.find((p) => p.id === id)).filter((p) => p !== undefined);
+const note = (id: string) => PASSPORT_NOTES[id] ?? '';
+const selectedNote = selected ? note(selected) : '';
+import { OTHER_DOCUMENT_IDS, PASSPORT_NOTES } from '../lib/passport-notes.ts';
 ---
 
 <div class="picker-field field" data-picker>
   <label for={id} class:list={{ 'sr-only': hideLabel }}>{label}</label>
-  <select id={id} data-picker-select>
-    {
-      sorted.map((p) => (
-        <option value={p.id} data-aliases={p.commonAliases.join('|')} selected={p.id === selected}>
-          {p.name}
-        </option>
-      ))
-    }
+  <select id={id} data-picker-select aria-describedby={`${id}-note`}>
+    {placeholder && <option value="" selected={!selected}>{placeholder}</option>}
+    <optgroup label="Countries and territories">
+      {
+        countries.map((p) => (
+          <option value={p.id} data-aliases={p.commonAliases.join('|')} data-note={note(p.id) || undefined} selected={p.id === selected}>
+            {p.name}
+          </option>
+        ))
+      }
+    </optgroup>
+    <optgroup label="Other travel documents">
+      {
+        documents.map((p) => (
+          <option value={p.id} data-aliases={p.commonAliases.join('|')} data-note={note(p.id)} selected={p.id === selected}>
+            {p.name}
+          </option>
+        ))
+      }
+    </optgroup>
   </select>
+  <!-- Explanation for Hong Kong / Macao SAR and other travel documents (updated by combobox.ts) -->
+  <p class="field-hint picker-note" id={`${id}-note`} data-picker-note hidden={!selectedNote}>{selectedNote}</p>
 </div>
 
 <script>

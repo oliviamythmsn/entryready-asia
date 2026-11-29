@@ -2589,3 +2589,240 @@ textarea:focus-visible {
 .mini-tile > * {
   min-width: 0;
 }
+.combo-option {
+  flex-wrap: wrap;
+}
+.combo-note {
+  flex-basis: 100%;
+  font-size: 0.8125rem;
+  color: var(--muted);
+  font-weight: 400;
+}
+.combo-group {
+  padding: 10px 14px 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.band--accent .picker-note {
+  color: #fff;
+}
+
+/* ---------- My trip: steps ---------- */
+.steps-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 20px;
+  padding: 0;
+  list-style: none;
+  counter-reset: none;
+}
+.steps-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 4px 12px 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.steps-num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--band);
+  font-weight: 800;
+}
+.steps-nav a[aria-current='step'] {
+  border-color: var(--accent);
+  background: var(--go-bg);
+}
+.steps-nav a[aria-current='step'] .steps-num {
+  background: var(--accent);
+  color: #fff;
+}
+.trip-step > h2 {
+  margin-top: 0;
+}
+.trip-step > h2:focus {
+  outline: none;
+}
+.trip-step + .trip-step {
+  margin-top: 28px;
+}
+.empty-note {
+  padding: 12px 14px;
+  border: 1px dashed #b9b6b0;
+  border-radius: var(--radius-card);
+  background: var(--band);
+}
+.step-nav-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.other-docs-question {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+.other-docs-question p {
+  margin: 0 0 8px;
+}
+.share-box {
+  margin: 12px 0;
+}
+.share-box input {
+  width: 100%;
+  min-height: var(--tap);
+}
+.stop-times summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* ---------- Country overview (/thailand/) ---------- */
+.overview-find {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 12px;
+  margin: 12px 0 16px;
+}
+.overview-find .picker-field {
+  flex: 1 1 280px;
+  margin: 0;
+}
+.summary-bar {
+  margin: 0 0 16px;
+}
+.summary-track {
+  display: flex;
+  height: 12px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--band);
+}
+.summary-seg--go {
+  background: var(--go-ink);
+}
+.summary-seg--prep {
+  background: #b07d12;
+}
+.summary-seg--stop {
+  background: var(--stop-ink);
+}
+.summary-seg--home {
+  background: var(--home-ink);
+}
+.summary-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 10px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+.summary-counts a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tap);
+  color: var(--ink);
+  text-decoration: none;
+}
+.change-alert {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 var(--radius-ctl) var(--radius-ctl) 0;
+  background: var(--band);
+}
+.change-alert p {
+  margin: 0 0 4px;
+}
+.change-alert summary,
+.show-all summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-weight: 700;
+  color: var(--accent);
+  cursor: pointer;
+}
+.overview-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.2rem;
+}
+.passport-list--rich li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.ov-stay {
+  font-weight: 700;
+}
+.ov-basis {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.report-link {
+  margin: -6px 0 12px;
+  font-size: 0.95rem;
+}
+.coming-changes {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: var(--radius-ctl);
+  background: var(--prep-bg);
+  color: var(--prep-ink);
+  list-style: none;
+}
+.verify-explainer {
+  margin: 6px 0 12px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+/* Overview list: one tidy row per passport (name, then stay + basis) */
+.passport-list--rich {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 4px 20px;
+  columns: auto;
+}
+.passport-list--rich li {
+  display: block;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  break-inside: avoid;
+}
+.passport-list--rich li a {
+  font-weight: 700;
+  border: 0;
+}
+.ov-meta {
+  display: block;
+  font-size: 0.875rem;
+}
+.ov-stay::after {
+  content: ' · ';
+  color: var(--muted);
+  font-weight: 400;
+}

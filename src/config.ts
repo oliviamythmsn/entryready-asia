@@ -27,7 +27,7 @@ export const REPORT_EMAIL = '';
  */
 export const REQUIRE_CONTACT_EMAIL_IN_PRODUCTION = false;
 
-/** True when REPORT_EMAIL is not a real address yet. */
+/** True when REPORT_EMAIL is not a real address yet (empty, malformed or a placeholder). */
 export const isPlaceholderEmail = (email: string) =>
   !email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || /@(example|test|localhost)\./i.test(email);
 
@@ -50,3 +50,10 @@ export const HERO_SUBHEADING =
 /** Set to the store links once the app exists. While both are null, the app is not mentioned anywhere. */
 export const APP_STORE_URL: string | null = null;
 export const GOOGLE_PLAY_URL: string | null = null;
+
+/** The most stops a trip can have. Used everywhere the limit is mentioned (home page, My trip, "Add to my trip"). */
+export const MAX_TRIP_STOPS = 6;
+
+/** Header extras, hidden until they exist. Turn on when ready. */
+export const SHOW_LANGUAGE_MENU = false;
+export const SHOW_APP_LINK = false;

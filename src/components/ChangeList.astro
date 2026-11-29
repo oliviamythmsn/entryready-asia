@@ -18,8 +18,10 @@ interface Props {
   /** Heading level for each change title. */
   level?: 'h2' | 'h3' | 'h4';
   empty?: string;
+  /** Hide per-item "Not yet verified" badges (pages with one trust banner). */
+  hideBadges?: boolean;
 }
-const { changes, destinations, visible = Infinity, level = 'h3', empty = 'No rule changes recorded yet.' } = Astro.props;
+const { changes, destinations, visible = Infinity, level = 'h3', empty = 'No rule changes recorded yet.', hideBadges = false } = Astro.props;
 const destOf = (id: string) => destinations.find((d) => d.id === id);
 const Title = level;
 ---
@@ -46,7 +48,7 @@ const Title = level;
             <Title class="update-title">{c.title}</Title>
             <p>{c.detail}</p>
             <p class="update-foot">
-              <VerifiedBadge verified={c.verified} lastVerified={c.verified ? c.date : null} compact />
+              {!hideBadges && <VerifiedBadge verified={c.verified} lastVerified={c.verified ? c.date : null} compact />}
               <ExternalLink href={c.sourceUrl} text="Official source: {domain}" />
             </p>
           </li>
