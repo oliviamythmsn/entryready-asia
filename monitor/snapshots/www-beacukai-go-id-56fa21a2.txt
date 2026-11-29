@@ -1,0 +1,35 @@
+Tasya AI
+Membantu Anda mendapatkan informasi dan status layanan kepabeanan dan cukai
+Referensi, Kurs dll, ketik:
+kurs hari ini
+kurs dollar
+kurs australia
+hs code baja
+Tracking, ketik:
+status aju xxx (26 digit)
+status tiket xxx (10 digit)
+status imei xxx
+status cn xxx (CN barang kiriman)
+Bantuan, ketik: help
+ketik "help" untuk lihat fitur
+atau tanyakan hal-hal terkait bea dan cukai!
+Apa yang dimaksud impor sementara
+berapa bea masuk yang harus dibayar untuk 5 cartoon sepatu seharga USD 150 per pasang, dengan tarif 10% dengan nilai kurs Rp 16.245 per dollar
+Privasi Data:
+Beberapa data bersifat privasi, Anda harus login ketika mengakses informasi seperti aju, respon dan sejenisnya. Gunakan akun kemenkeu atau akun google yang tardaftar pada Portal Bea Cukai!
+Akses:
+Sesuai KEP-141/BC/2024, Tasya dapat diakses melalui Whatsapp resmi +6282310460961 atau pada widget setiap website resmi unit vertikal kantor bea dan cukai
+scan me
+Selamat Datang
+Bagi Anda yang datang dari luar negeri, simak ketentuannya di sini.
+Barang Kiriman
+Anda dapat melakukan pelacakan status barang kiriman dari luar negeri.
+Barang Pindahan
+Fasilitas untuk mengirim atau membawa barang pindahan dari luar negeri.
+Waspada Penipuan
+Kenali modus-modus penipuan mengatasnamakan Bea Cukai
+IMEI
+Formulir pendaftaran perangkat telekomunikasi dari luar negeri
+Info Lainnya
+Informasi penting lainnya terkait kepabeanan dan cukai
+Peta Situs | Hubungi Kami
