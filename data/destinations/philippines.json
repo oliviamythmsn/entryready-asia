@@ -26,6 +26,15 @@
     "officialWording": "",
     "reason": "Required — every traveller registers before arrival.",
     "notes": "Free on the official eTravel site.",
+    "officialApp": {
+      "name": "eGovPH",
+      "note": "eTravel is one of the services inside the government's eGovPH app.",
+      "sourceUrl": "https://etravel.gov.ph/",
+      "appStoreUrl": "https://apps.apple.com/ph/app/egov-ph/id6447682225",
+      "googlePlayUrl": "https://play.google.com/store/apps/details?id=egov.app",
+      "verified": false,
+      "lastVerified": null
+    },
     "verified": false,
     "lastVerified": null
   },

@@ -28,6 +28,14 @@
     "officialWording": "You must still submit your SG Arrival Card within 3 days before arriving in Singapore.",
     "reason": "Required — every traveller submits it before arriving.",
     "notes": "Free on the ICA website or the MyICA app. Check whether the arrival day counts as one of the 3 days.",
+    "officialApp": {
+      "name": "MyICA Mobile",
+      "sourceUrl": "https://www.ica.gov.sg/enter-transit-depart/entering-singapore/sg-arrival-card",
+      "appStoreUrl": "https://apps.apple.com/us/app/myica-mobile/id1584952674",
+      "googlePlayUrl": "https://play.google.com/store/apps/details?id=sg.gov.ica.mobile.app",
+      "verified": false,
+      "lastVerified": null
+    },
     "verified": false,
     "lastVerified": null
   },

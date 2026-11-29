@@ -1,0 +1,21 @@
+---
+/**
+ * "Fill it in on your phone": a QR code of an OFFICIAL link, shown on laptops/desktops only
+ * (on a phone you can't scan your own screen, so it is hidden there).
+ * Made at BUILD time from the same URL as the button next to it (no outside QR service, nothing
+ * loaded in the browser), so it can only ever point where that button points.
+ */
+import QRCode from 'qrcode';
+import { linkDomain } from '../lib/links.ts';
+
+interface Props {
+  url: string;
+}
+const { url } = Astro.props;
+const svg = await QRCode.toString(url, { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#15171c', light: '#ffffff' } });
+---
+
+<figure class="phone-qr">
+  <div class="phone-qr-code" role="img" aria-label={`QR code that opens ${linkDomain(url)}`} set:html={svg} />
+  <figcaption>Scan to open <strong>{linkDomain(url)}</strong> on your phone</figcaption>
+</figure>

@@ -2324,6 +2324,60 @@ textarea:focus-visible {
   }
 }
 
+/* ---------- Official app line + laptop-only QR code (arrival cards) ---------- */
+.official-app {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ctl);
+  background: #fff;
+}
+.official-app p {
+  margin: 0 0 8px;
+}
+.official-app p:last-child {
+  margin-bottom: 0;
+}
+.official-app-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.official-app-note {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+/* On a phone you can't scan your own screen: the QR code shows on bigger screens only. */
+.phone-qr {
+  display: none;
+}
+@media (min-width: 900px) and (pointer: fine) {
+  .phone-qr {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0 0;
+  }
+  .phone-qr-code {
+    flex: none;
+    width: 104px;
+    height: 104px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-ctl);
+    background: #fff;
+  }
+  .phone-qr-code svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .phone-qr figcaption {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+}
+
 /* ---------- Phone bars ---------- */
 .context-bar {
   display: none;

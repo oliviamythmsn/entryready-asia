@@ -362,6 +362,27 @@ export const DestinationSchema = z
         /** Our own short notes (cost, exemptions…). Shown ONLY when notesSourceUrl is set. */
         notes: z.string(),
         notesSourceUrl: httpsUrl.optional(),
+        /**
+         * The government's OWN app for filing this card (optional). Add one ONLY when a government page
+         * names it (sourceUrl, must be a government domain). Store links must be apps.apple.com /
+         * play.google.com and should be the exact ones the government page links to. Look-alike apps exist.
+         * verified/lastVerified: only the owner sets these, after checking the government page.
+         */
+        officialApp: z
+          .strictObject({
+            name: z.string().min(2),
+            /** Plain note, e.g. "eTravel is one of the services inside the eGovPH app." */
+            note: z.string().optional(),
+            sourceUrl: httpsUrl.refine((u) => isOfficialGovUrl(u), {
+              message: 'officialApp.sourceUrl must be a government page that names the app (see OFFICIAL_DOMAIN_SUFFIXES)',
+            }),
+            appStoreUrl: httpsUrl.refine((u) => new URL(u).hostname === 'apps.apple.com', { message: 'appStoreUrl must be on apps.apple.com' }).nullable(),
+            googlePlayUrl: httpsUrl.refine((u) => new URL(u).hostname === 'play.google.com', { message: 'googlePlayUrl must be on play.google.com' }).nullable(),
+            verified: z.boolean(),
+            lastVerified: isoDate.nullable(),
+          })
+          .superRefine(verifiedNeedsDate)
+          .optional(),
         /** true ONLY after a human checked the card and its window. Claude never sets this. */
         verified: z.boolean(),
         lastVerified: isoDate.nullable(),

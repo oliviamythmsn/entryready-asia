@@ -195,6 +195,19 @@ for (const dest of destinations) {
   }
 }
 
+/* ---------- Official arrival-card apps (shown with their own "Not yet verified" badge) ---------- */
+console.log('');
+console.log(bold('OFFICIAL ARRIVAL-CARD APPS'));
+console.log(dim('Check that the government page still names the app and links to these exact store pages, then set verified + lastVerified.'));
+for (const dest of destinations) {
+  const app = dest.arrivalCard.officialApp;
+  if (!app) continue;
+  console.log(`  ${app.verified ? 'verified ' + app.lastVerified : 'NOT VERIFIED'} · ${dest.name}: ${app.name}`);
+  console.log(dim(`      named on: ${app.sourceUrl}`));
+  if (app.appStoreUrl) console.log(dim(`      App Store: ${app.appStoreUrl}`));
+  if (app.googlePlayUrl) console.log(dim(`      Google Play: ${app.googlePlayUrl}`));
+}
+
 /* ---------- Notes without a source (hidden on the site) ---------- */
 console.log('');
 console.log(bold('NOTES HIDDEN ON THE SITE (no notesSourceUrl)'));
@@ -251,6 +264,10 @@ const use = (url: string | null | undefined, where: string) => {
 for (const dest of destinations) {
   const pol = dest.visaPolicy;
   use(dest.arrivalCard.officialUrl, `${dest.name}: arrival card button`);
+  const app = dest.arrivalCard.officialApp;
+  use(app?.sourceUrl, `${dest.name}: official app source (${app?.name})`);
+  use(app?.appStoreUrl, `${dest.name}: App Store button (${app?.name})`);
+  use(app?.googlePlayUrl, `${dest.name}: Google Play button (${app?.name})`);
   for (const r of [...pol.special, ...pol.groups]) {
     use(r.sourceUrl, `${dest.name}: rule "${r.label}"`);
     use(r.applyUrl, `${dest.name}: "Apply on" button, rule "${r.label}"`);

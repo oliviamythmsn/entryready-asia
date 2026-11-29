@@ -1,0 +1,31 @@
+---
+/**
+ * "Or use the official app: MyICA Mobile" with App Store / Google Play links, the source
+ * (the government page that names the app) and its own verified badge.
+ * Shown only when the arrival card has `officialApp` (a government page names it).
+ * Data rules: src/data/schema.ts (sourceUrl = government site; stores = apps.apple.com / play.google.com).
+ */
+import ExternalLink from './ExternalLink.astro';
+import VerifiedBadge from './VerifiedBadge.astro';
+import type { ArrivalCard } from '../data/schema.ts';
+
+interface Props {
+  app: NonNullable<ArrivalCard['officialApp']>;
+}
+const { app } = Astro.props;
+---
+
+<div class="official-app">
+  <p class="official-app-title">
+    Or use the official app: <strong>{app.name}</strong> (free) <VerifiedBadge verified={app.verified} lastVerified={app.lastVerified} compact />
+  </p>
+  {app.note && <p class="official-app-note">{app.note}</p>}
+  <p class="official-app-links">
+    {app.appStoreUrl && <ExternalLink class="btn btn--outline btn--small" href={app.appStoreUrl} text="App Store ({domain})" />}
+    {app.googlePlayUrl && <ExternalLink class="btn btn--outline btn--small" href={app.googlePlayUrl} text="Google Play ({domain})" />}
+  </p>
+  <p class="official-app-note">
+    Named on the government's own page: <ExternalLink href={app.sourceUrl} />. Other apps with similar names are not
+    official.
+  </p>
+</div>

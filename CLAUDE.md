@@ -98,6 +98,11 @@ The owner is a beginner. Explain commands before running them, use plain languag
     anchor "departure" counts from the departure city's date/time. Times always name the zone in plain words
     ("Bali time (WITA, UTC+8)"), plus the departure city's time when its clock differs. `check-data` lists cards with
     includesArrivalDay null and multi-zone cards with systemTimezone null.
+  - `arrivalCard.officialApp` (optional) `{name, note?, sourceUrl (government page that NAMES the app), appStoreUrl
+    (apps.apple.com), googlePlayUrl (play.google.com), verified, lastVerified}`: "Or use the official app" box with its own
+    badge (`OfficialApp.astro`). Add only when a government page names/links the app (evidence:
+    `verification/2026-11-29-official-apps.md`); never apps found only in a store or blog. `check-data` lists them.
+    `PhoneQr.astro`: QR of the official card URL, made at build time, shown on laptops only (hidden on phones).
   - `arrivalCard.reason`: plain Required/Optional reason ("Optional — you can use paper forms instead; it speeds up
     arrival"), shown once. No window → "Fill it in any time before you fly".
   - NOTES NEED A SOURCE: `notes` on rules, special rules for other visas and the arrival card are shown ONLY when

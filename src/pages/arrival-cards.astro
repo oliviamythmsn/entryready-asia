@@ -7,6 +7,8 @@
  */
 import Base from '../layouts/Base.astro';
 import ExternalLink from '../components/ExternalLink.astro';
+import OfficialApp from '../components/OfficialApp.astro';
+import PhoneQr from '../components/PhoneQr.astro';
 import WarningIcon from '../components/WarningIcon.astro';
 import { loadData } from '../data/load.ts';
 import { toScriptJson } from '../data/planner-data.ts';
@@ -43,7 +45,7 @@ const BADGE = { required: 'Required', optional: 'Optional', none: 'Not needed' }
       <p class="field-hint">We'll show the day each card opens.</p>
     </div>
 
-    <p class="journey-warn"><WarningIcon /> Look-alike sites charge a "service fee". Check the web address before you enter passport details.</p>
+    <p class="journey-warn"><WarningIcon /> <span>Look-alike sites and apps charge a "service fee". Use only the official website or app, and check the address before you enter passport details.</span></p>
 
     <ul class="ac-grid">
       {
@@ -58,6 +60,8 @@ const BADGE = { required: 'Required', optional: 'Optional', none: 'Not needed' }
                   {windowLabel(c.window) ?? 'Fill it in any time before you fly.'}
                 </p>
                 <ExternalLink class="btn btn--small" href={c.officialUrl} text="File on {domain} (free)" />
+                <PhoneQr url={c.officialUrl} />
+                {c.officialApp && <OfficialApp app={c.officialApp} />}
                 {(c.officialWording || c.notes || windowToConfirm(c.window, zones).length > 0) && (
                   <details class="ac-details">
                     <summary>Official wording and notes</summary>

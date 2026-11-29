@@ -22,6 +22,14 @@
     "officialWording": "",
     "reason": "Required — every traveller files the e-Arrival before arrival.",
     "notes": "The filing window is still to verify.",
+    "officialApp": {
+      "name": "Cambodia e-Arrival",
+      "sourceUrl": "https://arrival.gov.kh/",
+      "appStoreUrl": "https://apps.apple.com/kh/app/cambodia-e-arrival/id1492455515",
+      "googlePlayUrl": "https://play.google.com/store/apps/details?id=cambodiaarrivalform.immigration.gov.kh",
+      "verified": false,
+      "lastVerified": null
+    },
     "verified": false,
     "lastVerified": null
   },
