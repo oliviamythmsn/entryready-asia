@@ -1,9 +1,9 @@
 ---
 /**
- * "Or use the official app: MyICA Mobile" with App Store / Google Play links, the source
- * (the government page that names the app) and its own verified badge.
- * Shown only when the arrival card has `officialApp` (a government page names it).
- * Data rules: src/data/schema.ts (sourceUrl = government site; stores = apps.apple.com / play.google.com).
+ * "Or use the official MyICA Mobile app (free): App Store · Google Play", one quiet line under the
+ * main button, with its own "Not yet verified" badge and the government page that names the app.
+ * Shown only when the arrival card has `officialApp`. Data rules: src/data/schema.ts
+ * (sourceUrl = government site; stores = apps.apple.com / play.google.com).
  */
 import ExternalLink from './ExternalLink.astro';
 import VerifiedBadge from './VerifiedBadge.astro';
@@ -16,16 +16,14 @@ const { app } = Astro.props;
 ---
 
 <div class="official-app">
-  <p class="official-app-title">
-    Or use the official app: <strong>{app.name}</strong> (free) <VerifiedBadge verified={app.verified} lastVerified={app.lastVerified} compact />
-  </p>
-  {app.note && <p class="official-app-note">{app.note}</p>}
-  <p class="official-app-links">
-    {app.appStoreUrl && <ExternalLink class="btn btn--outline btn--small" href={app.appStoreUrl} text="App Store ({domain})" />}
-    {app.googlePlayUrl && <ExternalLink class="btn btn--outline btn--small" href={app.googlePlayUrl} text="Google Play ({domain})" />}
+  <p>
+    Or use the official <strong>{app.name}</strong> app (free):{' '}
+    {app.appStoreUrl && <ExternalLink href={app.appStoreUrl} text="App Store ({domain})" />}
+    {app.appStoreUrl && app.googlePlayUrl && <span aria-hidden="true"> · </span>}
+    {app.googlePlayUrl && <ExternalLink href={app.googlePlayUrl} text="Google Play ({domain})" />}
   </p>
   <p class="official-app-note">
-    Named on the government's own page: <ExternalLink href={app.sourceUrl} />. Other apps with similar names are not
-    official.
+    {app.note && <>{app.note} </>}Named on <ExternalLink href={app.sourceUrl} />. Apps with similar names are not official.{' '}
+    <VerifiedBadge verified={app.verified} lastVerified={app.lastVerified} compact />
   </p>
 </div>

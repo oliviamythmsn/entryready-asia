@@ -247,8 +247,8 @@ const description = `${dest.name} for ${holders}: ${verdict(rule).toLowerCase()}
                 {confirmNotes.length > 0 && <p class="window-confirm">{confirmNotes.join('. ')}.</p>}
                 {card.notes && card.notesSourceUrl && <p class="muted">{card.notes}</p>}
                 <ExternalLink class="btn btn--small" href={card.officialUrl} text="File on {domain} (free)" />
-                <PhoneQr url={card.officialUrl} />
                 {card.officialApp && <OfficialApp app={card.officialApp} />}
+                <PhoneQr url={card.officialUrl} />
                 <p class="journey-warn">
                   <WarningIcon /> <span>Look-alike sites charge fees. The official address is <strong>{linkDomain(card.officialUrl)}</strong>.</span>
                 </p>

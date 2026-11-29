@@ -2325,43 +2325,34 @@ textarea:focus-visible {
 }
 
 /* ---------- Official app line + laptop-only QR code (arrival cards) ---------- */
-.official-app {
-  margin: 12px 0 0;
-  padding: 12px 14px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-ctl);
-  background: #fff;
-}
 .official-app p {
-  margin: 0 0 8px;
-}
-.official-app p:last-child {
-  margin-bottom: 0;
-}
-.official-app-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  margin: 0 0 4px;
 }
 .official-app-note {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   color: var(--muted);
 }
-/* On a phone you can't scan your own screen: the QR code shows on bigger screens only. */
+.official-app-note .badge {
+  vertical-align: middle;
+}
+/* On a phone you can't scan your own screen: the QR code is offered on bigger screens only. */
 .phone-qr {
   display: none;
 }
 @media (min-width: 900px) and (pointer: fine) {
   .phone-qr {
+    display: block;
+  }
+  .phone-qr figure {
     display: flex;
     align-items: center;
     gap: 12px;
-    margin: 12px 0 0;
+    margin: 4px 0 8px;
   }
   .phone-qr-code {
     flex: none;
-    width: 104px;
-    height: 104px;
+    width: 112px;
+    height: 112px;
     padding: 4px;
     border: 1px solid var(--line);
     border-radius: var(--radius-ctl);
@@ -2373,6 +2364,7 @@ textarea:focus-visible {
     height: 100%;
   }
   .phone-qr figcaption {
+    max-width: 22ch;
     font-size: 0.9rem;
     color: var(--muted);
   }
@@ -2649,77 +2641,119 @@ textarea:focus-visible {
 }
 .arrive-ask input {
   min-height: var(--tap);
+  width: auto;
+  min-width: 200px;
 }
 .arrive-ask .field-hint {
   margin: 0;
   width: 100%;
 }
-.ac-grid {
-  display: grid;
-  gap: 12px;
-  margin: 16px 0;
+/* Groups: "You need to file" / "Optional" / "Not needed". Rows separated by thin lines, no boxes. */
+.ac-group {
+  margin: 32px 0 0;
+}
+.ac-group-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--ink);
+  font-size: 1.35rem;
+}
+.ac-count {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+/* The heading text says the status; the dot only repeats it in colour. */
+.ac-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: none;
+}
+.ac-dot--required {
+  background: var(--stop-ink);
+}
+.ac-dot--optional {
+  background: #b07d00;
+}
+.ac-dot--none {
+  background: var(--go-ink);
+}
+.ac-list {
+  margin: 0;
   padding: 0;
   list-style: none;
 }
-@media (min-width: 720px) {
-  .ac-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+.ac-row {
+  display: grid;
+  gap: 6px 24px;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
 }
-@media (min-width: 1100px) {
-  .ac-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-.ac-card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-.ac-card > * {
+.ac-row > *,
+.ac-who > * {
   margin: 0;
 }
-.ac-card .btn {
-  align-self: flex-start;
-}
 .ac-country {
-  font-size: 1.3rem;
+  font-size: 1.2rem;
 }
-.ac-badge {
-  align-self: flex-start;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-weight: 800;
-  font-size: 1rem;
+.ac-country a {
+  color: inherit;
+  text-decoration: none;
 }
-.ac-badge--required {
-  background: var(--stop-bg);
-  color: var(--stop-ink);
-}
-.ac-badge--optional {
-  background: var(--prep-bg);
-  color: var(--prep-ink);
-}
-.ac-badge--none {
-  background: var(--go-bg);
-  color: var(--go-ink);
+.ac-country a:hover {
+  text-decoration: underline;
 }
 .ac-name {
-  font-weight: 700;
+  color: var(--muted);
 }
 .ac-when {
   font-size: 1.05rem;
 }
-.ac-details summary {
-  min-height: var(--tap);
+.ac-when strong {
+  font-size: 1.15rem;
+}
+.ac-do {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.ac-do .btn {
+  margin-top: 4px;
+}
+.ac-extras {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+}
+.ac-more summary,
+.phone-qr summary {
+  display: inline-flex;
   align-items: center;
-  font-weight: 700;
+  min-height: var(--tap);
+  font-size: 0.95rem;
+  font-weight: 600;
   color: var(--accent);
   cursor: pointer;
+}
+.ac-more p {
+  margin: 0 0 8px;
+}
+@media (min-width: 900px) {
+  /* Laptop: who | when | what to do, in three columns. */
+  .ac-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1.4fr);
+    align-items: start;
+  }
+  .ac-do .btn {
+    margin-top: 0;
+  }
 }
 /* Compact grid: chips may wrap inside narrow tiles */
 .mini-tile .chip {

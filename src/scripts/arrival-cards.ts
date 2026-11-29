@@ -1,5 +1,5 @@
 /**
- * Arrival cards page: "Arriving on [date]" → each card shows "File from <date>".
+ * Arrival cards page: "Arriving on [date]" → each row shows "Opens <date>".
  * The date is shared with the rest of the site (localStorage "entryready:arrive").
  * Countries with several airports use their default airport (e.g. Bali), as the country pages do.
  */
@@ -29,7 +29,7 @@ function render() {
     const r = arrival ? computeWindow(info.window, place, { arrivalDate: arrival }) : null;
     if (r) {
       const day = parseDay(r.opensLocal.date)!;
-      el.replaceChildren('File from ', Object.assign(document.createElement('strong'), { textContent: shortDay(day) }), info.entryPoints.length > 1 ? ` (${place.entry.city} time)` : '');
+      el.replaceChildren('Opens ', Object.assign(document.createElement('strong'), { textContent: shortDay(day) }), info.entryPoints.length > 1 ? ` (${place.entry.city} time)` : '');
     } else el.textContent = windowLabel(info.window) ?? '';
   }
 }

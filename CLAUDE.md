@@ -102,7 +102,8 @@ The owner is a beginner. Explain commands before running them, use plain languag
     (apps.apple.com), googlePlayUrl (play.google.com), verified, lastVerified}`: "Or use the official app" box with its own
     badge (`OfficialApp.astro`). Add only when a government page names/links the app (evidence:
     `verification/2026-11-29-official-apps.md`); never apps found only in a store or blog. `check-data` lists them.
-    `PhoneQr.astro`: QR of the official card URL, made at build time, shown on laptops only (hidden on phones).
+    `PhoneQr.astro`: QR of the official card URL, made at build time, folded behind "Open it on your phone (QR code)",
+    laptops only (hidden on phones).
   - `arrivalCard.reason`: plain Required/Optional reason ("Optional — you can use paper forms instead; it speeds up
     arrival"), shown once. No window → "Fill it in any time before you fly".
   - NOTES NEED A SOURCE: `notes` on rules, special rules for other visas and the arrival card are shown ONLY when
@@ -208,8 +209,10 @@ The owner is a beginner. Explain commands before running them, use plain languag
     combobox → that passport's page, summary bar of counts per result, latest change as a dated alert with "Read more",
     passports grouped by RESULT with stay + basis ("tourism scheme", "bilateral agreement"); groups over 12 show 12 +
     "Show all (N)" (<details>).
-  - Arrival cards (`/arrival-cards/` + `scripts/arrival-cards.ts`): "Arriving on [date]", one card per country with
-    a Required / Optional / Not needed badge, "File from <date>", official button, wording/notes in <details>.
+  - Arrival cards (`/arrival-cards/` + `scripts/arrival-cards.ts`): "Arriving on [date]", then a calm LIST (no boxes)
+    grouped "You need to file" / "Optional" / "Not needed" (heading text + colour dot). One row per country: name + form
+    name | "Opens <date>" (the main line) | official button, then quiet extras: official app as one text line,
+    "Open it on your phone (QR code)" fold-out (laptops only), "Official wording and notes" fold-out.
 - `src/pages/`: `index`, `[slug]/index` (both `/japan/` and `/<passport>-passport/` overviews),
   `[slug]/[destination]` (~2,000 generated pairs), `passports`, `arrival-cards`, `my-trip`, `about`,
   `rule-changes/index`, `rule-changes/rss.xml.ts`, `report`, `other-visas-and-residence`, `entry-data.json.ts`,
