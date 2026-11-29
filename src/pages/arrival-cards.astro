@@ -1,38 +1,88 @@
 ---
-/** ARRIVAL CARDS DIRECTORY: every country's card, when to file it and the official link. */
-import WarningIcon from '../components/WarningIcon.astro';
+/**
+ * ARRIVAL CARDS: "Arriving on [date]" at the top, then one card per country:
+ * name, a big Required / Optional / Not needed badge, "File from <actual date>" worked out from
+ * the window rules (src/lib/journey.ts → arrival-window.ts), and the official button.
+ * Official wording and notes sit in a <details> per card. Script: src/scripts/arrival-cards.ts.
+ */
 import Base from '../layouts/Base.astro';
-import SectionHeading from '../components/SectionHeading.astro';
-import ArrivalCardsTable from '../components/ArrivalCardsTable.astro';
+import ExternalLink from '../components/ExternalLink.astro';
+import WarningIcon from '../components/WarningIcon.astro';
 import { loadData } from '../data/load.ts';
+import { toScriptJson } from '../data/planner-data.ts';
+import { windowLabel, windowToConfirm } from '../lib/arrival-window.ts';
 
 const { destinations } = loadData();
+const cards = destinations.map((d) => {
+  const c = d.arrivalCard;
+  const state = !c.officialUrl ? 'none' : c.required ? 'required' : 'optional';
+  return { d, c, state, zones: [...new Set(d.entryPoints.map((e) => e.timezone))] };
+});
+const order = { required: 0, optional: 1, none: 2 } as const;
+cards.sort((a, b) => order[a.state] - order[b.state] || a.d.name.localeCompare(b.d.name));
+const windows = Object.fromEntries(
+  destinations.map((d) => [d.id, { window: d.arrivalCard.window, entryPoints: d.entryPoints, defaultEntryPoint: d.defaultEntryPoint }]),
+);
+const BADGE = { required: 'Required', optional: 'Optional', none: 'Not needed' } as const;
 ---
 
 <Base
-  title="Arrival cards for Asia: official links and when to file"
-  description="Official government links for arrival cards in Asia, with when to file each one. Avoid look-alike sites that charge fees for free forms."
+  title="Arrival cards for Asia: official links and the day each one opens"
+  description="Official government links for arrival cards in Asia, and the exact day you can file each one for your arrival date. The official forms are free."
 >
-  <div class="band band--grey">
-    <div class="wrap">
-      <SectionHeading
-        level="h1"
-        title="Official arrival cards, all free"
-        intro="Digital arrival cards are free on official government websites. Every link below goes only to an official government address."
-      />
-      <div class="notice notice--scam notice-block" role="note">
-        <WarningIcon class="notice-icon" />
-        <p>
-          <strong>Beware of look-alike sites.</strong> Search results and ads often lead to unofficial
-          sites that copy the form and charge a "service fee". Check the website address before you
-          enter passport details.
-        </p>
-      </div>
-      <ArrivalCardsTable destinations={destinations} />
-      <p class="small muted" style="margin-top:16px">
-        Country information on this page has not yet been verified against the official sources unless
-        the country page says otherwise.
-      </p>
+  <div class="wrap page">
+    <h1>Arrival cards</h1>
+    <p class="page-intro">
+      The official forms are <strong>free</strong>.<br />
+      Every link goes to a government website.
+    </p>
+
+    <div class="arrive-ask">
+      <label for="ac-arrive">Arriving on</label>
+      <input type="date" id="ac-arrive" />
+      <p class="field-hint">We'll show the day each card opens.</p>
     </div>
+
+    <p class="journey-warn"><WarningIcon /> Look-alike sites charge a "service fee". Check the web address before you enter passport details.</p>
+
+    <ul class="ac-grid">
+      {
+        cards.map(({ d, c, state, zones }) => (
+          <li class={`ac-card ac-card--${state}`}>
+            <h2 class="ac-country">{d.name}</h2>
+            <p class={`ac-badge ac-badge--${state}`}>{BADGE[state]}</p>
+            {c.officialUrl ? (
+              <>
+                <p class="ac-name">{c.name}</p>
+                <p class="ac-when" data-ac-opens={d.id}>
+                  {windowLabel(c.window) ?? 'No fixed window: file it before you arrive.'}
+                </p>
+                <ExternalLink class="btn btn--small" href={c.officialUrl} text="File on {domain} (free)" />
+                {(c.officialWording || c.notes || windowToConfirm(c.window, zones).length > 0) && (
+                  <details class="ac-details">
+                    <summary>Official wording and notes</summary>
+                    {c.officialWording && (
+                      <p>
+                        <q>{c.officialWording}</q>
+                      </p>
+                    )}
+                    {windowToConfirm(c.window, zones).length > 0 && <p class="window-confirm">{windowToConfirm(c.window, zones).join('. ')}.</p>}
+                    {c.notes && <p class="muted">{c.notes}</p>}
+                  </details>
+                )}
+              </>
+            ) : (
+              <p class="ac-name">No digital arrival card is needed.</p>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+    <p class="small muted">Country information is not yet checked against the official sources unless a country page says so.</p>
   </div>
+  <script type="application/json" id="ac-data" is:inline set:html={toScriptJson(windows)} />
 </Base>
+
+<script>
+  import '../scripts/arrival-cards.ts';
+</script>

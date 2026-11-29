@@ -8,7 +8,6 @@
 import WarningIcon from './WarningIcon.astro';
 import Card from './Card.astro';
 import Chip from './Chip.astro';
-import VerifiedBadge from './VerifiedBadge.astro';
 import ExternalLink from './ExternalLink.astro';
 import DocIcons from './DocIcons.astro';
 import type { ResolvedRule } from '../lib/policy.ts';
@@ -69,7 +68,6 @@ const day = (iso: string) => formatDay(parseDay(iso)!);
   <!-- Returning resident details (filled in the browser) -->
   <dl class="resident-facts" data-f="resident" hidden></dl>
 
-  <p data-f="badge"><VerifiedBadge verified={rule.verified} lastVerified={rule.lastVerified} /></p>
 
   <!-- Saved documents that don't apply here, one line each (filled in the browser) -->
   <ul class="doc-notes" data-f="doc-notes" hidden></ul>

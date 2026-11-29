@@ -2,7 +2,7 @@
  * Browser code for the trip planner page.
  * - Stop editor: add (up to 6), remove, move up/down; keyboard focus follows each action
  * - Empty state with an example trip
- * - Rebuilds the stop cards and the date-ordered list on every change
+ * - Rebuilds the combined date-ordered checklist on every change
  * - Copy as text, download a calendar (.ics) file
  * - Optional landing / departure times per stop → exact arrival-card opening time
  * - "Done" checkbox per arrival card (saved; stops its calendar reminders)
@@ -14,11 +14,11 @@ import { buildChecklist, checklistToText, isCompleteStop, MAX_STOPS, type Checkl
 import { buildIcs } from '../lib/ics.ts';
 import { addDays, parseDay, toDay, todayDay } from '../lib/dates.ts';
 import { browserTimeZone } from '../lib/arrival-window.ts';
-import { clientPairPath, namesFrom, schengenFrom, type ClientData } from '../data/planner-data.ts';
+import { namesFrom, schengenFrom, type ClientData } from '../data/planner-data.ts';
 import { initDocsController, type DocsController } from './docs-controller.ts';
 import { getSavedPassport, savePassport } from './passport-store.ts';
 import { emptyTrip, loadTrip, newStopId, saveTrip, type SavedTrip } from './trip-store.ts';
-import { renderStopCards, renderTimeline } from './trip-render.ts';
+import { renderTimeline } from './trip-render.ts';
 
 const data = JSON.parse(document.getElementById('planner-data')!.textContent!) as ClientData;
 const passportsById = new Map(data.passports.map((p) => [p.id, p]));
@@ -40,7 +40,6 @@ const announce = $<HTMLElement>('[data-announce]');
 const stopCount = $<HTMLElement>('[data-stop-count]');
 const results = $<HTMLElement>('[data-results]');
 const incomplete = $<HTMLElement>('[data-incomplete]');
-const cards = $<HTMLUListElement>('[data-stop-cards]');
 const timeline = $<HTMLOListElement>('[data-timeline]');
 const actionStatus = $<HTMLElement>('[data-action-status]');
 
@@ -227,15 +226,6 @@ function update() {
   actionStatus.textContent = '';
   if (!complete.length) return;
 
-  renderStopCards(cards, trip.stops, tasks, data.destinations, {
-    pageHref: (destId) => clientPairPath(passport.slug, destId),
-    onRemind: (stopId, on) => {
-      const stop = trip.stops.find((s) => s.id === stopId);
-      if (stop) stop.remind = on;
-      saveTrip(trip);
-    },
-    onDone: setDone,
-  });
   renderTimeline(timeline, trip.stops, tasks, data.destinations, { onDone: setDone });
 }
 

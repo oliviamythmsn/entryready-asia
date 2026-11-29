@@ -77,10 +77,14 @@ export function fillDetail(
   const verified = rr ? rr.verified : shown.verified;
   const lastVerified = rr ? rr.lastVerified : shown.lastVerified;
   const source = rr ? rr.sourceUrl : shown.sourceUrl;
-  field(root, 'meta-verified')!.innerHTML =
-    verified && lastVerified ? `<time datetime="${esc(lastVerified)}">${esc(lastVerified)}</time>` : badgeHtml(false, null, true);
-  (field(root, 'source') as HTMLAnchorElement).href = source;
-  field(root, 'source')!.querySelector('[data-link-domain]')!.textContent = linkDomain(source);
+  // Optional header fields (older layouts): last-checked date and source link.
+  const meta = field(root, 'meta-verified');
+  if (meta) meta.innerHTML = verified && lastVerified ? `<time datetime="${esc(lastVerified)}">${esc(lastVerified)}</time>` : badgeHtml(false, null, true);
+  const sourceLink = field(root, 'source') as HTMLAnchorElement | null;
+  if (sourceLink) {
+    sourceLink.href = source;
+    sourceLink.querySelector('[data-link-domain]')!.textContent = linkDomain(source);
+  }
   const full = field(root, 'full-link') as HTMLAnchorElement | null;
   if (full) full.href = fullHref;
   set('full-link-text', `${destName} for ${holders}`);
@@ -111,7 +115,8 @@ export function fillDetail(
   const notesText = rr ? rr.notes : shown.notes;
   ruleNotes.hidden = !notesText;
   ruleNotes.textContent = notesText;
-  field(card, 'badge')!.innerHTML = badgeHtml(verified, lastVerified);
+  const badge = field(card, 'badge');
+  if (badge) badge.innerHTML = badgeHtml(verified, lastVerified);
 
   // Returning resident details.
   const resident = field(card, 'resident')!;

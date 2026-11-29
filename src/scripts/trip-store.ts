@@ -78,3 +78,19 @@ export function clearTrip() {
     /* ignore */
   }
 }
+
+/**
+ * "Add to my trip": adds a stop for a country (with the arrival date if known).
+ * Does nothing if the trip already has that country on that date. Returns the new stop count
+ * and whether anything was added. Max 6 stops.
+ */
+export function addStopToTrip(destinationId: string, arrival: string, entryPointId?: string): { added: boolean; count: number; full: boolean } {
+  const trip = loadTrip();
+  if (trip.stops.some((s) => s.destinationId === destinationId && s.arrival === arrival)) {
+    return { added: false, count: trip.stops.length, full: false };
+  }
+  if (trip.stops.length >= 6) return { added: false, count: trip.stops.length, full: true };
+  trip.stops.push({ id: newStopId(), destinationId, arrival, nights: 4, remind: false, ...(entryPointId ? { entryPointId } : {}) });
+  saveTrip(trip);
+  return { added: true, count: trip.stops.length, full: false };
+}

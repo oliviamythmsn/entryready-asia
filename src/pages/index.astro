@@ -1,178 +1,134 @@
 ---
 /**
- * HOME PAGE, top to bottom:
- *  1. Hero (red band): heading, passport pickers, destination tiles
- *  2. Detail: six cards for the selected country
- *  3. Arrival cards directory (grey band)
- *  4. Trip planner preview (built in the browser from the saved trip or an example)
- *  5. Rule changes + reports from the border (grey band, from data/updates.json)
- *  6. App band (dark)
- * Interactivity lives in src/scripts/home.ts. Without JavaScript, the first
- * passport and first country are shown, and every tile links to its full page.
+ * HOME PAGE: the start of the traveller's journey, top to bottom:
+ *  1. One sentence form: "I have a [passport] passport, going to [country] arriving [date].
+ *     [Show what I need]" → /<passport>-passport/<country>/?arrive=YYYY-MM-DD
+ *  2. Three entry cards: one country, arrival cards, multi-country trip
+ *  3. Compact grid of the 10 destinations for the chosen passport (chip + stay, links)
+ *  4. Trust strip + the 3 latest rule changes
+ * Country details, the arrival-cards table and the documents explainer live on their own pages.
+ * Interactivity: src/scripts/home.ts. Without JavaScript the grid links still work.
  */
-import ExternalLink from '../components/ExternalLink.astro';
 import Base from '../layouts/Base.astro';
-import Tile from '../components/Tile.astro';
 import PassportPicker from '../components/PassportPicker.astro';
-import DetailCards from '../components/DetailCards.astro';
-import SectionHeading from '../components/SectionHeading.astro';
-import ArrivalCardsTable from '../components/ArrivalCardsTable.astro';
+import Chip from '../components/Chip.astro';
 import ChangeList from '../components/ChangeList.astro';
-import ReportList from '../components/ReportList.astro';
-import { loadData, getRule, pairPath } from '../data/load.ts';
-import { buildClientData, toScriptJson } from '../data/planner-data.ts';
 import DocsLauncher from '../components/DocsLauncher.astro';
 import DocsDialog from '../components/DocsDialog.astro';
-import OtherVisasExplainer from '../components/OtherVisasExplainer.astro';
-import {
-  SITE_NAME,
-  HERO_HEADING,
-  HERO_SUBHEADING,
-  REPORT_EMAIL,
-  APP_STORE_URL,
-  GOOGLE_PLAY_URL,
-} from '../config.ts';
+import { loadData, getRule, pairPath } from '../data/load.ts';
+import { buildClientData, toScriptJson } from '../data/planner-data.ts';
+import { stayText } from '../lib/status.ts';
+import { SITE_NAME, HERO_HEADING } from '../config.ts';
 
 const data = loadData();
-const { passports, destinations, ruleChanges, borderReports } = data;
-// The page is built for Hong Kong SAR; the browser switches to the visitor's passport.
+const { passports, destinations, ruleChanges } = data;
+// Built for Hong Kong SAR; the browser switches to the visitor's saved passport.
 const defaultPassport = passports.find((p) => p.id === 'hk') ?? passports[0]!;
-const defaultDest = destinations[0]!;
 const heading = HERO_HEADING.replace('{count}', String(destinations.length));
-
 ---
 
 <Base
   isHome
-  title={`${SITE_NAME}: visa rules, arrival cards and passport checks for Asia`}
-  description={`Visa rules by passport, official arrival-card links and passport validity checks for ${destinations.map((d) => d.name).join(', ')}, with the official source for every rule.`}
+  title={`${SITE_NAME}: what you need to enter ${destinations.length} Asian countries`}
+  description={`Visa rules by passport, arrival cards with their opening dates, and a dated trip checklist for ${destinations.map((d) => d.name).join(', ')}. Every rule links to its official source.`}
 >
-  <!-- 1. HERO -->
-  <section class="band band--accent hero" aria-labelledby="hero-heading">
+  <!-- 1. THE SENTENCE FORM -->
+  <section class="band band--accent hero" aria-labelledby="hero-heading" id="check">
     <div class="wrap">
       <h1 id="hero-heading">{heading}</h1>
-      <p class="hero-sub">{HERO_SUBHEADING}</p>
-
-      <div class="hero-pickers">
-        <PassportPicker id="passport-picker" label="Passport I'm carrying" passports={passports} selected={defaultPassport.id} />
-      </div>
-      <!-- Other visas and residence: benefit line + saved documents (src/scripts/docs-controller.ts) -->
+      <form class="journey-form" data-journey-form action="/passports/" method="get" novalidate>
+        <div class="journey-line">
+          <span class="journey-word" aria-hidden="true">I have a</span>
+          <PassportPicker id="passport-picker" label="Passport" passports={passports} selected={defaultPassport.id} hideLabel />
+          <span class="journey-word" aria-hidden="true">passport,</span>
+        </div>
+        <div class="journey-line">
+          <label class="journey-word" for="dest-select"><span aria-hidden="true">going to</span><span class="sr-only">Destination</span></label>
+          <select id="dest-select" name="destination" aria-describedby="dest-error">
+            <option value="">choose a country</option>
+            {destinations.map((d) => <option value={d.id}>{d.name}</option>)}
+          </select>
+        </div>
+        <div class="journey-line">
+          <label class="journey-word" for="arrive-date"><span aria-hidden="true">arriving</span><span class="sr-only">Arrival date (optional)</span></label>
+          <input type="date" id="arrive-date" name="arrive" aria-describedby="arrive-hint" />
+          <span class="journey-hint" id="arrive-hint">optional</span>
+        </div>
+        <button type="submit" class="btn btn--light journey-submit">Show what I need</button>
+        <p class="journey-error" id="dest-error" data-journey-error role="alert" hidden>Choose the country you're going to.</p>
+      </form>
       <DocsLauncher onDark />
+    </div>
+  </section>
 
-      <h2 class="sr-only">Destinations</h2>
-      <ul class="tile-grid">
+  <!-- 2. ENTRY CARDS -->
+  <section class="band" aria-labelledby="start-heading">
+    <div class="wrap">
+      <h2 id="start-heading" class="sr-only">Where to start</h2>
+      <ul class="entry-cards">
+        <li>
+          <a class="entry-card" href="#check" data-focus-form>
+            <strong>Check one country</strong>
+            <span>Visa, arrival card and what to bring, with dates.</span>
+          </a>
+        </li>
+        <li>
+          <a class="entry-card" href="/arrival-cards/">
+            <strong>Find an arrival card</strong>
+            <span>Official links and the day each one opens.</span>
+          </a>
+        </li>
+        <li>
+          <a class="entry-card" href="/my-trip/">
+            <strong>Plan a multi-country trip</strong>
+            <span>One dated checklist for every stop.</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. COMPACT DESTINATION GRID (refilled for the chosen passport by home.ts) -->
+  <section class="band band--grey" aria-labelledby="grid-heading">
+    <div class="wrap">
+      <h2 id="grid-heading">For <span data-grid-passport>{defaultPassport.name}</span> passports</h2>
+      <ul class="mini-grid">
         {
-          destinations.map((d) => (
-            <li>
-              <Tile dest={d} rule={getRule(d, defaultPassport)} href={pairPath(defaultPassport, d)} selected={d.id === defaultDest.id} />
-            </li>
-          ))
+          destinations.map((d) => {
+            const rule = getRule(d, defaultPassport);
+            return (
+              <li>
+                <a class="mini-tile" href={pairPath(defaultPassport, d)} data-tile={d.id}>
+                  <span class="mini-name">{d.name}</span>
+                  <span data-f="chip">
+                    <Chip status={rule.status} />
+                  </span>
+                  <span class="mini-stay" data-f="stay">{stayText(rule.maxStayDays, rule.status)}</span>
+                  <span class="tile-check" data-f="needs-check" hidden={!rule.needsCheck}>Not yet confirmed for this passport</span>
+                  <span class="tile-doc" data-f="doc-note" hidden></span>
+                </a>
+              </li>
+            );
+          })
         }
       </ul>
     </div>
   </section>
 
-  <!-- 2. DETAIL for the selected country -->
-  <section class="band" id="detail" aria-label="Entry requirements for the selected country">
+  <!-- 4. TRUST STRIP + LATEST RULE CHANGES -->
+  <section class="band" aria-labelledby="changes-heading">
     <div class="wrap">
-      {
-        destinations.map((d) => (
-          <div data-detail={d.id} hidden={d.id !== defaultDest.id} tabindex="-1">
-            <DetailCards
-              dest={d}
-              passport={defaultPassport}
-              rule={getRule(d, defaultPassport)}
-              showHeading
-              showFullPageLink
-            />
-          </div>
-        ))
-      }
-    </div>
-  </section>
-
-  <!-- 2b. OTHER VISAS AND RESIDENCE: how it works -->
-  <OtherVisasExplainer id="other-visas" />
-
-  <!-- 3. ARRIVAL CARDS -->
-  <section class="band band--grey" aria-labelledby="cards-heading">
-    <div class="wrap">
-      <SectionHeading
-        id="cards-heading"
-        title="Official arrival cards, all free"
-        intro="Every link goes to a government website. Sites that charge for these forms are not official."
-      >
-        <a class="text-link" href="/arrival-cards/">All arrival cards →</a>
-      </SectionHeading>
-      <ArrivalCardsTable destinations={destinations} />
-    </div>
-  </section>
-
-  <!-- 4. TRIP PREVIEW (filled in by src/scripts/home.ts) -->
-  <section class="band" id="trip" aria-labelledby="trip-heading">
-    <div class="wrap">
-      <SectionHeading id="trip-heading" title="Your trip">
-        <a class="btn btn--outline" href="/trip-planner/">Open the trip planner</a>
-      </SectionHeading>
-      <p class="muted" data-trip-intro>Plan up to four stops and get a dated checklist for each one.</p>
-      <ul class="stop-cards" data-trip-cards></ul>
-      <noscript><p>The trip preview needs JavaScript. <a href="/trip-planner/">Open the trip planner</a>.</p></noscript>
-    </div>
-  </section>
-
-  <!-- 5. RULE CHANGES + BORDER REPORTS (data/changes.json, data/reports.json) -->
-  <section class="band band--grey" id="changes" aria-label="Rule changes and reports">
-    <div class="wrap two-col">
-      <div data-reveal-followed>
-        <SectionHeading title="Latest rule changes">
-          <a class="text-link" href="/rule-changes/">All rule changes →</a>
-        </SectionHeading>
-        <!-- The 3 latest are shown; up to 12 more are included hidden, and the browser
-             reveals and highlights those for countries the visitor follows. -->
-        <ChangeList changes={ruleChanges.slice(0, 15)} destinations={destinations} visible={3} />
-      </div>
-      <div>
-        <SectionHeading title="Reports from the border">
-          <a class="text-link" href="/report/">Send a report →</a>
-        </SectionHeading>
-        <ReportList reports={borderReports} destinations={destinations} limit={3} />
-      </div>
-    </div>
-  </section>
-
-  <!-- 6. APP BAND -->
-  <section class="band band--dark" id="app" aria-labelledby="app-heading">
-    <div class="wrap app-band">
-      <div>
-        <h2 id="app-heading">Reminders on the day each card opens</h2>
-        <p>
-          An app is planned that reminds you when each arrival-card window opens and when to apply for a
-          visa. It isn't available yet. Until then, use the trip planner and copy your checklist.
-        </p>
-      </div>
-      <div class="store-buttons">
-        {/* Store links only once the app exists (src/config.ts); until then plain "coming soon" text. */}
-        {
-          APP_STORE_URL ? (
-            <ExternalLink class="store-btn" href={APP_STORE_URL} text="Download on {domain}" />
-          ) : (
-            <p class="store-btn store-btn--soon"><small>Coming soon to the</small><strong>App Store</strong></p>
-          )
-        }
-        {
-          GOOGLE_PLAY_URL ? (
-            <ExternalLink class="store-btn" href={GOOGLE_PLAY_URL} text="Get it on {domain}" />
-          ) : (
-            <p class="store-btn store-btn--soon"><small>Coming soon to</small><strong>Google Play</strong></p>
-          )
-        }
-      </div>
+      <p class="trust-strip">
+        Every rule links to its official source <span aria-hidden="true">·</span> <a href="/about/">How we verify</a>
+      </p>
+      <h2 id="changes-heading">Latest rule changes</h2>
+      <ChangeList changes={ruleChanges.slice(0, 3)} destinations={destinations} visible={3} />
+      <p><a class="text-link" href="/rule-changes/">All rule changes →</a></p>
     </div>
   </section>
 
   <DocsDialog />
-
-  <!-- Data for the trip preview (read with JSON.parse, never executed). -->
+  <!-- Data for the browser (read with JSON.parse, never executed). -->
   <script is:inline type="application/json" id="planner-data" set:html={toScriptJson(buildClientData(data))} />
 </Base>
 

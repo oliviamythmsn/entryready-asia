@@ -8,7 +8,8 @@
  */
 import Base from '../layouts/Base.astro';
 import { loadData } from '../data/load.ts';
-import { REPORT_EMAIL } from '../config.ts';
+import { CONTACT_EMAIL } from '../config.ts';
+const REPORT_EMAIL = CONTACT_EMAIL ?? '';
 
 const { destinations } = loadData();
 const today = new Date().toISOString().slice(0, 10);
@@ -33,7 +34,8 @@ const today = new Date().toISOString().slice(0, 10);
       </div>
     </div>
 
-    <form class="panel report-form" data-report-form action={`mailto:${REPORT_EMAIL}`} method="post" enctype="text/plain" novalidate>
+    {!CONTACT_EMAIL && <p class="notice notice--warn notice-block">Border reports open once a contact address is set. Coming soon.</p>}
+    <form hidden={!CONTACT_EMAIL} class="panel report-form" data-report-form action={`mailto:${REPORT_EMAIL}`} method="post" enctype="text/plain" novalidate>
       <div class="error-summary" data-error-summary tabindex="-1" hidden>
         <h2>Please fix the following</h2>
         <ul></ul>
@@ -70,7 +72,7 @@ const today = new Date().toISOString().slice(0, 10);
       <p class="small muted" aria-live="polite" data-report-status></p>
     </form>
 
-    <p class="section">
+    <p class="section" hidden={!CONTACT_EMAIL}>
       No email app? Write to <strong>{REPORT_EMAIL}</strong> with the country, place, date and what happened.
     </p>
   </div>

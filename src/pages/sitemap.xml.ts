@@ -7,7 +7,7 @@ import { loadData, pairPath, passportPath, destinationPath } from '../data/load.
 
 export const GET: APIRoute = ({ site }) => {
   const { passports, destinations } = loadData();
-  const paths = ['/', '/arrival-cards/', '/trip-planner/', '/rule-changes/', '/report/', '/passports/', '/about/'];
+  const paths = ['/', '/arrival-cards/', '/my-trip/', '/rule-changes/', '/other-visas-and-residence/', '/passports/', '/about/'];
   for (const d of destinations) paths.push(destinationPath(d));
   for (const p of passports) paths.push(passportPath(p));
   for (const p of passports) for (const d of destinations) paths.push(pairPath(p, d));

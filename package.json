@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:prod": "ENTRYREADY_PRODUCTION=1 astro build",
     "preview": "astro preview",
     "check-data": "tsx scripts/check-data.ts",
     "typecheck": "astro check",

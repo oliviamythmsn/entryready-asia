@@ -1,0 +1,36 @@
+---
+/**
+ * ONE trust banner at the top of a country page, instead of a badge on every block.
+ * - Everything shown is verified: "Checked against <domain> on <date>."
+ * - Anything not verified: one clear warning, "Not yet checked against the official source",
+ *   with the source link. (THE VERIFIED-DATA RULE: never present unverified data as verified;
+ *   this notice must stay prominent.)
+ */
+import WarningIcon from './WarningIcon.astro';
+import ExternalLink from './ExternalLink.astro';
+import { formatDay, parseDay } from '../lib/dates.ts';
+
+interface Props {
+  verified: boolean;
+  /** The oldest check date among the verified parts (YYYY-MM-DD). */
+  lastVerified: string | null;
+  sourceUrl: string;
+}
+const { verified, lastVerified, sourceUrl } = Astro.props;
+---
+
+{
+  verified && lastVerified ? (
+    <p class="trust-banner trust-banner--ok">
+      <span aria-hidden="true">✓</span> Checked against <ExternalLink href={sourceUrl} /> on{' '}
+      <strong>{formatDay(parseDay(lastVerified)!)}</strong>.
+    </p>
+  ) : (
+    <div class="trust-banner trust-banner--warn" role="note">
+      <WarningIcon class="notice-icon" />
+      <p>
+        <strong>Not yet checked against the official source.</strong> Confirm on <ExternalLink href={sourceUrl} /> before you travel.
+      </p>
+    </div>
+  )
+}

@@ -14,10 +14,19 @@ export const SITE_NAME = 'EntryReady Asia';
 export const SITE_URL = 'https://entryready-asia.oliviamythmsn.workers.dev';
 
 /**
- * Email address for "Report a wrong rule". It is shown publicly on every country page.
- * TODO (before launch): replace this placeholder with a real address you check.
+ * Email address for "Report a wrong rule" and "Contact". SET IT HERE (the one place).
+ * Leave it empty until you have a real address: the contact links are then hidden.
+ * A production build (Cloudflare, or `npm run build:prod`) FAILS while this is empty or a
+ * placeholder such as report@example.com, so a placeholder can never go live.
  */
-export const REPORT_EMAIL = 'report@example.com';
+export const REPORT_EMAIL = '';
+
+/** True when REPORT_EMAIL is not a real address yet. */
+export const isPlaceholderEmail = (email: string) =>
+  !email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || /@(example|test|localhost)\./i.test(email);
+
+/** The address to show, or null while it is still a placeholder (links are hidden). */
+export const CONTACT_EMAIL: string | null = isPlaceholderEmail(REPORT_EMAIL) ? null : REPORT_EMAIL;
 
 /** Short tagline used on the home page and in social previews. */
 export const TAGLINE =
@@ -32,7 +41,6 @@ export const HERO_HEADING = 'Entry rules for {count} Asian countries, with the o
 export const HERO_SUBHEADING =
   'Pick your passport to see visas, arrival cards and passport checks for each country, then plan a trip with a dated checklist.';
 
-/** Set to the store links once the app exists. While null, the buttons say "Coming soon". */
+/** Set to the store links once the app exists. While both are null, the app is not mentioned anywhere. */
 export const APP_STORE_URL: string | null = null;
 export const GOOGLE_PLAY_URL: string | null = null;
-

@@ -1,7 +1,8 @@
 ---
 /**
- * TRIP PLANNER: 1–6 stops → a stop card with a dated checklist for each, plus
- * one combined list in date order. Copy as text, download as a calendar file.
+ * MY TRIP (/my-trip/; /trip-planner/ redirects here): 1–6 stops → ONE combined timeline in date
+ * order across all stops, with Done checkboxes, "Add to calendar (.ics)" and "Copy checklist".
+ * "Add to my trip" on country pages adds stops here.
  * Logic: src/lib/checklist.ts (rules), src/lib/ics.ts (calendar),
  * src/scripts/trip-render.ts (cards), src/scripts/planner.ts (this page).
  * The trip is saved in the visitor's browser only.
@@ -20,14 +21,14 @@ const { passports, destinations } = data;
 ---
 
 <Base
-  title="Asia trip planner: dated entry checklist"
-  description="Add up to six stops in Asia. Get a dated checklist of visas, eVisas, arrival cards and passport checks for your passport, as text or a calendar file."
+  title="My trip: one dated checklist for every stop"
+  description="Add up to six stops in Asia and get one dated checklist: visas, arrival cards, passport checks and tickets. Add it to your calendar or copy it."
 >
   <div class="wrap page">
-    <h1>Trip planner</h1>
+    <h1>My trip</h1>
     <p class="page-intro">
-      Add up to {MAX_STOPS} stops. Each stop gets a dated checklist: visas, arrival cards, passport checks
-      and tickets. Your trip is saved on this device only.
+      Up to <strong>{MAX_STOPS} stops</strong>. One checklist, in date order.<br />
+      Saved on this device only.
     </p>
 
     <noscript>
@@ -59,7 +60,7 @@ const { passports, destinations } = data;
 
       <div class="empty-trip" data-empty hidden>
         <h2>No stops yet</h2>
-        <p>Add the countries you're visiting, with your arrival dates, and we'll build your checklist.</p>
+        <p>Add the countries you're visiting and your arrival dates.<br />You'll get one dated checklist for the whole trip.</p>
         <div class="planner-actions">
           <button type="button" class="btn" data-add-first>Add your first stop</button>
           <button type="button" class="btn btn--outline" data-example>Try Bangkok, Hanoi, Tokyo</button>
@@ -83,22 +84,13 @@ const { passports, destinations } = data;
     </section>
 
     <section class="section" data-results hidden aria-labelledby="checklist-heading">
-      <SectionHeading
-        id="checklist-heading"
-        title="Your checklist"
-        intro="Dates are suggestions based on each country's rules. Items marked 'Not yet verified' have not been checked against the official source yet."
-      />
+      <SectionHeading id="checklist-heading" title="Your checklist" intro="In date order, across all stops. Tick each one off as you go." />
       <div class="result-actions">
-        <button type="button" class="btn" data-copy>Copy checklist</button>
-        <button type="button" class="btn btn--outline" data-ics>Download calendar file (.ics)</button>
+        <button type="button" class="btn" data-ics>Add to calendar (.ics)</button>
+        <button type="button" class="btn btn--outline" data-copy>Copy checklist</button>
         <span class="muted small" aria-live="polite" data-action-status></span>
       </div>
-      <ul class="stop-cards" data-stop-cards></ul>
-
-      <div class="section">
-        <SectionHeading id="timeline-heading" title="Everything in date order" />
-        <ol class="timeline" data-timeline aria-labelledby="timeline-heading"></ol>
-      </div>
+      <ol class="timeline" data-timeline aria-labelledby="checklist-heading"></ol>
     </section>
     <p class="muted" data-incomplete hidden>Choose a country and an arrival date to see your checklist.</p>
   </div>

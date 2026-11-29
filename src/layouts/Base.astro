@@ -6,7 +6,8 @@
  */
 import '../styles/global.css';
 import StampLogo from '../components/StampLogo.astro';
-import { SITE_NAME, REPORT_EMAIL } from '../config.ts';
+import { SITE_NAME, CONTACT_EMAIL } from '../config.ts';
+import { loadData } from '../data/load.ts';
 
 interface Props {
   /** Page title (the site name is added automatically). */
@@ -15,9 +16,13 @@ interface Props {
   description: string;
   /** Set true on the home page so the title is not repeated. */
   isHome?: boolean;
+  /** Country pages: the sticky phone bar shows "<passport> passport → <country>" with a Change link. */
+  context?: { passport: string; destination: string; changeHref: string };
 }
 
-const { title, description, isHome = false } = Astro.props;
+const { title, description, isHome = false, context } = Astro.props;
+// Border reports are hidden everywhere until there is at least one approved report.
+const hasReports = loadData().borderReports.length > 0;
 const fullTitle = isHome ? title : `${title} | ${SITE_NAME}`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL('/og.png', Astro.site).href;
@@ -25,9 +30,9 @@ const path = Astro.url.pathname;
 
 // Main navigation. Home-page sections are linked with /#… so they work from every page.
 const nav = [
-  { href: '/', label: 'Visa check' },
+  { href: '/', label: 'Check entry rules' },
   { href: '/arrival-cards/', label: 'Arrival cards' },
-  { href: '/trip-planner/', label: 'Trip planner' },
+  { href: '/my-trip/', label: 'My trip' },
   { href: '/rule-changes/', label: 'Rule changes' },
 ];
 const isCurrent = (href: string) =>
@@ -89,19 +94,23 @@ const isCurrent = (href: string) =>
             }
           </ul>
         </nav>
-        <div class="header-tools">
-          <label class="sr-only" for="lang-select">Language</label>
-          <!-- Only English exists today; other languages are planned (see CLAUDE.md). -->
-          <select id="lang-select" class="lang-select">
-            <option value="en" selected>English</option>
-            <option disabled>繁體中文 (soon)</option>
-            <option disabled>简体中文 (soon)</option>
-            <option disabled>한국어 (soon)</option>
-          </select>
-          <a class="btn btn--dark btn--small" href="/#app">App: coming soon</a>
-        </div>
+        <!-- Language menu and app link are hidden until they exist (see CLAUDE.md "Planned"). -->
       </div>
     </header>
+
+    {
+      context && (
+        <div class="context-bar" data-context-bar>
+          <div class="wrap">
+            <p>
+              <span class="sr-only">Showing: </span>
+              <strong>{context.passport} passport</strong> <span aria-hidden="true">→</span> <strong>{context.destination}</strong>
+            </p>
+            <a href={context.changeHref}>Change</a>
+          </div>
+        </div>
+      )
+    }
 
     <main id="main">
       <slot />
@@ -116,20 +125,27 @@ const isCurrent = (href: string) =>
           their source.
         </p>
         <ul class="footer-links">
-          <li><a href={`mailto:${REPORT_EMAIL}`}>Contact</a></li>
+          {CONTACT_EMAIL && <li><a href={`mailto:${CONTACT_EMAIL}`}>Contact</a></li>}
           <li><a href="/about/">About &amp; how we verify</a></li>
           <li><a href="/about/#privacy">Privacy</a></li>
-          <li><a href={`mailto:${REPORT_EMAIL}?subject=${encodeURIComponent('Wrong rule report')}`}>Report a wrong rule</a></li>
-          <li><a href="/report/">Send a border report</a></li>
+          {CONTACT_EMAIL && <li><a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Wrong rule report')}`}>Report a wrong rule</a></li>}
+          {hasReports && <li><a href="/report/">Send a border report</a></li>}
           <li><a href="/rule-changes/rss.xml">RSS</a></li>
         </ul>
-        <p class="footer-small">Reports: {REPORT_EMAIL}</p>
       </div>
     </footer>
 
+    <!-- Phones: "My trip (N stops) →" once the trip has a stop (filled by src/scripts/trip-bar.ts). -->
+    <a class="trip-bar" href="/my-trip/" data-trip-bar hidden>
+      <span>My trip (<span data-trip-count>0</span> <span data-trip-word>stops</span>)</span>
+      <span aria-hidden="true">→</span>
+    </a>
+
     <script>
       import { initToggles } from '../scripts/toggles.ts';
+      import { initTripBar } from '../scripts/trip-bar.ts';
       initToggles();
+      initTripBar();
     </script>
   </body>
 </html>

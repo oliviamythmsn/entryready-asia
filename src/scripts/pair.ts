@@ -42,6 +42,8 @@ if (found) {
           const documents = controller?.documents() ?? [];
           const ev = getResult(passport, dest, documents, null, { today: todayIsoLocal(), names, schengen });
           fillDetail(root, ev, passport, dest.name, clientPairPath(passport.slug, dest.id), names, { destId, hasDocuments: documents.length > 0 });
+          // Tell the journey (country.ts) the final result, so the verdict and steps follow.
+          document.dispatchEvent(new CustomEvent('entryready:rule', { detail: ev.finalResult }));
         };
         controller = initDocsController({ data, passport, onChange: redraw });
         redraw();

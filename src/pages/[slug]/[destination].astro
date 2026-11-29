@@ -1,40 +1,45 @@
 ---
 /**
- * PASSPORT + DESTINATION PAGE, e.g. /united-kingdom-passport/japan/
- *
- * One static page per passport × destination (about 2,000). Each page's rule is
- * worked out by the lookup (src/lib/policy.ts) from the destination's policy lists,
- * so no rule is stored twice. The content is the shared six-card layout.
+ * COUNTRY RESULT PAGE for one passport, e.g. /united-kingdom-passport/japan/ (about 2,000 pages).
+ * Built around the traveller's journey:
+ *   1. Trust banner (one, at the top)
+ *   2. Answer card: plain verdict, up to 3 dated "things to do", ONE primary official link,
+ *      "Add to my trip". Dates come from ?arrive=YYYY-MM-DD or the saved arrival date, or the
+ *      traveller enters one inline (src/scripts/country.ts).
+ *   3. Timeline: Before you book → weeks before (only if a visa is needed) → days before
+ *      (arrival card with its real opening date) → At the airport → At the border
+ *   4. More details (collapsible): transit, official wording, sources, how we verify
+ * The rule comes from the lookup (src/lib/policy.ts); saved visas / residence cards are applied
+ * in the browser (src/scripts/pair.ts → rule-view.ts).
  */
-import WarningIcon from '../../components/WarningIcon.astro';
 import Base from '../../layouts/Base.astro';
-import DetailCards from '../../components/DetailCards.astro';
-import DocsDialog from '../../components/DocsDialog.astro';
-import SectionHeading from '../../components/SectionHeading.astro';
+import TrustBanner from '../../components/TrustBanner.astro';
+import Chip from '../../components/Chip.astro';
+import VisaCard from '../../components/VisaCard.astro';
+import ValidityChecker from '../../components/ValidityChecker.astro';
+import ExternalLink from '../../components/ExternalLink.astro';
+import WarningIcon from '../../components/WarningIcon.astro';
+import ToggleButton from '../../components/ToggleButton.astro';
 import CountryUpdates from '../../components/CountryUpdates.astro';
-import {
-  loadData,
-  getRule,
-  holderLabel,
-  pairPath,
-  passportPath,
-  destinationPath,
-} from '../../data/load.ts';
+import DocsDialog from '../../components/DocsDialog.astro';
+import { loadData, getRule, holderLabel, passportPath, destinationPath, todayIso } from '../../data/load.ts';
 import type { Destination, Passport } from '../../data/schema.ts';
 import type { ResolvedRule } from '../../lib/policy.ts';
-import { STATUS_INFO, stayText } from '../../lib/status.ts';
+import { calloutText, getResult } from '../../lib/documents.ts';
+import { namesFrom, schengenFrom, toScriptJson } from '../../data/planner-data.ts';
+import { STATUS_INFO, stayText, verdict, whatsThis } from '../../lib/status.ts';
+import { LEAD_DAYS } from '../../lib/checklist.ts';
+import { APPLY_BEFORE, answerSteps, cardStageTitle, leadText, primaryLink } from '../../lib/journey.ts';
+import { windowLabel, windowToConfirm } from '../../lib/arrival-window.ts';
+import { linkDomain } from '../../lib/links.ts';
+import { groupCustoms } from '../../lib/customs.ts';
 
 export function getStaticPaths() {
   const { passports, destinations } = loadData();
   return passports.flatMap((passport) =>
     destinations.map((dest) => ({
       params: { slug: `${passport.slug}-passport`, destination: dest.id },
-      props: {
-        passport,
-        dest,
-        rule: getRule(dest, passport),
-        others: destinations.filter((d) => d.id !== dest.id).map((d) => ({ id: d.id, name: d.name })),
-      },
+      props: { passport, dest, rule: getRule(dest, passport) },
     })),
   );
 }
@@ -43,80 +48,276 @@ interface Props {
   passport: Passport;
   dest: Destination;
   rule: ResolvedRule;
-  others: { id: string; name: string }[];
 }
 
-const { passport, dest, rule, others } = Astro.props;
+const { passport, dest, rule } = Astro.props;
+const site = loadData();
+const holders = holderLabel(passport);
+const card = dest.arrivalCard;
 const status = STATUS_INFO[rule.status];
 const stay = stayText(rule.maxStayDays, rule.status);
-const holders = holderLabel(passport);
-const anythingUnverified = !rule.verified || dest.lastVerified === null;
+const names = namesFrom(site.passports);
+const callout = calloutText(getResult(passport, dest, [], null, { today: todayIso(), names, schengen: schengenFrom(site.passports) }), holders, names) ?? '';
+
+// One trust banner: verified only if the rule, the country info and the arrival card all are.
+const allVerified = rule.verified && dest.lastVerified !== null && (card.officialUrl === null || card.verified);
+const checkDates = [rule.lastVerified, dest.lastVerified, card.officialUrl ? card.lastVerified : null].filter((d): d is string => Boolean(d)).sort();
+
+const steps = answerSteps(rule, dest, null);
+const primary = primaryLink(rule, dest);
+const explain = whatsThis(rule.status, dest.id);
+const needsApply = APPLY_BEFORE.includes(rule.status) || (rule.status === 'visa_on_arrival' && Boolean(rule.applyUrl));
+const lead = needsApply ? LEAD_DAYS[rule.status as keyof typeof LEAD_DAYS] : 0;
+const applyStage = !needsApply ? '' : lead >= 7 ? `${leadText(lead)} before` : 'A few days before';
+const customs = groupCustoms(dest.customs);
+const confirmNotes = windowToConfirm(card.window, [...new Set(dest.entryPoints.map((e) => e.timezone))]);
+const onwardText = {
+  required: 'Required: a return or onward ticket.',
+  may_be_asked: 'You may be asked for a return or onward ticket.',
+  not_required: 'No onward ticket rule is published.',
+}[dest.onwardTicket.rule];
+
+// Small data for the browser (dates, add to trip). Read with JSON.parse, never executed.
+const pageData = {
+  passportId: passport.id,
+  passportSlug: passport.slug,
+  rule: { status: rule.status, maxStayDays: rule.maxStayDays, sourceUrl: rule.sourceUrl, applyUrl: rule.applyUrl ?? null },
+  dest: {
+    id: dest.id,
+    name: dest.name,
+    passportValidityMonths: dest.passportValidityMonths,
+    onwardTicket: { rule: dest.onwardTicket.rule },
+    entryPoints: dest.entryPoints,
+    defaultEntryPoint: dest.defaultEntryPoint,
+    arrivalCard: { required: card.required, name: card.name, officialUrl: card.officialUrl, window: card.window },
+  },
+};
 
 const title = `${dest.name} entry requirements for ${holders}`;
-const description =
-  `${dest.name} entry requirements for ${holders}: ${status.label.toLowerCase()}, ${stay.toLowerCase()}. ` +
-  'Arrival card, passport validity, onward ticket, customs and official sources.';
+const description = `${dest.name} for ${holders}: ${verdict(rule).toLowerCase()}. What to do and when: visa, arrival card, passport and what airlines check.`;
 ---
 
-<Base title={title} description={description}>
-  <div class="wrap page">
+<Base title={title} description={description} context={{ passport: passport.name, destination: dest.name, changeHref: '/#check' }}>
+  <div class="wrap page country-page">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
       <ol>
-        <li><a href="/">Visa check</a></li>
+        <li><a href="/">Home</a></li>
         <li><a href={destinationPath(dest)}>{dest.name}</a></li>
-        <li><span aria-current="page">{passport.name}</span></li>
+        <li><span aria-current="page">{passport.name} passport</span></li>
       </ol>
     </nav>
 
-    <h1>{title}</h1>
+    <h1>{dest.name} <span class="h1-sub">for {holders}</span></h1>
 
-    {
-      anythingUnverified && (
-        <div class="notice notice--warn notice-block" role="note">
-          <WarningIcon class="notice-icon" />
-          <p>
-            <strong>Not yet verified.</strong> Some information on this page has not been checked
-            against the official sources yet. Use the official links to confirm before you travel.
-          </p>
-        </div>
-      )
-    }
+    <TrustBanner verified={allVerified} lastVerified={checkDates[0] ?? null} sourceUrl={rule.sourceUrl} />
 
-    <!-- The browser applies the traveller's saved visas / residence cards here (src/scripts/pair.ts). -->
-    <div data-detail={dest.id} data-pair-passport={passport.id}>
-      <DetailCards dest={dest} passport={passport} rule={rule} />
-    </div>
-    <DocsDialog />
+    <script type="application/json" id="country-data" is:inline set:html={toScriptJson(pageData)} />
 
-    <CountryUpdates dest={dest} />
+    <!-- 1. ANSWER CARD -->
+    <section class="answer-card" aria-labelledby="answer-heading" data-answer>
+      <p class="answer-chip" data-j="chip"><Chip status={rule.status} big /></p>
+      <h2 id="answer-heading" class="answer-verdict" data-j="verdict">{verdict(rule)}</h2>
+      {rule.needsCheck && <p class="answer-note"><WarningIcon /> Not yet confirmed for your passport: this is the general rule.</p>}
 
-    <section class="section" aria-labelledby="more-heading">
-      <SectionHeading id="more-heading" title="More for this trip" />
-      <ul class="pill-list">
-        <li><a href={destinationPath(dest)}>{dest.name}: rules for every passport</a></li>
-        <li><a href={passportPath(passport)}>All countries for {passport.name}</a></li>
+      <h3 class="answer-sub">Your things to do</h3>
+      <ol class="answer-steps" data-j="steps">
         {
-          others.map((d) => (
+          steps.map((s) => (
             <li>
-              <a href={pairPath(passport, d)}>{d.name}</a>
+              {s.parts.map((p) => (p.strong ? <strong>{p.text}</strong> : p.text))}
             </li>
           ))
         }
-      </ul>
+      </ol>
+
+      <div class="answer-date" data-j="date-ask">
+        <label for="arrive-input">When do you arrive?</label>
+        <input type="date" id="arrive-input" />
+        <p class="field-hint" data-j="date-hint">Add your date to see exact days.</p>
+      </div>
+
+      <div class="answer-actions">
+        <ExternalLink class="btn answer-primary" href={primary.url} text={primary.text.replace(linkDomain(primary.url), '{domain}')} data-j="primary" />
+        <button type="button" class="btn btn--outline" data-add-trip>Add to my trip</button>
+      </div>
+      <p class="answer-status" data-add-status aria-live="polite"></p>
     </section>
 
-    <section class="section">
-      <div class="panel panel--grey">
-        <h2>Visiting more than one country?</h2>
-        <p>Build a dated checklist for your whole trip: visas, arrival cards and passport checks.</p>
-        <a class="btn" href="/trip-planner/">Open the trip planner</a>
+    <!-- 2. THE JOURNEY -->
+    <ol class="journey" aria-label="What to do, step by step">
+      <li class="journey-stage">
+        <h2 class="journey-title"><span class="journey-dot" aria-hidden="true"></span>Before you book</h2>
+        <div class="journey-body" data-detail={dest.id} data-pair-passport={passport.id}>
+          <VisaCard rule={rule} passportName={passport.name} level="h3" destId={dest.id} callout={callout} />
+          {
+            explain && (
+              <details class="whats-this">
+                <summary>What's this? ({explain.term})</summary>
+                <p>{explain.text}</p>
+              </details>
+            )
+          }
+          <div class="journey-item">
+            <h3>Passport validity</h3>
+            <ValidityChecker months={dest.passportValidityMonths} countryName={dest.name} id={`v-${dest.id}`} />
+          </div>
+        </div>
+      </li>
+
+      {
+        needsApply && (
+          <li class="journey-stage" data-stage="apply">
+            <h2 class="journey-title"><span class="journey-dot" aria-hidden="true"></span>{applyStage}</h2>
+            <div class="journey-body">
+              <p data-j="apply-text">
+                {rule.status === 'visa_on_arrival' ? 'Buy your e-VoA online' : `Apply for your ${status.applyNoun}`}
+                {' '}
+                <span data-j="apply-by">at least <strong>{leadText(lead)}</strong> before you travel</span>.
+              </p>
+              <p class="muted">{rule.actionText}</p>
+              {rule.applyUrl && <ExternalLink class="btn btn--small" href={rule.applyUrl} text="Apply on {domain}" />}
+            </div>
+          </li>
+        )
+      }
+
+      <li class="journey-stage">
+        <h2 class="journey-title"><span class="journey-dot" aria-hidden="true"></span>{card.officialUrl ? cardStageTitle(card.window) : 'Before you fly'}</h2>
+        <div class="journey-body">
+          {
+            card.officialUrl ? (
+              <>
+                <h3>{card.name}{card.required ? '' : ' (optional)'}</h3>
+                <p>
+                  <strong>{card.required ? 'Every traveller must file it.' : 'Optional.'}</strong> {windowLabel(card.window) ?? 'No fixed window: file it before you arrive.'}
+                </p>
+                {
+                  card.window && (
+                    <p class="journey-date" data-j="card-opens">
+                      Add your arrival date above to see the day it opens.
+                    </p>
+                  )
+                }
+                {
+                  card.window && dest.entryPoints.length > 1 && (
+                    <div class="field journey-airport">
+                      <label for="airport-select">Which airport are you arriving at?</label>
+                      <select id="airport-select" data-j="airport">
+                        {dest.entryPoints.map((e) => (
+                          <option value={e.id} selected={e.id === dest.defaultEntryPoint}>
+                            {e.city} ({e.iata})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )
+                }
+                {confirmNotes.length > 0 && <p class="window-confirm">{confirmNotes.join('. ')}.</p>}
+                {card.notes && <p class="muted">{card.notes}</p>}
+                <ExternalLink class="btn btn--small" href={card.officialUrl} text="File on {domain} (free)" />
+                <p class="journey-warn">
+                  <WarningIcon /> Look-alike sites charge fees. The official address is <strong>{linkDomain(card.officialUrl)}</strong>.
+                </p>
+              </>
+            ) : (
+              <p>No arrival card is needed for {dest.name}.</p>
+            )
+          }
+        </div>
+      </li>
+
+      <li class="journey-stage">
+        <h2 class="journey-title"><span class="journey-dot" aria-hidden="true"></span>At the airport</h2>
+        <div class="journey-body">
+          <p>Airlines check these before you board:</p>
+          <ul class="check-bullets">
+            <li>
+              <strong>Passport:</strong>{' '}
+              {dest.passportValidityMonths > 0 ? `valid for at least ${dest.passportValidityMonths} months after you arrive.` : 'valid for your whole stay.'}
+            </li>
+            {APPLY_BEFORE.includes(rule.status) && <li data-j="airport-visa"><strong>Your {status.applyNoun}:</strong> approved before you fly. Keep a copy on your phone or printed.</li>}
+            <li>
+              <strong>Ticket out:</strong> {onwardText} {dest.onwardTicket.notes}
+            </li>
+          </ul>
+        </div>
+      </li>
+
+      <li class="journey-stage">
+        <h2 class="journey-title"><span class="journey-dot" aria-hidden="true"></span>At the border</h2>
+        <div class="journey-body">
+          <ul class="check-bullets">
+            <li><strong>Money:</strong> {dest.proofOfFunds}</li>
+            <li><strong>Where you stay:</strong> {dest.accommodationProof}</li>
+          </ul>
+          {
+            customs.map((g) => (
+              <div class="customs-group">
+                <h3>{g.title}</h3>
+                <ul class="check-bullets">
+                  {g.items.map((i) => (
+                    <li>{i}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </li>
+    </ol>
+
+    <!-- 3. MORE DETAILS -->
+    <section class="more-details" aria-labelledby="more-heading">
+      <h2 id="more-heading">More details</h2>
+      <details>
+        <summary>Transit</summary>
+        <p>{dest.transit}</p>
+      </details>
+      {
+        card.officialUrl && card.officialWording && (
+          <details>
+            <summary>Arrival card: official wording</summary>
+            <p>
+              <q>{card.officialWording}</q>
+            </p>
+          </details>
+        )
+      }
+      <details>
+        <summary>Sources</summary>
+        <ul class="clean">
+          <li><ExternalLink href={rule.sourceUrl} text="Visa rule: {domain}" /></li>
+          {dest.sources.map((s) => (
+            <li>
+              <ExternalLink href={s.url} text={`${s.title}: {domain}`} />
+            </li>
+          ))}
+        </ul>
+      </details>
+      <details>
+        <summary>How we verify</summary>
+        <p>
+          Every rule links to the government page it comes from. A rule counts as checked only after a person has compared it with that
+          page. <a href="/about/">More about how we verify</a>.
+        </p>
+      </details>
+      <div class="more-actions">
+        <ToggleButton storeKey={`follow:${dest.id}`} label={`Follow ${dest.name}`} note="Saved on this device. Email alerts coming soon." />
       </div>
     </section>
+
+    <CountryUpdates dest={dest} />
+
+    <p class="more-links">
+      <a href={destinationPath(dest)}>{dest.name}: every passport</a> <span aria-hidden="true">·</span>
+      <a href={passportPath(passport)}>All countries for {passport.name}</a>
+    </p>
   </div>
+  <DocsDialog />
 </Base>
 
-<!-- Highlights rule changes for countries the visitor follows -->
 <script>
   import '../../scripts/changes.ts';
   import '../../scripts/pair.ts';
+  import '../../scripts/country.ts';
 </script>

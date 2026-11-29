@@ -16,9 +16,11 @@ The owner is a beginner. Explain commands before running them, use plain languag
    country-level `lastVerified`.
 2. When Claude adds or changes data (new country, new passport, a rule update), it must set
    `"verified": false` and `"lastVerified": null` on everything it touched, even if it was verified before.
-3. The site must never present unverified data as verified. Anything not verified shows
-   "Not yet verified, check the official source" (`src/components/VerifiedBadge.astro`).
-   Do not weaken, hide or restyle this badge to be less visible.
+3. The site must never present unverified data as verified. Country pages show ONE trust banner at the
+   top (`src/components/TrustBanner.astro`): "Checked against <domain> on <date>" only when the rule, the
+   country info and the arrival card are all verified; otherwise a prominent "Not yet checked against the
+   official source" notice. Lists elsewhere (rule changes, checklist) use `VerifiedBadge.astro`.
+   Do not weaken, hide or restyle these notices to be less visible.
 4. Arrival-card links must go ONLY to official government sites. The build enforces this with
    `OFFICIAL_DOMAIN_SUFFIXES` in `src/data/schema.ts`. Only add a domain there if it is genuinely
    the government's (look-alike sites charge fees).
@@ -39,12 +41,20 @@ The owner is a beginner. Explain commands before running them, use plain languag
   gradients, no emoji, no heavy shadows. Tokens at the top of `src/styles/global.css`.
   Must look right at 360px, 720px and 1280px; no horizontal page scroll (tables scroll inside `.table-wrap`).
 - Honesty in the UI: never claim features or checks that don't exist (no "checked daily", fake updates,
-  live alerts or app downloads). Unbuilt features show "Coming soon". Hero text lives in `src/config.ts`.
+  live alerts or app downloads). Unbuilt features are hidden (language menu, app) or say "Coming soon".
+  Border reports are hidden until at least one approved report exists. Hero text lives in `src/config.ts`.
+- Wording: plain verdicts, not jargon ("No visa needed — stay up to 90 days", "Apply online before you go",
+  "Get a visa from the embassy before you go": `verdict()` in `src/lib/status.ts`; chip labels in STATUS_INFO;
+  "What's this?" texts in `whatsThis()`). Short sentences, bold dates and numbers, one idea per line.
+  Say "free" once per button. Missing official wording is listed by check-data, never shown in the UI.
+- Contact email: `REPORT_EMAIL` in `src/config.ts` (the one place). Empty/placeholder = contact links hidden;
+  a production build (Cloudflare `WORKERS_CI=1`, or `npm run build:prod`) FAILS until it is a real address.
 
 ## Commands
 - `npm install`: install tools (first time only)
 - `npm run dev`: local site at http://localhost:4321 (stop with `npx astro dev stop`)
 - `npm run build`: build into `dist/` (fails on any data problem)
+- `npm run build:prod`: same, in production mode (also fails while the contact email is a placeholder)
 - `npm run check-data`: verification to-do list; `-- --ping` also tests that each link loads
 - `npm run schema`: regenerate `data/*.schema.json` (editor autocomplete) after changing `schema.ts`
 - `npx astro check`: TypeScript check
@@ -122,8 +132,8 @@ The owner is a beginner. Explain commands before running them, use plain languag
     entryPointId), times)` (opening moment, last chance = 24 h before departure; a missing time is tried at 00:00 and
     23:59 and the later opening is used, marked approximate only if they differ), `formatOpening()`
     ("1:00am Tue 8 Dec, Bali time (WITA, UTC+8)"), `windowLabel()` ("Opens 3 days before you land").
-    Departure zone = previous stop's airport, or the browser's. Country-page calculator: `src/scripts/arrival-window-ui.ts`
-    (airport choice saved in localStorage `entryready:airports`).
+    Departure zone = previous stop's airport, or the browser's. Country pages show the opening date for the page's
+    arrival date (airport choice saved in localStorage `entryready:airports`).
   - `ics.ts` (calendar file; arrival cards = timed UTC events at the opening + "last chance", left out once "Done"),
     `reminders.ts` (data structure for future email reminders, `sendAt` for timed ones; nothing is sent)
 - `src/components/` (reuse these; don't copy markup):
@@ -135,8 +145,7 @@ The owner is a beginner. Explain commands before running them, use plain languag
     `-- --ping` reports redirects. Don't link to things that don't exist yet (app stores): plain "coming soon" text.
   - `Chip` (status chip), `Tile` (hero destination tile, a real link), `Card`, `SectionHeading`,
     `VerifiedBadge`, `StampLogo`, `ToggleButton` (aria-pressed, saved locally)
-  - `DetailCards`: the six-card layout (Visa, Arrival card, Passport validity, Proof, Customs, Transit),
-    used on the home page and every country page
+  - `TrustBanner` (one per country page), `VisaCard` (inside the country page timeline)
   - `VisaCard` ("Apply on <domain>" button, shown only when the rule has an `applyUrl`;
     data-f fields refilled in the browser by `src/scripts/rule-view.ts`; keep in step)
   - `PassportPicker`: ONE alphabetical list of all passports (no "Popular" group). Plain A–Z <select> without
@@ -144,15 +153,33 @@ The owner is a beginner. Explain commands before running them, use plain languag
     match, arrows, Escape, chevron opens the full list, 44px rows)
   - Other visas and residence: `DocsLauncher` (line under the passport picker: benefit + "Your other visas and
     residence (N)"), `DocsDialog` (guided steps: issuer → type → expiry → what changes; list/edit/remove; native
-    <dialog>, bottom sheet on phones), `DocIcons` (flat inline SVGs), `OtherVisasExplainer` (home #other-visas and
+    <dialog>, bottom sheet on phones), `DocIcons` (flat inline SVGs), `OtherVisasExplainer` (only on
     /other-visas-and-residence/; worked example built with getResult at build time). All run by
     `src/scripts/docs-controller.ts` (buttons: data-docs-check / -manage / -yes / -no / -change, data-whatif-toggle).
     Country pages: `src/scripts/pair.ts` fetches `/entry-data.json` (src/pages/entry-data.json.ts) only when needed.
-  - `DestinationOverview`, `PassportOverview`, `ListSearch`, `ValidityChecker`, `ArrivalCardsTable`
+  - `DestinationOverview`, `PassportOverview`, `ListSearch`, `ValidityChecker`
   - `ChangeList`, `ReportList`, `CountryUpdates` (latest change + reports on country pages)
-- `src/layouts/Base.astro`: head/SEO/Open Graph, header, footer disclaimer
+- `src/layouts/Base.astro`: head/SEO/Open Graph, header + nav ("Check entry rules", "Arrival cards", "My trip",
+  "Rule changes"), footer. Phones: sticky top `context-bar` on country pages (passport → country, "Change") and a
+  sticky bottom "My trip (N stops) →" bar once the trip has a stop (`src/scripts/trip-bar.ts`).
+- THE JOURNEY (structure of the site):
+  - Home (`index.astro` + `scripts/home.ts`): ONE sentence form "I have a [passport] passport, going to [country]
+    arriving [date]. [Show what I need]" → `/<passport>-passport/<country>/?arrive=YYYY-MM-DD` (passport, country
+    and date saved; date key `entryready:arrive`), three entry cards, compact 10-country grid for the passport,
+    trust strip, 3 latest rule changes. No detail panels, tables or explainer on the home page.
+  - Country result page (`[slug]/[destination].astro` + `scripts/country.ts` + `scripts/pair.ts`): breadcrumbs,
+    trust banner, ANSWER CARD (verdict, up to 3 dated "Your things to do" from `answerSteps()`, ONE primary link
+    from `primaryLink()`, inline "When do you arrive?", "Add to my trip"), then a TIMELINE: Before you book (visa card,
+    "What's this?", passport check) → N weeks before (only if an application is needed) → arrival card stage
+    (real opening date, airport choice) → At the airport → At the border (customs grouped by `src/lib/customs.ts`),
+    then "More details" <details> (transit, official wording, sources, how we verify).
+    `src/lib/journey.ts` holds the shared logic (runs at build time and in the browser).
+  - My trip (`/my-trip/`, old `/trip-planner/` redirects): stop editors + ONE combined timeline in date order with
+    Done checkboxes, "Add to calendar (.ics)", "Copy checklist". `addStopToTrip()` in `scripts/trip-store.ts`.
+  - Arrival cards (`/arrival-cards/` + `scripts/arrival-cards.ts`): "Arriving on [date]", one card per country with
+    a Required / Optional / Not needed badge, "File from <date>", official button, wording/notes in <details>.
 - `src/pages/`: `index`, `[slug]/index` (both `/japan/` and `/<passport>-passport/` overviews),
-  `[slug]/[destination]` (~2,000 generated pairs), `passports`, `arrival-cards`, `trip-planner`, `about`,
+  `[slug]/[destination]` (~2,000 generated pairs), `passports`, `arrival-cards`, `my-trip`, `about`,
   `rule-changes/index`, `rule-changes/rss.xml.ts`, `report`, `other-visas-and-residence`, `entry-data.json.ts`,
   `404`, `sitemap.xml.ts`, `robots.txt.ts`. The build takes a few seconds; keep pages generated from the lookup.
 - `src/scripts/`: browser code (`home.ts`, `planner.ts`, `toggles.ts`, `passport-store.ts`,
@@ -162,6 +189,7 @@ The owner is a beginner. Explain commands before running them, use plain languag
   localStorage keys `entryready:passport`, `entryready:trip`, `entryready:destination`,
   `entryready:documents` (visas/residence: browser only, never sent anywhere; stated on /about/#privacy),
   `entryready:docs-answers` ("No" answers per destination), `entryready:airports` (country-page airport choice),
+  `entryready:arrive` (arrival date from the home form / country page / arrival cards page),
   `entryready:toggles`. Home accepts `?passport=<id>&documents=open` (opens the guided steps). No browser alert()/confirm(): use in-page confirms.
 - `src/data/planner-data.ts`: compact passports + policies sent to the browser (home, planner)
 - `data/changes.json`: `changes[{id, date, country, title, detail, sourceUrl, verified}]` → `/rule-changes/`

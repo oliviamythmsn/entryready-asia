@@ -11,14 +11,16 @@ interface Props {
   label: string;
   passports: { id: string; name: string; commonAliases: string[] }[];
   selected?: string;
+  /** Keep the label for screen readers only (e.g. inside the home page sentence). */
+  hideLabel?: boolean;
 }
-const { id, label, passports, selected } = Astro.props;
+const { id, label, passports, selected, hideLabel = false } = Astro.props;
 // Alphabetical by name, the same order as the combobox list.
 const sorted = [...passports].sort((a, b) => a.name.localeCompare(b.name, 'en'));
 ---
 
 <div class="picker-field field" data-picker>
-  <label for={id}>{label}</label>
+  <label for={id} class:list={{ 'sr-only': hideLabel }}>{label}</label>
   <select id={id} data-picker-select>
     {
       sorted.map((p) => (

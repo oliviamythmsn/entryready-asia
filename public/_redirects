@@ -1,3 +1,5 @@
 # Old page addresses (before every passport was added) → new ones. Cloudflare reads this file.
 /uk-passport/*        /united-kingdom-passport/:splat   301
 /indian-passport/*    /india-passport/:splat            301
+/trip-planner/         /my-trip/                         301
+/trip-planner          /my-trip/                         301
