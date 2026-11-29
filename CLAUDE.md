@@ -69,7 +69,8 @@ The owner is a beginner. Explain commands before running them, use plain languag
 - `npm test`: every passport resolves to exactly one rule at every destination (summary table), then the
   document tests (`scripts/test-documents.ts`), then the arrival-card window tests (`scripts/test-arrival-window.ts`)
 - `npm run check-data -- --short`: per-destination report without the long needsCheck lists
-- `npm run deploy`: build + `wrangler deploy` (manual deploy; needs Cloudflare login/token)
+- `npm run deploy`: THE ONLY manual deploy command. Stops unless this copy matches GitHub's main (`scripts/check-deploy.mjs`),
+  then deletes `dist/`, builds and runs `wrangler deploy` (needs Cloudflare login). Pushing to main also deploys.
 - `npm run monitor` (report only) / `-- --save` / `-- --only <text>` / `-- --no-ai`; `npm run test:monitor`
 
 ## Data model

@@ -1,6 +1,7 @@
 // Cloudflare settings. The site is fully static: "npm run build" creates the
 // dist/ folder and Cloudflare serves those files. There is no server code.
-// Deploy with: npm run deploy
+// Deploy with: npm run deploy (checks you have the latest version from GitHub, does a clean build, then uploads dist/).
+// Pushing to main on GitHub also deploys automatically (Cloudflare Workers Builds).
 {
   "name": "entryready-asia",
   "compatibility_date": "2026-11-01",
