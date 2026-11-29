@@ -1,7 +1,8 @@
 ---
 /**
- * "Your details" strip at the top of a country result page:
- *   Your details: United Kingdom passport · Japan · arriving Thu 3 Dec   [Edit]
+ * "Your details" at the top of a country result page: three labelled parts + a quiet Edit link
+ *   PASSPORT          | GOING TO | ARRIVING              Edit
+ *   United Kingdom    | Japan    | Thu 3 Dec (or "Add a date")
  * "Edit" opens a small form (the same passport combobox as the home page, the country list and
  * the arrival date) so a typo can be fixed without going back to the home page.
  * - Only the date changed → the page updates in place (no reload).
@@ -23,12 +24,29 @@ const slugs = Object.fromEntries(passports.map((p) => [p.id, p.slug]));
 ---
 
 <section class="your-details" id="your-details" aria-label="Your details" data-yd>
-  <div class="yd-line">
-    <p>
-      <span class="yd-label">Your details:</span>{' '}<strong>{passport.name} passport</strong>{' '}<span aria-hidden="true">·</span>{' '}<strong
-      >{dest.name}</strong>{' '}<span aria-hidden="true">·</span>{' '}<span data-yd-date>no arrival date yet</span>
-    </p>
-    <button type="button" class="btn btn--outline btn--small" aria-expanded="false" aria-controls="yd-form" data-yd-edit>Edit</button>
+  <!-- Three labelled parts, like the top of a boarding pass. The date part is filled in by country.ts. -->
+  <div class="yd-summary">
+    <dl class="yd-facts">
+      <div class="yd-fact">
+        <dt>Passport</dt>
+        <dd>{passport.name}</dd>
+      </div>
+      <div class="yd-fact">
+        <dt>Going to</dt>
+        <dd>{dest.name}</dd>
+      </div>
+      <div class="yd-fact">
+        <dt>Arriving</dt>
+        <dd data-yd-date>Not set</dd>
+      </div>
+    </dl>
+    <button type="button" class="yd-edit" aria-expanded="false" aria-controls="yd-form" data-yd-edit>
+      <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 16 16"
+        ><path d="M11.5 2.5l2 2L6 12l-3 1 1-3 7.5-7.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"
+        ></path></svg
+      >
+      <span data-yd-edit-label>Edit</span><span class="sr-only"> your details</span>
+    </button>
   </div>
 
   <form id="yd-form" class="yd-form" hidden novalidate data-yd-form>

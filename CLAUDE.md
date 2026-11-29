@@ -192,7 +192,8 @@ The owner is a beginner. Explain commands before running them, use plain languag
     and date saved; date key `entryready:arrive`), three entry cards, compact 10-country grid for the passport,
     trust strip, 3 latest rule changes. No detail panels, tables or explainer on the home page.
   - Country result page (`[slug]/[destination].astro` + `scripts/country.ts` + `scripts/pair.ts`): breadcrumbs,
-    "Your details: <passport> · <country> · arriving <date> [Edit]" (`YourDetails.astro`: fix passport/country/date
+    "Your details" (`YourDetails.astro`): three labelled parts PASSPORT | GOING TO | ARRIVING ("Add a date" link when
+    empty) + a quiet pencil "Edit" link; 2 x 2 grid on phones under 480px (`YourDetails.astro`: fix passport/country/date
     in place; date only = no reload, ?arrive= kept in the URL; the phone context bar's Change opens it), trust banner, ANSWER CARD (verdict, up to 3 dated "Your things to do" from `answerSteps()`, ONE primary link
     from `primaryLink()`, inline "When do you arrive?", "Add to my trip"), then a TIMELINE: Before you book (visa card,
     "What's this?", passport check) → N weeks before (only if an application is needed) → arrival card stage

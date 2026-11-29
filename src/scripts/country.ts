@@ -85,9 +85,16 @@ if (el) {
   const showDetails = () => {
     if (!ydDate) return;
     const d = parseDay(arrival ?? '');
-    if (d) ydDate.replaceChildren('arriving ', Object.assign(document.createElement('strong'), { textContent: shortDay(d) }));
-    else ydDate.textContent = 'no arrival date yet';
+    if (d) ydDate.textContent = shortDay(d);
+    else {
+      // No date yet: a link that opens the editor at the date box.
+      const add = Object.assign(document.createElement('button'), { type: 'button', className: 'link-btn yd-add-date', textContent: 'Add a date' });
+      add.addEventListener('click', () => openDetails?.(true));
+      ydDate.replaceChildren(add);
+    }
   };
+  /** Set once the editor is ready (below): opens it, optionally at the date box. */
+  let openDetails: ((focusDate?: boolean) => void) | null = null;
 
   function render() {
     showDetails();
@@ -161,19 +168,22 @@ if (el) {
     const ydDest = ydForm.querySelector<HTMLSelectElement>('#yd-dest')!;
     const ydDateInput = ydForm.querySelector<HTMLInputElement>('#yd-date')!;
     const slugs = JSON.parse(ydForm.querySelector('[data-yd-slugs]')!.textContent!) as Record<string, string>;
-    const setOpen = (open: boolean) => {
+    const editLabel = ydEdit.querySelector<HTMLElement>('[data-yd-edit-label]')!;
+    const setOpen = (open: boolean, focusDate = false) => {
       ydForm.hidden = !open;
       ydEdit.setAttribute('aria-expanded', String(open));
-      ydEdit.textContent = open ? 'Close' : 'Edit';
+      editLabel.textContent = open ? 'Close' : 'Edit';
       if (open) {
         // Start from what the page shows now.
         ydPassport.value = page.passportId;
         ydPassport.dispatchEvent(new Event('change')); // the combobox shows the name
         ydDest.value = page.dest.id;
         ydDateInput.value = arrival ?? '';
-        ydForm.querySelector<HTMLInputElement>('[data-picker] input, select')?.focus();
+        if (focusDate) ydDateInput.focus();
+        else ydForm.querySelector<HTMLInputElement>('[data-picker] input, select')?.focus();
       }
     };
+    openDetails = (focusDate) => setOpen(true, focusDate);
     ydEdit.addEventListener('click', () => setOpen(ydEdit.getAttribute('aria-expanded') !== 'true'));
     ydForm.querySelector('[data-yd-cancel]')!.addEventListener('click', () => {
       setOpen(false);
