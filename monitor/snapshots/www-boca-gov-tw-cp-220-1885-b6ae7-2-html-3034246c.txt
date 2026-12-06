@@ -8,7 +8,7 @@ Print
 Go Back
 Created：2014-09-26
 Data Source：Bureau Of Consular Affairs
-Counter：32064
+Counter：32132
 Updated：2023-01-12
 Online Application for R.O.C. (Taiwan) Travel Authorization Certificate (Applicable to citizens of India, Indonesia, Vietnam, the Philippines and Thailand)
 Amend Online Application for ROC Travel Authorization Certificate for nationals of Cambodia, India, Indonesia, Laos, Myanmar, the Philippines, and Vietnam
