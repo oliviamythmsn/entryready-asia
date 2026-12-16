@@ -1,0 +1,36 @@
+---
+/**
+ * "How to apply where you live" box (Japan's eVISA), under the Visa card on country pages.
+ * Shown when the passport needs a visa and the destination has visaPolicy.residenceRoutes.
+ * Built for "lives in the passport country"; src/scripts/country.ts refills the data-r fields
+ * when the traveller changes "Where do you live?". Keep the two in step.
+ */
+import ExternalLink from './ExternalLink.astro';
+import VerifiedBadge from './VerifiedBadge.astro';
+import WarningIcon from './WarningIcon.astro';
+import type { ChosenRoute } from '../lib/residence.ts';
+
+interface Props {
+  route: ChosenRoute;
+}
+const { route } = Astro.props;
+---
+
+<section class="journey-item residence-route" aria-labelledby="route-heading" data-residence-route>
+  <h3 id="route-heading">How to apply where you live</h3>
+  <p class="route-where muted" data-r="where">Based on where you live (change it in the answer above).</p>
+  <p><strong data-r="verdict">{route.verdict}</strong></p>
+  <p data-r="action">{route.actionText}</p>
+  <div data-r="conditions-wrap" hidden={route.conditions.length === 0}>
+    <p class="route-sub">Conditions</p>
+    <ul class="check-bullets" data-r="conditions">
+      {route.conditions.map((c) => <li>{c}</li>)}
+    </ul>
+  </div>
+  <p class="journey-warn" data-r="warning-wrap" hidden={!route.warning}>
+    <WarningIcon /> <span data-r="warning">{route.warning}</span>
+  </p>
+  <p class="route-source">
+    <ExternalLink href={route.sourceUrl} text="Source: {domain}" /> <VerifiedBadge verified={route.verified} lastVerified={route.lastVerified} compact />
+  </p>
+</section>

@@ -7,6 +7,9 @@
  * - "Add to my trip"
  * - When saved visas / residence cards change the result (pair.ts), the verdict follows.
  * - "Your details · Edit" (YourDetails.astro): fix the passport, country or date on this page.
+ * - "Where do you live?" (Japan's eVISA, visaPolicy.residenceRoutes): when a visa is needed, the
+ *   route depends on the country of residence (default: the passport country; remembered in
+ *   "entryready:residence"). Fills the answer card and the ResidenceRoute.astro box.
  */
 import { isAirportChoice } from './airport-select.ts';
 import { answerSteps, applyBy, cardOpens, shortDay, primaryLink, ARRIVE_KEY, APPLY_BEFORE, type JourneyDest, type JourneyRule, type Step } from '../lib/journey.ts';
@@ -19,17 +22,26 @@ import { refreshTripBar } from './trip-bar.ts';
 import { MAX_TRIP_STOPS } from '../config.ts';
 import { clientPairPath } from '../data/planner-data.ts';
 import { savePassport } from './passport-store.ts';
+import { asksResidence, pickRoute, RESIDENCE_KEY } from '../lib/residence.ts';
+import { LEAD_DAYS } from '../lib/checklist.ts';
+import { leadText } from '../lib/journey.ts';
+import { STATUS_INFO } from '../lib/status.ts';
+import type { ResidenceRoutes } from '../data/schema.ts';
 
 interface PageData {
   passportId: string;
   passportSlug: string;
-  rule: JourneyRule;
+  rule: JourneyRule & { conditions?: string[] };
   dest: JourneyDest;
+  routes: ResidenceRoutes | null;
 }
 const el = document.getElementById('country-data');
 if (el) {
   const page = JSON.parse(el.textContent!) as PageData;
-  let rule: JourneyRule = page.rule;
+  /** The passport's result (after saved visas / residence cards), before "Where do you live?". */
+  let baseRule: JourneyRule & { conditions?: string[] } = page.rule;
+  /** What the page shows: the base result, or the route for where the traveller lives. */
+  let rule: JourneyRule & { verdictText?: string | null } = page.rule;
   const $ = <T extends HTMLElement>(name: string) => document.querySelector<T>(`[data-j="${name}"]`);
   const store = {
     get: (k: string) => {
@@ -97,8 +109,65 @@ if (el) {
   /** Set once the editor is ready (below): opens it, optionally at the date box. */
   let openDetails: ((focusDate?: boolean) => void) | null = null;
 
+  // "Where do you live?"
+  const residenceSelect = $<HTMLSelectElement>('residence');
+  const routeBox = document.querySelector<HTMLElement>('[data-residence-route]');
+  const savedResidence = store.get(RESIDENCE_KEY);
+  if (residenceSelect && savedResidence && [...residenceSelect.options].some((o) => o.value === savedResidence)) residenceSelect.value = savedResidence;
+  const r$ = (name: string) => routeBox?.querySelector<HTMLElement>(`[data-r="${name}"]`) ?? null;
+  const fillList = (ul: HTMLElement, items: readonly string[]) =>
+    ul.replaceChildren(...items.map((c) => Object.assign(document.createElement('li'), { textContent: c })));
+
+  /** Work out what to show from the base result and where the traveller lives. */
+  function applyResidence() {
+    const ask = asksResidence(page.routes ?? undefined, baseRule.status);
+    const askBox = $('residence-ask');
+    if (askBox) askBox.hidden = !ask;
+    if (routeBox) routeBox.hidden = !ask;
+    if (!ask || !residenceSelect) {
+      rule = { ...baseRule, verdictText: null };
+      return;
+    }
+    const route = pickRoute(page.routes!, page.passportId, residenceSelect.value);
+    rule = { ...baseRule, status: route.status, verdictText: route.verdict, sourceUrl: route.sourceUrl };
+    const place = residenceSelect.selectedOptions[0]?.textContent ?? '';
+    r$('where')!.textContent = `For people living in ${place} (change it in the answer above).`;
+    r$('verdict')!.textContent = route.verdict;
+    r$('action')!.textContent = route.actionText;
+    r$('conditions-wrap')!.hidden = route.conditions.length === 0;
+    fillList(r$('conditions')!, route.conditions);
+    r$('warning-wrap')!.hidden = !route.warning;
+    r$('warning')!.textContent = route.warning ?? '';
+    const applyAction = $('apply-action');
+    if (applyAction) applyAction.textContent = route.actionText;
+  }
+  residenceSelect?.addEventListener('change', () => {
+    store.set(RESIDENCE_KEY, residenceSelect.value);
+    applyResidence();
+    render();
+  });
+
   function render() {
     showDetails();
+    // Conditions from the rule's source (e.g. "ePassport required").
+    const conditions = baseRule.conditions ?? [];
+    const condBox = $('conditions');
+    if (condBox) {
+      condBox.hidden = conditions.length === 0;
+      fillList($('conditions-list')!, conditions);
+    }
+    // Apply stage wording follows the status (eVisa: 2 weeks, embassy visa: 4 weeks).
+    if (APPLY_BEFORE.includes(rule.status)) {
+      const lead = LEAD_DAYS[rule.status as keyof typeof LEAD_DAYS];
+      const title = $('apply-title');
+      if (title) title.textContent = lead >= 7 ? `${leadText(lead)} before` : 'A few days before';
+      const what = $('apply-what');
+      if (what) what.textContent = `Apply for your ${STATUS_INFO[rule.status].applyNoun}`;
+      const noun = $('airport-noun');
+      if (noun) noun.textContent = STATUS_INFO[rule.status].applyNoun;
+      const applyBySpan = $('apply-by');
+      if (applyBySpan && !arrival) applyBySpan.replaceChildren('at least ', Object.assign(document.createElement('strong'), { textContent: leadText(lead) }), ' before you travel');
+    }
     // Verdict + chip (may change when saved documents apply).
     $('verdict')!.textContent = verdict(rule);
     $('chip')!.innerHTML = chipHtml(rule.status, true);
@@ -223,9 +292,16 @@ if (el) {
   document.addEventListener('entryready:rule', (e) => {
     const r = (e as CustomEvent<JourneyRule | null>).detail;
     if (r) {
-      rule = { status: r.status, maxStayDays: r.maxStayDays, sourceUrl: r.sourceUrl, applyUrl: r.applyUrl ?? null };
-      render();
+      baseRule = { status: r.status, maxStayDays: r.maxStayDays, sourceUrl: r.sourceUrl, applyUrl: r.applyUrl ?? null, conditions: (r as { conditions?: string[] }).conditions ?? [] };
+    } else {
+      // Returning resident: no visa route to choose.
+      const askBox = $('residence-ask');
+      if (askBox) askBox.hidden = true;
+      if (routeBox) routeBox.hidden = true;
+      return;
     }
+    applyResidence();
+    render();
   });
 
   // Add to my trip.
@@ -244,5 +320,6 @@ if (el) {
     refreshTripBar();
   });
 
+  applyResidence();
   render();
 }

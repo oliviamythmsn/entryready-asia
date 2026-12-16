@@ -128,6 +128,12 @@ const slugs = Object.fromEntries(passports.map((p) => [p.id, p.slug]));
           <h2 id={`h-${s}`} class="overview-heading">
             <Chip status={s} /> <span>{list.length} passports</span>
           </h2>
+          {s === 'visa_required' && dest.visaPolicy.residenceRoutes && (
+            <p class="field-hint">
+              How you apply depends on where you live: residents of some countries can apply for an eVisa online or through an accredited
+              travel agency. Open your passport's page and choose where you live.
+            </p>
+          )}
           <ul class="passport-list passport-list--rich">{list.slice(0, SHOW).map(item)}</ul>
           {list.length > SHOW && (
             <details class="show-all">

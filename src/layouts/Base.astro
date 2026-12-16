@@ -116,7 +116,7 @@ const isCurrent = (href: string) =>
 
     {
       context && (
-        <div class="context-bar" data-context-bar>
+        <section class="context-bar" data-context-bar aria-label="Your search">
           <div class="wrap">
             <p>
               <span class="sr-only">Showing: </span>
@@ -124,7 +124,7 @@ const isCurrent = (href: string) =>
             </p>
             <a href={context.changeHref}>Change</a>
           </div>
-        </div>
+        </section>
       )
     }
 

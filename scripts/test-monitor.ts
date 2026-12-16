@@ -66,7 +66,7 @@ try {
 
   const bad = applyEdits([{ file, path: 'visaPolicy.groups[id=visa-free-90].status', op: 'set', value: '"bogus"', reason: 'test' }], [file]);
   check('rolls back an edit that fails the data checks', Boolean(bad.checkError) && readFileSync(file, 'utf8') === original);
-  const dup = applyEdits([{ file, path: 'visaPolicy.groups[id=visa-free-15].passports', op: 'add', value: '"gb"', reason: 'test' }], [file]);
+  const dup = applyEdits([{ file, path: 'visaPolicy.groups[id=visa-free-30].passports', op: 'add', value: '"us"', reason: 'test' }], [file]);
   check('rolls back a passport placed in two groups', Boolean(dup.checkError?.includes('more than one group')) && readFileSync(file, 'utf8') === original);
   const other = applyEdits([{ file: 'data/destinations/thailand.json', path: 'transit', op: 'set', value: '"x"', reason: 'test' }], [file]);
   check('refuses files that do not cite the source', other.rejected.length === 1 && !other.applied.length);

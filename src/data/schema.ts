@@ -134,6 +134,11 @@ const ruleFields = {
   notes: z.string(),
   /** The official page the notes come from. Without it the notes are not shown (check-data lists them). */
   notesSourceUrl: httpsUrl.optional(),
+  /**
+   * Optional conditions from the rule's own official source (sourceUrl), shown clearly with the
+   * result, e.g. "ICAO-compliant ePassport required; others need a visa in advance".
+   */
+  conditions: z.array(z.string().min(5)).optional(),
   /** The official page this rule comes from. */
   sourceUrl: httpsUrl,
   /**
@@ -277,11 +282,54 @@ export const ReturningResidentSchema = z
   })
   .superRefine(verifiedNeedsDate);
 
+/**
+ * How a visa is applied for can depend on where the traveller LIVES (Japan's eVISA).
+ * Used only when the passport's result is "visa_required". The site asks "Where do you live?"
+ * (default: the passport country) and shows the matching route.
+ */
+const ResidenceRouteFields = {
+  /** "Apply online before you go"-style status for the chip, steps and dates. */
+  status: z.enum(['evisa', 'visa_required']),
+  /** Plain verdict shown at the top, e.g. "Apply online for an eVisa". */
+  verdict: z.string().min(5),
+  actionText: z.string().min(5),
+  /** Route-specific conditions (shown with the route). */
+  conditions: z.array(z.string().min(5)).optional(),
+  /** true = this route uses the eVisa, so the shared eVisa conditions are shown. */
+  usesEvisa: z.boolean(),
+};
+export const ResidenceRoutesSchema = z
+  .strictObject({
+    routes: z
+      .array(
+        z.strictObject({
+          id: slugId,
+          /** Where the traveller lives: passport ids (countries / territories). */
+          residence: z.array(slugId).min(1),
+          /** Optional: only holders of these passports (e.g. Chinese nationals living in China). */
+          nationals: z.array(slugId).optional(),
+          ...ResidenceRouteFields,
+        }),
+      )
+      .min(1),
+    /** Everyone else. */
+    fallback: z.strictObject(ResidenceRouteFields),
+    /** Conditions shared by every eVisa route. */
+    evisaConditions: z.array(z.string().min(5)),
+    /** Scam warning shown with eVisa routes (look-alike sites). */
+    warning: z.string().min(5),
+    sourceUrl: httpsUrl,
+    verified: z.boolean(),
+    lastVerified: isoDate.nullable(),
+  })
+  .superRefine(verifiedNeedsDate);
+
 export const VisaPolicySchema = z.strictObject({
   groups: z.array(PolicyGroupSchema),
   default: DefaultRuleSchema,
   special: z.array(SpecialRuleSchema),
   concessions: z.array(ConcessionSchema).optional(),
+  residenceRoutes: ResidenceRoutesSchema.optional(),
 });
 
 export const DestinationSchema = z
@@ -405,7 +453,18 @@ export const DestinationSchema = z
 
     proofOfFunds: z.string(),
     accommodationProof: z.string(),
-    customs: z.array(z.string().min(3)),
+    /**
+     * Customs and medicine notes. A plain string is covered by the country-level lastVerified;
+     * an object has its own official source and check (shown with its own badge).
+     */
+    customs: z.array(
+      z.union([
+        z.string().min(3),
+        z
+          .strictObject({ text: z.string().min(3), sourceUrl: httpsUrl, verified: z.boolean(), lastVerified: isoDate.nullable() })
+          .superRefine(verifiedNeedsDate),
+      ]),
+    ),
     transit: z.string(),
     sources: z
       .array(
@@ -535,3 +594,5 @@ export type Status = (typeof STATUSES)[number];
 export type ArrivalCard = Destination['arrivalCard'];
 export type RuleChange = z.infer<typeof RuleChangeSchema>;
 export type BorderReport = z.infer<typeof BorderReportSchema>;
+export type ResidenceRoutes = z.infer<typeof ResidenceRoutesSchema>;
+export type CustomsItem = Destination['customs'][number];

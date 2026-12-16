@@ -26,6 +26,8 @@ interface RuleLike {
   notes: string;
   /** Notes are shown only when they have their own official source. */
   notesSourceUrl?: string;
+  /** Conditions from the rule's own source, shown with the result. */
+  conditions?: readonly string[];
   sourceUrl: string;
   applyUrl?: string | null;
   verified: boolean;
@@ -79,6 +81,8 @@ export interface PolicyDestination {
     default: RuleLike;
     special: readonly ListedRule[];
     concessions?: readonly PolicyConcession[];
+    /** "Where do you live?" routes (src/lib/residence.ts); not used by the lookup itself. */
+    residenceRoutes?: import('../data/schema.ts').ResidenceRoutes;
   };
   needsCheck: readonly string[];
 }
@@ -88,6 +92,8 @@ export interface ResolvedRule {
   maxStayDays: number | null;
   actionText: string;
   notes: string;
+  /** Conditions from the rule's source (e.g. "ePassport required"); [] = none. */
+  conditions: string[];
   sourceUrl: string;
   /** Official page where you apply (eVisa, online permit, e-VoA), or null when not added yet. */
   applyUrl: string | null;
@@ -130,6 +136,7 @@ export function resolveRule(dest: PolicyDestination, passport: PolicyPassport, t
   if (passport.kind === 'special_document') {
     return {
       ...DOCUMENT_RULE,
+      conditions: [],
       maxStayDays: null,
       sourceUrl: policy.default.sourceUrl,
       applyUrl: null,
@@ -174,6 +181,7 @@ function toResolved(
     actionText: rule.actionText,
     // Notes without their own source are never shown (check-data lists them).
     notes: rule.notesSourceUrl ? rule.notes : '',
+    conditions: [...(rule.conditions ?? [])],
     sourceUrl: rule.sourceUrl,
     applyUrl: rule.applyUrl ?? null,
     verified: rule.verified,

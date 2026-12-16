@@ -33,10 +33,30 @@
   "proofOfFunds": "Officers may ask how you will pay for your stay. No fixed amount is published; a bank card and a rough budget are usually enough.",
   "accommodationProof": "Have the address of your first night's accommodation ready; you enter it in Visit Japan Web or on the paper card.",
   "customs": [
-    "Many cold and allergy medicines containing pseudoephedrine are banned. Check before packing.",
-    "ADHD stimulants (for example Adderall) are banned; some other stimulant medicines need a permit arranged before travel.",
-    "Bringing more than one month's supply of prescription medicine may need an import certificate (Yunyu Kakunin-sho).",
-    "Declare cash and similar instruments worth more than JPY 1,000,000.",
+    {
+      "text": "Some cold and allergy medicines containing pseudoephedrine need permission before you travel.",
+      "sourceUrl": "https://www.ncd.mhlw.go.jp/en/application2.html",
+      "verified": true,
+      "lastVerified": "2026-12-16"
+    },
+    {
+      "text": "Amphetamine medicines (for example Adderall) cannot be brought in, even with a prescription.",
+      "sourceUrl": "https://www.ncd.mhlw.go.jp/en/application2.html",
+      "verified": true,
+      "lastVerified": "2026-12-16"
+    },
+    {
+      "text": "Without an import confirmation, you can bring up to 1 month's supply of prescription medicine and up to 2 months' supply of over-the-counter medicine.",
+      "sourceUrl": "https://www.mhlw.go.jp/english/policy/health-medical/pharmaceuticals/01.html",
+      "verified": true,
+      "lastVerified": "2026-12-16"
+    },
+    {
+      "text": "Declare cash and similar instruments worth more than JPY 1,000,000.",
+      "sourceUrl": "https://www.customs.go.jp/english/summary/passenger.htm",
+      "verified": true,
+      "lastVerified": "2026-12-16"
+    },
     "Meat products, including dried meat and sausages, are generally not allowed in."
   ],
   "transit": "Changing planes at a Japanese airport without passing immigration usually needs no visa. Leaving the airport during a layover means entering Japan, so normal entry rules apply.",
@@ -48,23 +68,23 @@
     },
     {
       "title": "MOFA Japan: visa exemption arrangements",
-      "url": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
-      "toConfirm": true
+      "url": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html"
     },
     {
-      "title": "MOFA Japan: visa information and eVISA",
-      "url": "https://www.mofa.go.jp/j_info/visit/visa/index.html",
-      "toConfirm": true
+      "title": "MOFA Japan: eVISA",
+      "url": "https://www.mofa.go.jp/j_info/visit/visa/visaonline.html"
+    },
+    {
+      "title": "Ministry of Health, Labour and Welfare (Narcotics Control Department): medicines that need permission",
+      "url": "https://www.ncd.mhlw.go.jp/en/application2.html"
     },
     {
       "title": "Ministry of Health, Labour and Welfare: bringing medicines into Japan",
-      "url": "https://www.mhlw.go.jp/english/policy/health-medical/pharmaceuticals/01.html",
-      "toConfirm": true
+      "url": "https://www.mhlw.go.jp/english/policy/health-medical/pharmaceuticals/01.html"
     },
     {
-      "title": "Japan Customs",
-      "url": "https://www.customs.go.jp/english/",
-      "toConfirm": true
+      "title": "Japan Customs: passenger procedures",
+      "url": "https://www.customs.go.jp/english/summary/passenger.htm"
     }
   ],
   "lastVerified": null,
@@ -87,79 +107,305 @@
         "id": "visa-free-90",
         "label": "Visa-free for up to 90 days",
         "passports": [
-          "eu",
-          "gb",
+          "be",
+          "bg",
+          "hr",
+          "cy",
+          "cz",
+          "dk",
+          "ee",
+          "fi",
+          "fr",
+          "gr",
+          "hu",
+          "it",
+          "lv",
+          "lt",
+          "lu",
+          "mt",
+          "nl",
+          "pl",
+          "pt",
+          "ro",
+          "sk",
+          "si",
+          "es",
+          "se",
           "us",
           "ca",
           "au",
           "nz",
           "is",
-          "li",
           "no",
-          "ch",
           "ad",
           "mc",
           "sm",
           "mk",
-          "rs",
           "kr",
-          "tw",
           "hk",
           "mo",
           "sg",
-          "my",
           "il",
-          "tr",
-          "mx",
           "ar",
           "bs",
-          "bb",
-          "br",
           "cl",
           "cr",
           "do",
           "sv",
           "gt",
           "hn",
-          "uy",
           "sr",
           "mu",
-          "ls",
           "tn"
         ],
         "status": "visa_free",
         "maxStayDays": 90,
         "actionText": "No visa needed for a visit of up to 90 days. Tourism, business meetings and visiting family count; work does not.",
-        "notes": "Some nationalities (for example UK, Ireland, Germany, Austria, Switzerland, Liechtenstein, Mexico) may be able to extend to 6 months in Japan. Some need an ePassport. Japan plans a pre-travel authorisation (JESTA).",
+        "notes": "",
         "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
         "verified": false,
         "lastVerified": null
       },
       {
-        "id": "visa-free-15",
-        "label": "Visa-free for up to 15 days",
+        "id": "visa-free-90-extension",
+        "label": "Visa-free for up to 90 days (extension to 6 months possible)",
         "passports": [
-          "bn",
-          "th",
-          "id"
+          "at",
+          "de",
+          "ie",
+          "li",
+          "mx",
+          "ch",
+          "gb"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 90,
+        "actionText": "No visa needed for a visit of up to 90 days. Tourism, business meetings and visiting family count; work does not.",
+        "notes": "",
+        "conditions": [
+          "Up to 6 months is possible if you apply for an extension in Japan before your 90 days end."
+        ],
+        "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+        "verified": true,
+        "lastVerified": "2026-12-16"
+      },
+      {
+        "id": "visa-free-90-epassport-icao",
+        "label": "Visa-free for up to 90 days with an ePassport",
+        "passports": [
+          "pa",
+          "py",
+          "pe",
+          "me",
+          "ae"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 90,
+        "actionText": "No visa needed for a visit of up to 90 days. Tourism, business meetings and visiting family count; work does not.",
+        "notes": "",
+        "conditions": [
+          "ICAO-compliant ePassport required; others need a visa in advance."
+        ],
+        "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+        "verified": true,
+        "lastVerified": "2026-12-16"
+      },
+      {
+        "id": "visa-free-90-epassport",
+        "label": "Visa-free for up to 90 days with an ePassport",
+        "passports": [
+          "br",
+          "rs"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 90,
+        "actionText": "No visa needed for a visit of up to 90 days. Tourism, business meetings and visiting family count; work does not.",
+        "notes": "",
+        "conditions": [
+          "ePassport required."
+        ],
+        "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+        "verified": true,
+        "lastVerified": "2026-12-16"
+      },
+      {
+        "id": "visa-free-90-malaysia",
+        "label": "Visa-free for up to 90 days with an ePassport",
+        "passports": [
+          "my"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 90,
+        "actionText": "No visa needed for a visit of up to 90 days. Tourism, business meetings and visiting family count; work does not.",
+        "notes": "",
+        "conditions": [
+          "ePassport required; others are advised to get a visa."
+        ],
+        "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+        "verified": true,
+        "lastVerified": "2026-12-16"
+      },
+      {
+        "id": "visa-free-90-machine-readable",
+        "label": "Visa-free for up to 90 days with a machine-readable passport",
+        "passports": [
+          "bb",
+          "tr",
+          "ls"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 90,
+        "actionText": "No visa needed for a visit of up to 90 days. Tourism, business meetings and visiting family count; work does not.",
+        "notes": "",
+        "conditions": [
+          "Machine-readable passport required."
+        ],
+        "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+        "verified": true,
+        "lastVerified": "2026-12-16"
+      },
+      {
+        "id": "visa-free-90-taiwan",
+        "label": "Visa-free for up to 90 days",
+        "passports": [
+          "tw"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 90,
+        "actionText": "No visa needed for a visit of up to 90 days. Tourism, business meetings and visiting family count; work does not.",
+        "notes": "",
+        "conditions": [
+          "Your passport must show your personal ID number."
+        ],
+        "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+        "verified": true,
+        "lastVerified": "2026-12-16"
+      },
+      {
+        "id": "visa-free-90-uruguay",
+        "label": "Visa-free for up to 90 days",
+        "passports": [
+          "uy"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 90,
+        "actionText": "No visa needed for a visit of up to 90 days. Tourism, business meetings and visiting family count; work does not.",
+        "notes": "",
+        "conditions": [
+          "Passports issued after 16 Apr 2025 without a place of birth are not accepted."
+        ],
+        "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+        "verified": true,
+        "lastVerified": "2026-12-16"
+      },
+      {
+        "id": "visa-free-90-bno",
+        "label": "Visa-free for up to 90 days with Hong Kong right of residence",
+        "passports": [
+          "gb-bno"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 90,
+        "actionText": "No visa needed for a visit of up to 90 days, but only if you have the right of residence in Hong Kong.",
+        "notes": "",
+        "conditions": [
+          "Only if you have the right of residence in Hong Kong. Without it you need a visa before you go."
+        ],
+        "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+        "verified": true,
+        "lastVerified": "2026-12-16"
+      },
+      {
+        "id": "visa-free-30",
+        "label": "Visa-free for up to 30 days",
+        "passports": [
+          "bn"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 30,
+        "actionText": "No visa needed for a visit of up to 30 days.",
+        "notes": "",
+        "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+        "verified": true,
+        "lastVerified": "2026-12-16"
+      },
+      {
+        "id": "visa-free-30-qatar",
+        "label": "Visa-free for up to 30 days with a registered ePassport",
+        "passports": [
+          "qa"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 30,
+        "actionText": "No visa needed for a visit of up to 30 days once your ePassport is registered.",
+        "notes": "",
+        "conditions": [
+          "ePassport must be registered with a Japanese embassy/consulate first (valid 3 years or until passport expiry)."
+        ],
+        "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+        "verified": true,
+        "lastVerified": "2026-12-16"
+      },
+      {
+        "id": "visa-free-15-thailand",
+        "label": "Visa-free for up to 15 days with an ePassport",
+        "passports": [
+          "th"
         ],
         "status": "visa_free",
         "maxStayDays": 15,
         "actionText": "No visa needed for a visit of up to 15 days.",
-        "notes": "Indonesian passport holders need an ePassport registered in advance with a Japanese embassy or consulate. Longer stays need a visa.",
+        "notes": "",
+        "conditions": [
+          "ePassport required."
+        ],
         "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
-        "verified": false,
-        "lastVerified": null
+        "verified": true,
+        "lastVerified": "2026-12-16"
+      },
+      {
+        "id": "visa-free-15-indonesia",
+        "label": "Visa-free for up to 15 days with a registered ePassport",
+        "passports": [
+          "id"
+        ],
+        "status": "visa_free",
+        "maxStayDays": 15,
+        "actionText": "No visa needed for a visit of up to 15 days once your ePassport is registered.",
+        "notes": "",
+        "conditions": [
+          "ePassport must be registered with a Japanese embassy or consulate in Indonesia first (valid 3 years or until passport expiry)."
+        ],
+        "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+        "verified": true,
+        "lastVerified": "2026-12-16"
+      },
+      {
+        "id": "visa-required-colombia",
+        "label": "Visa needed (Japan advises getting one in advance)",
+        "passports": [
+          "co"
+        ],
+        "status": "visa_required",
+        "maxStayDays": null,
+        "actionText": "You need a visa before you go. How you apply depends on where you live.",
+        "notes": "",
+        "conditions": [
+          "Japan advises Colombian citizens to get a visa in advance."
+        ],
+        "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/short/novisa.html",
+        "verified": true,
+        "lastVerified": "2026-12-16"
       }
     ],
     "default": {
       "status": "visa_required",
       "maxStayDays": null,
-      "actionText": "Apply for a visa at a Japanese embassy, consulate or visa centre before travel. Some nationalities can apply online through Japan's eVISA system.",
-      "notes": "Check the MOFA page for the documents you need and whether eVISA is available where you live.",
-      "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/index.html",
-      "verified": false,
-      "lastVerified": null
+      "actionText": "You need a visa before you go. How you apply depends on where you live.",
+      "notes": "",
+      "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/visaonline.html",
+      "verified": true,
+      "lastVerified": "2026-12-16"
     },
     "special": [
       {
@@ -177,20 +423,113 @@
         "lastVerified": null
       }
     ],
-    "concessions": []
+    "concessions": [],
+    "residenceRoutes": {
+      "routes": [
+        {
+          "id": "evisa-direct",
+          "residence": [
+            "au",
+            "br",
+            "kh",
+            "ca",
+            "sa",
+            "za",
+            "tw",
+            "gb",
+            "us"
+          ],
+          "status": "evisa",
+          "verdict": "Apply online for an eVisa",
+          "actionText": "Apply yourself, directly on Japan's official JAPAN eVISA site. Start from the Ministry of Foreign Affairs page so you reach the real site.",
+          "usesEvisa": true
+        },
+        {
+          "id": "evisa-agency-china",
+          "residence": [
+            "cn"
+          ],
+          "nationals": [
+            "cn"
+          ],
+          "status": "evisa",
+          "verdict": "Apply for an eVisa through an accredited travel agency",
+          "actionText": "Apply through a travel agency accredited by the Japanese embassy or consulate where you live. You can't apply on the eVISA site yourself.",
+          "usesEvisa": true
+        },
+        {
+          "id": "evisa-agency-korea",
+          "residence": [
+            "kr"
+          ],
+          "status": "evisa",
+          "verdict": "Apply for an eVisa through an accredited travel agency",
+          "actionText": "Apply through a travel agency accredited by the Japanese embassy or consulate where you live. You can't apply on the eVISA site yourself.",
+          "conditions": [
+            "Not available if you live in the area covered by the Consulate-General of Japan in Jeju."
+          ],
+          "usesEvisa": true
+        },
+        {
+          "id": "evisa-agency",
+          "residence": [
+            "hk",
+            "in",
+            "id",
+            "mo",
+            "mn",
+            "sg",
+            "ae"
+          ],
+          "status": "evisa",
+          "verdict": "Apply for an eVisa through an accredited travel agency",
+          "actionText": "Apply through a travel agency accredited by the Japanese embassy or consulate where you live. You can't apply on the eVISA site yourself.",
+          "usesEvisa": true
+        },
+        {
+          "id": "package-tour-philippines",
+          "residence": [
+            "ph"
+          ],
+          "nationals": [
+            "ph"
+          ],
+          "status": "visa_required",
+          "verdict": "eVisa only on a package tour from a designated agency (15 days)",
+          "actionText": "Filipino citizens living in the Philippines can get an eVisa only when joining a package tour sold by a designated travel agency (stay up to 15 days). Otherwise apply at a Japanese embassy or consulate.",
+          "usesEvisa": true
+        },
+        {
+          "id": "package-tour-vietnam",
+          "residence": [
+            "vn"
+          ],
+          "nationals": [
+            "vn"
+          ],
+          "status": "visa_required",
+          "verdict": "eVisa only on a package tour from a designated agency (15 days)",
+          "actionText": "Vietnamese citizens living in Vietnam can get an eVisa only when joining a package tour sold by a designated travel agency (stay up to 15 days). Otherwise apply at a Japanese embassy or consulate.",
+          "usesEvisa": true
+        }
+      ],
+      "fallback": {
+        "status": "visa_required",
+        "verdict": "Apply at a Japanese embassy or consulate",
+        "actionText": "Apply for a visa at the Japanese embassy or consulate that covers where you live, before you travel.",
+        "usesEvisa": false
+      },
+      "evisaConditions": [
+        "Single-entry visits for tourism only.",
+        "Arrive by air, or by ferry from Busan or Shanghai.",
+        "Ordinary passports only.",
+        "Show the \"Visa issuance notice\" online on your phone at check-in and at immigration. A PDF, screenshot or printout is not accepted."
+      ],
+      "warning": "Look-alike eVISA sites charge extra fees. Start from the official mofa.go.jp page to reach the real JAPAN eVISA site.",
+      "sourceUrl": "https://www.mofa.go.jp/j_info/visit/visa/visaonline.html",
+      "verified": true,
+      "lastVerified": "2026-12-16"
+    }
   },
-  "needsCheck": [
-    "ae",
-    "al",
-    "ba",
-    "gb-bno",
-    "ge",
-    "kz",
-    "md",
-    "me",
-    "qa",
-    "ua",
-    "va",
-    "xk"
-  ]
+  "needsCheck": []
 }

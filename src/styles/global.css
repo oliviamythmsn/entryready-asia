@@ -2598,6 +2598,43 @@ textarea:focus-visible {
   margin: 0;
   width: 100%;
 }
+/* "Where do you live?" (Japan's eVISA): the select fills the row on phones. */
+.answer-residence select {
+  min-height: var(--tap);
+  flex: 1 1 220px;
+  max-width: 100%;
+}
+/* Conditions from the rule's source (e.g. "ePassport required"): shown with the verdict. */
+.answer-conditions {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--warn-ink);
+  border-radius: var(--radius-ctl);
+}
+.answer-conditions p {
+  margin: 0 0 4px;
+}
+.answer-conditions ul {
+  margin: 0;
+  padding-left: 1.3em;
+}
+.answer-conditions li {
+  margin: 0 0 4px;
+}
+/* "How to apply where you live" box under the Visa card. */
+.residence-route .route-where {
+  margin-top: 0;
+}
+.residence-route .route-sub {
+  margin: 12px 0 4px;
+  font-weight: 700;
+}
+.route-source,
+.customs-source {
+  font-size: 0.95rem;
+}
+
 .answer-actions {
   display: flex;
   flex-wrap: wrap;

@@ -109,6 +109,17 @@ for (const dest of destinations) {
       }
     }
   }
+  // "Where do you live?" visa routes (Japan's eVISA) and customs notes with their own source.
+  const rr = pol.residenceRoutes;
+  if (rr) {
+    const line = `residence routes ("Where do you live?"): ${rr.routes.length} routes + everyone else`;
+    console.log(rr.verified ? green(`  ✓ ${line}`) : yellow(`  ⚠ ${line}`) + dim('  [residenceRoutes]'));
+  }
+  for (const c of dest.customs) {
+    if (typeof c === 'string') continue;
+    const line = `customs: ${c.text.slice(0, 70)}${c.text.length > 70 ? '…' : ''}`;
+    console.log(c.verified ? green(`  ✓ ${line}`) : yellow(`  ⚠ ${line}`));
+  }
   if (dest.needsCheck.length) {
     console.log(yellow(`  ? needsCheck: ${dest.needsCheck.length} passports not yet placed in a list`));
     if (!short) console.log(dim(`    ${dest.needsCheck.map((id) => `${nameOf.get(id)} (${id})`).join(', ')}`));

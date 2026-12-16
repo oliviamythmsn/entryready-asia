@@ -318,8 +318,46 @@
     "customs": {
       "type": "array",
       "items": {
-        "type": "string",
-        "minLength": 3
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 3
+          },
+          {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "minLength": 3
+              },
+              "sourceUrl": {
+                "type": "string",
+                "format": "uri"
+              },
+              "verified": {
+                "type": "boolean"
+              },
+              "lastVerified": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "text",
+              "sourceUrl",
+              "verified",
+              "lastVerified"
+            ],
+            "additionalProperties": false
+          }
+        ]
       }
     },
     "transit": {
@@ -485,6 +523,13 @@
                 "type": "string",
                 "format": "uri"
               },
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 5
+                }
+              },
               "sourceUrl": {
                 "type": "string",
                 "format": "uri"
@@ -578,6 +623,13 @@
             "notesSourceUrl": {
               "type": "string",
               "format": "uri"
+            },
+            "conditions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 5
+              }
             },
             "sourceUrl": {
               "type": "string",
@@ -686,6 +738,13 @@
               "notesSourceUrl": {
                 "type": "string",
                 "format": "uri"
+              },
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 5
+                }
               },
               "sourceUrl": {
                 "type": "string",
@@ -913,6 +972,149 @@
             ],
             "additionalProperties": false
           }
+        },
+        "residenceRoutes": {
+          "type": "object",
+          "properties": {
+            "routes": {
+              "minItems": 1,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]+$"
+                  },
+                  "residence": {
+                    "minItems": 1,
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]+$"
+                    }
+                  },
+                  "nationals": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]+$"
+                    }
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "evisa",
+                      "visa_required"
+                    ]
+                  },
+                  "verdict": {
+                    "type": "string",
+                    "minLength": 5
+                  },
+                  "actionText": {
+                    "type": "string",
+                    "minLength": 5
+                  },
+                  "conditions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "minLength": 5
+                    }
+                  },
+                  "usesEvisa": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "id",
+                  "residence",
+                  "status",
+                  "verdict",
+                  "actionText",
+                  "usesEvisa"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "fallback": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "evisa",
+                    "visa_required"
+                  ]
+                },
+                "verdict": {
+                  "type": "string",
+                  "minLength": 5
+                },
+                "actionText": {
+                  "type": "string",
+                  "minLength": 5
+                },
+                "conditions": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 5
+                  }
+                },
+                "usesEvisa": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "status",
+                "verdict",
+                "actionText",
+                "usesEvisa"
+              ],
+              "additionalProperties": false
+            },
+            "evisaConditions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 5
+              }
+            },
+            "warning": {
+              "type": "string",
+              "minLength": 5
+            },
+            "sourceUrl": {
+              "type": "string",
+              "format": "uri"
+            },
+            "verified": {
+              "type": "boolean"
+            },
+            "lastVerified": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "routes",
+            "fallback",
+            "evisaConditions",
+            "warning",
+            "sourceUrl",
+            "verified",
+            "lastVerified"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [

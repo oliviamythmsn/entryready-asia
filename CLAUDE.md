@@ -117,6 +117,15 @@ The owner is a beginner. Explain commands before running them, use plain languag
   - `visaPolicy.special[]`: one-off arrangements (own citizens, HK/Macao/China/Taiwan permits, trial schemes)
   - `visaPolicy.groups[]`: the published lists `{id, label, passports: [ids or tags], status, maxStayDays,
     actionText, notes, sourceUrl, applyUrl?, verified, lastVerified, expiresOn?}`
+  - `conditions` (any rule, optional): short conditions from the rule's own sourceUrl ("ePassport required"; BN(O):
+    "Only if you have the right of residence in Hong Kong…"). Shown in a "Conditions" box under the verdict.
+  - `visaPolicy.residenceRoutes` (optional; Japan's eVISA): when the passport's result is `visa_required`, the answer card
+    asks "Where do you live?" (default: passport country, saved in `entryready:residence`) and the route
+    `{id, residence[], nationals?, status evisa|visa_required, verdict, actionText, conditions?, usesEvisa}` (else `fallback`)
+    sets the verdict, chip and steps; `evisaConditions` + `warning` shown with eVisa routes. Logic: `src/lib/residence.ts`;
+    box: `ResidenceRoute.astro`; browser: `country.ts`. The trip checklist still uses the passport rule only.
+  - `customs[]`: plain strings (covered by the country `lastVerified`) or `{text, sourceUrl, verified, lastVerified}`
+    (shown with "Source: <domain>" and its own badge).
   - `applyUrl` (any rule, optional): the official page where you APPLY (eVisa, online permit, e-VoA). Must be a
     government domain (build fails otherwise). Drives the "Apply on <domain>" button and the checklist's apply
     task; no applyUrl = no button. `check-data` lists eVisa/permit/VoA rules still missing one.
@@ -232,6 +241,7 @@ The owner is a beginner. Explain commands before running them, use plain languag
   `entryready:documents` (visas/residence: browser only, never sent anywhere; stated on /about/#privacy),
   `entryready:docs-answers` ("No" answers per destination), `entryready:airports` (country-page airport choice),
   `entryready:arrive` (arrival date from the home form / country page / arrival cards page),
+  `entryready:residence` ("Where do you live?" on Japan visa results),
   `entryready:toggles`. Home accepts `?passport=<id>&documents=open` (opens the guided steps). No browser alert()/confirm(): use in-page confirms.
 - `src/data/planner-data.ts`: compact passports + policies sent to the browser (home, planner)
 - `data/changes.json`: `changes[{id, date, country, title, detail, sourceUrl, verified}]` → `/rule-changes/`

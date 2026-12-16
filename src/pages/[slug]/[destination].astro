@@ -25,6 +25,9 @@ import DocsDialog from '../../components/DocsDialog.astro';
 import YourDetails from '../../components/YourDetails.astro';
 import OfficialApp from '../../components/OfficialApp.astro';
 import PhoneQr from '../../components/PhoneQr.astro';
+import VerifiedBadge from '../../components/VerifiedBadge.astro';
+import ResidenceRoute from '../../components/ResidenceRoute.astro';
+import { asksResidence, pickRoute } from '../../lib/residence.ts';
 import { loadData, getRule, holderLabel, passportPath, destinationPath, todayIso } from '../../data/load.ts';
 import type { Destination, Passport } from '../../data/schema.ts';
 import type { ResolvedRule } from '../../lib/policy.ts';
@@ -55,8 +58,17 @@ interface Props {
   rule: ResolvedRule;
 }
 
-const { passport, dest, rule } = Astro.props;
+const { passport, dest, rule: baseRule } = Astro.props;
 const site = loadData();
+// "Where do you live?" (Japan's eVISA): the visa route depends on the country of residence.
+// At build time we assume the traveller lives in their passport country; the browser updates it.
+const routes = dest.visaPolicy.residenceRoutes;
+const asksWhere = asksResidence(routes, baseRule.status);
+const route = asksWhere ? pickRoute(routes!, passport.id, passport.id) : null;
+const rule = route
+  ? { ...baseRule, status: route.status, verdictText: route.verdict, verified: baseRule.verified && route.verified, lastVerified: [baseRule.lastVerified, route.lastVerified].sort()[0] ?? null }
+  : { ...baseRule, verdictText: null };
+const residenceOptions = site.passports.filter((p) => p.kind === 'national' && p.id !== 'gb-bno' && p.id !== dest.countryCode).sort((a, b) => a.name.localeCompare(b.name));
 const holders = holderLabel(passport);
 const card = dest.arrivalCard;
 const status = STATUS_INFO[rule.status];
@@ -87,7 +99,8 @@ const onwardText = {
 const pageData = {
   passportId: passport.id,
   passportSlug: passport.slug,
-  rule: { status: rule.status, maxStayDays: rule.maxStayDays, sourceUrl: rule.sourceUrl, applyUrl: rule.applyUrl ?? null },
+  rule: { status: baseRule.status, maxStayDays: rule.maxStayDays, sourceUrl: rule.sourceUrl, applyUrl: rule.applyUrl ?? null, conditions: baseRule.conditions },
+  routes: asksWhere ? routes : null,
   dest: {
     id: dest.id,
     name: dest.name,
@@ -144,6 +157,25 @@ const description = `${dest.name} for ${holders}: ${verdict(rule).toLowerCase()}
       <p class="answer-chip" data-j="chip"><Chip status={rule.status} big /></p>
       <h2 id="answer-heading" class="answer-verdict" data-j="verdict">{verdict(rule)}</h2>
       {rule.needsCheck && <p class="answer-note"><WarningIcon /> Not yet confirmed for your passport: this is the general rule.</p>}
+      <div class="answer-conditions" data-j="conditions" hidden={rule.conditions.length === 0}>
+        <p><WarningIcon /> <strong>Conditions</strong></p>
+        <ul data-j="conditions-list">
+          {rule.conditions.map((c) => <li>{c}</li>)}
+        </ul>
+      </div>
+      {
+        asksWhere && (
+          <div class="answer-date answer-residence" data-j="residence-ask">
+            <label for="residence-select">Where do you live?</label>
+            <select id="residence-select" data-j="residence" aria-describedby="residence-hint">
+              {residenceOptions.map((p) => (
+                <option value={p.id} selected={p.id === passport.id}>{p.name}</option>
+              ))}
+            </select>
+            <p class="field-hint" id="residence-hint">How you apply for a {dest.name} visa depends on the country you live in.</p>
+          </div>
+        )
+      }
 
       <h3 class="answer-sub">Your things to do</h3>
       <ol class="answer-steps" data-j="steps">
@@ -174,7 +206,8 @@ const description = `${dest.name} for ${holders}: ${verdict(rule).toLowerCase()}
       <li class="journey-stage">
         <h2 class="journey-title"><span class="journey-dot" aria-hidden="true"></span>Before you book</h2>
         <div class="journey-body" data-detail={dest.id} data-pair-passport={passport.id}>
-          <VisaCard rule={rule} passportName={passport.name} level="h3" destId={dest.id} callout={callout} />
+          <VisaCard rule={baseRule} passportName={passport.name} level="h3" destId={dest.id} callout={callout} />
+          {route && <ResidenceRoute route={route} />}
           {
             explain && (
               <details class="whats-this">
@@ -193,14 +226,14 @@ const description = `${dest.name} for ${holders}: ${verdict(rule).toLowerCase()}
       {
         needsApply && (
           <li class="journey-stage" data-stage="apply">
-            <h2 class="journey-title"><span class="journey-dot" aria-hidden="true"></span>{applyStage}</h2>
+            <h2 class="journey-title"><span class="journey-dot" aria-hidden="true"></span><span data-j="apply-title">{applyStage}</span></h2>
             <div class="journey-body">
               <p data-j="apply-text">
-                {rule.status === 'visa_on_arrival' ? 'Buy your e-VoA online' : `Apply for your ${status.applyNoun}`}
+                <span data-j="apply-what">{rule.status === 'visa_on_arrival' ? 'Buy your e-VoA online' : `Apply for your ${status.applyNoun}`}</span>
                 {' '}
                 <span data-j="apply-by">at least <strong>{leadText(lead)}</strong> before you travel</span>.
               </p>
-              <p class="muted">{rule.actionText}</p>
+              <p class="muted" data-j="apply-action">{route?.actionText ?? rule.actionText}</p>
               {rule.applyUrl && <ExternalLink class="btn btn--small" href={rule.applyUrl} text="Apply on {domain}" />}
             </div>
           </li>
@@ -277,7 +310,7 @@ const description = `${dest.name} for ${holders}: ${verdict(rule).toLowerCase()}
               <strong>Passport:</strong>{' '}
               {dest.passportValidityMonths > 0 ? `valid for at least ${dest.passportValidityMonths} months after you arrive.` : 'valid for your whole stay.'}
             </li>
-            {APPLY_BEFORE.includes(rule.status) && <li data-j="airport-visa"><strong>Your {status.applyNoun}:</strong> approved before you fly. Keep a copy on your phone or printed.</li>}
+            {APPLY_BEFORE.includes(rule.status) && <li data-j="airport-visa"><strong>Your <span data-j="airport-noun">{status.applyNoun}</span>:</strong> approved before you fly. Keep a copy on your phone or printed.</li>}
             <li>
               <strong>Ticket out:</strong> {onwardText} {dest.onwardTicket.notes}
             </li>
@@ -298,7 +331,15 @@ const description = `${dest.name} for ${holders}: ${verdict(rule).toLowerCase()}
                 <h3>{g.title}</h3>
                 <ul class="check-bullets">
                   {g.items.map((i) => (
-                    <li>{i}</li>
+                    <li>
+                      {i.text}
+                      {i.source && (
+                        <span class="customs-source">
+                          {' '}
+                          <ExternalLink href={i.source.url} text="Source: {domain}" /> <VerifiedBadge verified={i.source.verified} lastVerified={i.source.lastVerified} compact />
+                        </span>
+                      )}
+                    </li>
                   ))}
                 </ul>
               </div>

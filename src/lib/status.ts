@@ -31,7 +31,9 @@ export const STATUS_INFO: Record<Status, StatusInfo> = {
  * The plain verdict at the top of a country page, e.g. "No visa needed — stay up to 90 days".
  * One idea, no jargon.
  */
-export function verdict(r: { status: Status; maxStayDays: number | null }): string {
+export function verdict(r: { status: Status; maxStayDays: number | null; verdictText?: string | null }): string {
+  // A route chosen by "Where do you live?" has its own verdict (e.g. "Apply online for an eVisa").
+  if (r.verdictText) return r.verdictText;
   const stay = r.maxStayDays ? ` — stay up to ${r.maxStayDays} days` : '';
   switch (r.status) {
     case 'visa_free':
