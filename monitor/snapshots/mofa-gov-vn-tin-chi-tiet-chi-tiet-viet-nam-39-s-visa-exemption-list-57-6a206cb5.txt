@@ -1,0 +1,20 @@
+Cú pháp FreeMarker không hợp lệ.
+The following has evaluated to null or missing:
+==> serviceLocator [in template "template_id" at line 206, column 59]
+----
+Tip: If the failing expression is known to legally refer to something that's sometimes null or missing, either specify a default value like myOptionalVar!myDefault, or use [#if myOptionalVar??]when-present[#else]when-missing[/#if]. (These only cover the last step of the expression; to cover the whole expression, use parenthesis: (myOptionalVar.foo)!myDefault, (myOptionalVar.foo)??
+----
+----
+FTL stack trace ("~" means nesting-related):
+- Failed at: #assign articleService = serviceLocat... [in template "template_id" at line 206, column 33]
+----
+Cú pháp FreeMarker không hợp lệ.
+The following has evaluated to null or missing:
+==> serviceLocator [in template "template_id" at line 1, column 34]
+----
+Tip: If the failing expression is known to legally refer to something that's sometimes null or missing, either specify a default value like myOptionalVar!myDefault, or use [#if myOptionalVar??]when-present[#else]when-missing[/#if]. (These only cover the last step of the expression; to cover the whole expression, use parenthesis: (myOptionalVar.foo)!myDefault, (myOptionalVar.foo)??
+----
+----
+FTL stack trace ("~" means nesting-related):
+- Failed at: #assign articleService = serviceLocat... [in template "template_id" at line 1, column 8]
+----
