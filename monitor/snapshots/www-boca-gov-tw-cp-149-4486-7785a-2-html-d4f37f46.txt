@@ -8,7 +8,7 @@ Print
 Go Back
 Created：2026-07-17
 Data Source：Bureau Of Consular Affairs
-Counter：1730129
+Counter：1730508
 Updated：2026-07-17
 Visa-Exempt Entry
 Type Visa-Exempt Entry
