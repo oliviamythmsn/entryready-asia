@@ -2,11 +2,11 @@ Visit Japan Web
 This is a service that allows you to perform arrival procedures(immigration, customs) and "Tax-free shopping service" online.
 Start using the service now
 Announcements
+Dec 21, 2026 Notice of Service Suspension Due to System Maintenance (Wednesday, January 20, 2027, 1:00 a.m. to 4:00 a.m. Japan Time)
 Dec 2, 2026 Notice of Chatbot Maintenance (JST: December 8, 2026, 00:00-04:00)
 Nov 11, 2026 Improved Authentication Guidance During Account Creation
 Nov 2, 2026 Announcement Concerning“Tax Refund procedure”
 Jun 5, 2025 Announcement Concerning Use of Visit Japan Web
-Jun 2, 2025 The substitute entry function was discontinued
 View list
 Table of contents
 About Visit Japan Web
